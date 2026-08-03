@@ -32,9 +32,13 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.example
 
 # vercel
 .vercel
+
+# MCP config: contiene la API key de n8n en texto plano, nunca debe subirse
+.mcp.json
 
 # typescript
 *.tsbuildinfo

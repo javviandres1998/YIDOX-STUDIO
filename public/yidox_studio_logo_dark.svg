@@ -1,0 +1,35 @@
+<svg width="800" height="240" viewBox="0 0 800 240" xmlns="http://www.w3.org/2000/svg" role="img">
+  <title>Yidox Studio</title>
+  <desc>Version en fondo oscuro del logotipo de Yidox Studio: marca en Y con tres trazos de color -vendedor, comprador y tecnologia- unidos en tres puntos, junto al wordmark YIDOX en tipografia fina con la Y interrumpida y la D como bracket abierto, y STUDIO centrado debajo.</desc>
+
+  <rect width="800" height="240" fill="#0A0A0A"/>
+
+  <path d="M 50 40 L 93 87" fill="none" stroke="#FF7A5C" stroke-width="12" stroke-linecap="round"/>
+  <path d="M 160 40 L 117 87" fill="none" stroke="#3EE5CE" stroke-width="12" stroke-linecap="round"/>
+  <path d="M 105 170 L 105 108" fill="none" stroke="#7C7EFB" stroke-width="12" stroke-linecap="round"/>
+
+  <path d="M 93 87 L 117 87 L 105 108 Z" fill="none" stroke="#6B7280" stroke-width="1.5" opacity="0.6"/>
+
+  <circle cx="93" cy="87" r="5.5" fill="#FF7A5C"/>
+  <circle cx="117" cy="87" r="5.5" fill="#3EE5CE"/>
+  <circle cx="105" cy="108" r="5.5" fill="#7C7EFB"/>
+
+  <g fill="none" stroke="#F5F3EF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 224 60 L 250 102"/>
+    <path d="M 276 60 L 250 102"/>
+    <path d="M 250 112 L 250 150"/>
+
+    <path d="M 360 60 L 360 150"/>
+
+    <path d="M 446 60 L 476 60 A 32 45 0 1 1 476 150 L 446 150"/>
+
+    <circle cx="580" cy="105" r="34"/>
+
+    <path d="M 660 60 L 720 150"/>
+    <path d="M 720 60 L 660 150"/>
+  </g>
+
+  <circle cx="377" cy="190" r="2.5" fill="#B8A88A"/>
+  <text x="472" y="195" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-weight="500" font-size="14" letter-spacing="7" fill="#B8A88A">STUDIO</text>
+  <circle cx="567" cy="190" r="2.5" fill="#B8A88A"/>
+</svg>
