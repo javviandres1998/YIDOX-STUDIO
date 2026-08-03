@@ -6,6 +6,7 @@ import { AutomationsGallery } from "@/components/AutomationsGallery";
 import { Process } from "@/components/Process";
 import { About } from "@/components/About";
 import { Contact } from "@/components/Contact";
+import { CtaBand } from "@/components/CtaBand";
 import { siteConfig } from "@/lib/site-config";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -47,7 +48,9 @@ export default function Home() {
       <Hero />
       <Services />
       <WhyAI />
+      <CtaBand heading="¿Reconoces alguna de estas tareas en tu día a día? Hablemos de cómo automatizarla." />
       <AutomationsGallery />
+      <CtaBand heading="¿Alguno de estos casos se parece a lo que necesita tu empresa?" />
       <Process />
       <About />
       <Contact />

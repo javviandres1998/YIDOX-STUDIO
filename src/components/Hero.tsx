@@ -2,7 +2,7 @@
 
 import { motion, useReducedMotion } from "framer-motion";
 import { HeroWordmarkReveal, heroWordmarkDuration } from "@/components/HeroWordmarkReveal";
-import { siteConfig } from "@/lib/site-config";
+import { CtaButtons } from "@/components/CtaButtons";
 
 export function Hero() {
   const prefersReducedMotion = useReducedMotion();
@@ -11,7 +11,7 @@ export function Hero() {
   return (
     <section
       id="inicio"
-      className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-brand-ink px-6 pb-20 pt-32 text-brand-paper"
+      className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-brand-ink px-6 pb-32 pt-32 text-brand-paper"
     >
       <div className="mx-auto flex w-full max-w-5xl flex-col items-center text-center">
         <HeroWordmarkReveal className="font-heading text-4xl font-medium tracking-[0.2em] text-brand-paper sm:text-5xl md:text-6xl" />
@@ -36,22 +36,7 @@ export function Hero() {
             dedique el tiempo a lo que de verdad importa.
           </p>
 
-          <div className="mt-10 flex flex-col items-center gap-4 sm:flex-row">
-            <a
-              href={siteConfig.booking.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center justify-center rounded-full bg-brand-accent px-8 py-3 text-sm font-semibold text-brand-ink transition-colors duration-200 hover:bg-brand-accent-dark"
-            >
-              Habla con nosotros
-            </a>
-            <a
-              href="#contacto"
-              className="inline-flex items-center justify-center rounded-full border border-white/25 px-8 py-3 text-sm font-semibold text-brand-paper transition-colors duration-200 hover:border-brand-accent hover:text-brand-accent"
-            >
-              Solicita una automatización
-            </a>
-          </div>
+          <CtaButtons variant="dark" className="mt-10" />
         </motion.div>
       </div>
 
@@ -59,7 +44,7 @@ export function Hero() {
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 1, delay: contentDelay + 0.4 }}
-        className="absolute bottom-8 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-2 text-xs uppercase tracking-[0.3em] text-gray-500 sm:flex"
+        className="absolute bottom-10 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-3 text-xs uppercase tracking-[0.3em] text-gray-500 sm:flex"
         aria-hidden="true"
       >
         <span>Descubre más</span>

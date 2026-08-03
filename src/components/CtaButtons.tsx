@@ -1,0 +1,38 @@
+import { siteConfig } from "@/lib/site-config";
+
+type CtaButtonsProps = {
+  variant?: "dark" | "light";
+  className?: string;
+};
+
+/**
+ * Par de CTA reutilizado en el Hero y repetido en varios puntos de scroll
+ * de la página, para dar más oportunidades de conversión en el momento en
+ * que el visitante esté interesado.
+ */
+export function CtaButtons({ variant = "light", className }: CtaButtonsProps) {
+  const isDark = variant === "dark";
+
+  return (
+    <div className={`flex flex-col items-center gap-4 sm:flex-row ${className ?? ""}`}>
+      <a
+        href={siteConfig.booking.url}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="inline-flex items-center justify-center rounded-full bg-brand-accent px-8 py-3 text-sm font-semibold text-brand-ink transition-colors duration-200 hover:bg-brand-accent-dark"
+      >
+        Habla con nosotros
+      </a>
+      <a
+        href="#contacto"
+        className={
+          isDark
+            ? "inline-flex items-center justify-center rounded-full border border-white/25 px-8 py-3 text-sm font-semibold text-brand-paper transition-colors duration-200 hover:border-brand-accent hover:text-brand-accent"
+            : "inline-flex items-center justify-center rounded-full border border-black/15 px-8 py-3 text-sm font-semibold text-brand-ink transition-colors duration-200 hover:border-brand-accent hover:text-brand-accent"
+        }
+      >
+        Solicita una automatización
+      </a>
+    </div>
+  );
+}
