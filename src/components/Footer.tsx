@@ -45,7 +45,7 @@ export function Footer() {
             alt="Yidox Studio"
             width={800}
             height={240}
-            className="h-9 w-auto"
+            className="h-9 w-auto mix-blend-screen"
           />
 
           <div className="flex items-center gap-5">

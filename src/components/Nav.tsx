@@ -47,7 +47,7 @@ export function Nav() {
   }, [menuOpen]);
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50 border-b border-black/5 bg-brand-paper/90 backdrop-blur-md">
+    <header className="fixed inset-x-0 top-0 z-50 border-b border-black/5 bg-brand-paper">
       <nav className="mx-auto flex h-20 max-w-6xl items-center justify-between px-6">
         <Link href="#inicio" className="flex items-center" onClick={() => setMenuOpen(false)}>
           <Image
@@ -56,7 +56,7 @@ export function Nav() {
             width={800}
             height={240}
             priority
-            className="h-9 w-auto"
+            className="h-9 w-auto mix-blend-multiply"
           />
         </Link>
 
