@@ -22,7 +22,11 @@ export async function sendContactEmail({ name, email, company, message }: Contac
 
   const resend = new Resend(apiKey);
 
-  await resend.emails.send({
+  // El SDK de Resend no lanza una excepción si el envío falla a nivel de API
+  // (dominio no verificado, destinatario no permitido en modo sandbox, etc.):
+  // devuelve { data, error } con la promesa resuelta igualmente. Hay que
+  // comprobar `error` a mano o un fallo pasaría desapercibido como éxito.
+  const { error } = await resend.emails.send({
     from: FROM_EMAIL,
     to: TO_EMAIL,
     replyTo: email,
@@ -36,4 +40,8 @@ export async function sendContactEmail({ name, email, company, message }: Contac
       message,
     ].join("\n"),
   });
+
+  if (error) {
+    throw new Error(`Resend rechazó el envío: ${error.message}`);
+  }
 }
