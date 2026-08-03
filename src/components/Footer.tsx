@@ -71,7 +71,6 @@ export function Footer() {
           <ul className="flex flex-wrap gap-x-6 gap-y-2">
             {LEGAL_LINKS.map((link) => (
               <li key={link.href}>
-                {/* Placeholder: crea estas páginas antes de publicar en producción */}
                 <a href={link.href} className="transition-colors hover:text-brand-paper">
                   {link.label}
                 </a>

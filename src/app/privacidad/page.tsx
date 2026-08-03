@@ -1,0 +1,149 @@
+import type { Metadata } from "next";
+import { siteConfig } from "@/lib/site-config";
+
+export const metadata: Metadata = {
+  title: "Política de Privacidad",
+  description: `Cómo ${siteConfig.name} recoge, trata y protege los datos personales de los usuarios de este sitio web, conforme al RGPD y la LOPDGDD.`,
+  alternates: { canonical: `${siteConfig.domain}/privacidad` },
+  robots: { index: true, follow: true },
+};
+
+export default function PrivacidadPage() {
+  return (
+    <div className="mx-auto max-w-3xl px-6 pb-24 pt-40">
+      <h1 className="font-heading text-3xl font-medium">Política de Privacidad</h1>
+      <p className="mt-2 text-sm text-brand-muted">Última actualización: agosto de 2026</p>
+
+      <div className="mt-10 flex flex-col gap-8 text-sm leading-relaxed text-brand-muted">
+        <section>
+          <h2 className="mb-3 font-heading text-xl font-medium text-brand-ink">
+            1. Responsable del tratamiento
+          </h2>
+          <ul className="list-disc space-y-1 pl-5">
+            <li>Titular: {siteConfig.name}</li>
+            <li>
+              Razón social / NIF:{" "}
+              <span className="font-medium text-brand-ink">
+                pendiente de completar (placeholder)
+              </span>
+            </li>
+            <li>Email de contacto: {siteConfig.contact.email}</li>
+            <li>
+              Domicilio: {siteConfig.contact.city}, {siteConfig.contact.country}
+            </li>
+          </ul>
+        </section>
+
+        <section>
+          <h2 className="mb-3 font-heading text-xl font-medium text-brand-ink">
+            2. Datos que recogemos
+          </h2>
+          <p>A través del formulario de contacto de este sitio web recogemos:</p>
+          <ul className="mt-3 list-disc space-y-1 pl-5">
+            <li>Nombre</li>
+            <li>Dirección de email</li>
+            <li>Empresa (opcional)</li>
+            <li>El contenido del mensaje que nos envías</li>
+          </ul>
+          <p className="mt-3">
+            No utilizamos cookies de analítica, publicidad ni seguimiento (ver nuestra{" "}
+            <a href="/cookies" className="text-brand-ink underline hover:text-brand-accent">
+              Política de Cookies
+            </a>
+            ). Por motivos de seguridad, registramos de forma temporal la dirección IP de origen de
+            las solicitudes al formulario de contacto, únicamente para prevenir abuso y spam
+            (limitación de frecuencia de envíos).
+          </p>
+        </section>
+
+        <section>
+          <h2 className="mb-3 font-heading text-xl font-medium text-brand-ink">
+            3. Finalidad del tratamiento
+          </h2>
+          <p>Tratamos tus datos para:</p>
+          <ul className="mt-3 list-disc space-y-1 pl-5">
+            <li>Responder a las consultas que nos envíes a través del formulario de contacto.</li>
+            <li>Gestionar la relación comercial que, en su caso, se derive de tu consulta.</li>
+            <li>Prevenir usos fraudulentos o abusivos del formulario de contacto.</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2 className="mb-3 font-heading text-xl font-medium text-brand-ink">
+            4. Base legal
+          </h2>
+          <p>
+            La base legal para el tratamiento de tus datos es tu consentimiento, otorgado al
+            rellenar y enviar voluntariamente el formulario de contacto, así como nuestro interés
+            legítimo en responder a las consultas recibidas.
+          </p>
+        </section>
+
+        <section>
+          <h2 className="mb-3 font-heading text-xl font-medium text-brand-ink">
+            5. Destinatarios y encargados del tratamiento
+          </h2>
+          <p>Tus datos pueden ser tratados por los siguientes proveedores, como encargados del tratamiento:</p>
+          <ul className="mt-3 list-disc space-y-1 pl-5">
+            <li>
+              <span className="font-medium text-brand-ink">Resend</span> (Resend Inc., EE. UU.) —
+              para el envío del email cuando escribes a través del formulario de contacto. Al
+              tratarse de una transferencia internacional de datos, se realiza con las garantías
+              adecuadas previstas en el RGPD.
+            </li>
+            <li>
+              <span className="font-medium text-brand-ink">Vercel Inc.</span> — como proveedor de
+              alojamiento (hosting) de este sitio web.
+            </li>
+          </ul>
+          <p className="mt-3">No cedemos tus datos a terceros con fines comerciales o publicitarios.</p>
+        </section>
+
+        <section>
+          <h2 className="mb-3 font-heading text-xl font-medium text-brand-ink">
+            6. Plazo de conservación
+          </h2>
+          <p>
+            Conservamos tus datos únicamente durante el tiempo necesario para atender tu consulta
+            o, en su caso, mientras se mantenga la relación comercial, y posteriormente durante los
+            plazos legalmente exigibles. Puedes solicitar su supresión en cualquier momento (ver
+            sección 7).
+          </p>
+        </section>
+
+        <section>
+          <h2 className="mb-3 font-heading text-xl font-medium text-brand-ink">7. Tus derechos</h2>
+          <p>
+            Puedes ejercer en cualquier momento tus derechos de acceso, rectificación, supresión,
+            oposición, limitación del tratamiento y portabilidad de tus datos, escribiendo a{" "}
+            <a href={`mailto:${siteConfig.contact.email}`} className="text-brand-ink underline hover:text-brand-accent">
+              {siteConfig.contact.email}
+            </a>
+            . También tienes derecho a presentar una reclamación ante la Agencia Española de
+            Protección de Datos (
+            <a
+              href="https://www.aepd.es"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-brand-ink underline hover:text-brand-accent"
+            >
+              www.aepd.es
+            </a>
+            ) si consideras que el tratamiento de tus datos no se ajusta a la normativa vigente.
+          </p>
+        </section>
+
+        <section>
+          <h2 className="mb-3 font-heading text-xl font-medium text-brand-ink">
+            8. Seguridad
+          </h2>
+          <p>
+            Este sitio web se sirve exclusivamente mediante HTTPS y aplica cabeceras de seguridad
+            HTTP estándar (HSTS, Content-Security-Policy, entre otras) para proteger la
+            confidencialidad e integridad de la información transmitida.
+          </p>
+        </section>
+      </div>
+    </div>
+  );
+}
