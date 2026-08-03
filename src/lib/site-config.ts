@@ -13,8 +13,8 @@ export const siteConfig = {
   language: "es",
   contact: {
     email: "yidox.studio@gmail.com",
-    // TODO: sustituir por el teléfono real cuando esté disponible.
-    phone: null as string | null,
+    phone: "+34 717 12 82 99",
+    phoneHref: "+34717128299",
     city: "Barcelona",
     region: "Cataluña",
     country: "España",
@@ -23,8 +23,7 @@ export const siteConfig = {
   social: {
     linkedin: "https://www.linkedin.com/in/javier-andrés-lacida-534138232/",
     instagram: "https://www.instagram.com/yidox.studio/",
-    // TODO: sustituir por el perfil real de X (Twitter) cuando se cree.
-    x: null as string | null,
+    // Sin X/Twitter a propósito: Yidox Studio no usa esta red.
   },
   booking: {
     // Enlace de Calendly conectado a la cuenta de Yidox Studio para agendar llamadas.

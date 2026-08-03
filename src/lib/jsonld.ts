@@ -2,9 +2,7 @@ import { siteConfig } from "@/lib/site-config";
 import type { Automation } from "@/data/automations";
 
 export function buildOrganizationJsonLd() {
-  const sameAs = [siteConfig.social.linkedin, siteConfig.social.instagram, siteConfig.social.x].filter(
-    (url): url is string => Boolean(url)
-  );
+  const sameAs: string[] = [siteConfig.social.linkedin, siteConfig.social.instagram];
 
   return {
     "@context": "https://schema.org",

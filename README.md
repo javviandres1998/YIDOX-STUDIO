@@ -49,8 +49,9 @@ código para que sea fácil de encontrar (`grep -rn "TODO" src`).
 
 | Qué | Dónde | Notas |
 |---|---|---|
-| Teléfono de contacto | `src/lib/site-config.ts` → `contact.phone` | Está en `null`; en la web se muestra "Próximamente" mientras tanto. |
-| Instagram / X (Twitter) | `src/lib/site-config.ts` → `social.instagram` / `social.x` | Están en `null`; en el footer se muestran atenuados con el tooltip "Próximamente". En cuanto tengas los perfiles, añade la URL aquí y en `src/components/Footer.tsx` sustituye el `<span>` deshabilitado por un `<a>` como el de LinkedIn. |
+| Teléfono de contacto | `src/lib/site-config.ts` → `contact.phone` / `contact.phoneHref` | Ya configurado (`+34 717 12 82 99`). |
+| Instagram | `src/lib/site-config.ts` → `social.instagram` | Ya configurado (`@yidox.studio`). |
+| X (Twitter) | — | No se usa a propósito (decisión del negocio); no hay icono ni campo para ello. Si en el futuro se crea una cuenta, añade un campo `social.x` en `site-config.ts` y un icono en `Footer.tsx` siguiendo el patrón de Instagram/LinkedIn. |
 | Enlace de Calendly | `src/lib/site-config.ts` → `booking.url` | Ya apunta a la cuenta de Calendly conectada. Cámbialo si usas otra. |
 | Páginas legales | `src/components/Footer.tsx` (`LEGAL_LINKS`) | Enlazan a `/aviso-legal`, `/privacidad`, `/cookies`, que aún no existen como páginas. Créalas antes de publicar en producción. |
 | **Capturas de las automatizaciones n8n** | `public/images/automations/` + `src/data/automations.ts` | Cada automatización tiene un `imagePath` (p. ej. `/images/automations/leads-formulario-crm.png`) y un `imageHint` que describe qué debería mostrar la captura. Mientras el archivo no exista, la galería muestra automáticamente una tarjeta de "captura pendiente". Para activar la imagen real: sube el archivo a `public/images/automations/`, y en `src/components/AutomationsGallery.tsx` sustituye el bloque del placeholder (marcado con un comentario) por un `<Image src={automation.imagePath} alt={automation.imageAlt} width={640} height={360} className="aspect-video w-full object-cover" loading="lazy" />`. |

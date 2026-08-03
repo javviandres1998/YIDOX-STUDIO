@@ -19,14 +19,6 @@ function InstagramIcon() {
   );
 }
 
-function XIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="currentColor" className="h-5 w-5" aria-hidden="true">
-      <path d="M18.9 3H21l-6.5 7.43L22.2 21h-5.94l-4.66-6.1L5.7 21H3.6l6.94-7.94L2.9 3h6.08l4.2 5.58L18.9 3zm-1.04 16.2h1.16L7.2 4.72H5.96l11.9 14.48z" />
-    </svg>
-  );
-}
-
 const LEGAL_LINKS = [
   { href: "/aviso-legal", label: "Aviso legal" },
   { href: "/privacidad", label: "Política de privacidad" },
@@ -67,13 +59,6 @@ export function Footer() {
             >
               <InstagramIcon />
             </a>
-            <span
-              aria-label="X (Twitter) de Yidox Studio (próximamente)"
-              title="Próximamente"
-              className="cursor-not-allowed opacity-40"
-            >
-              <XIcon />
-            </span>
           </div>
         </div>
 

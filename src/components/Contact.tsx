@@ -83,8 +83,17 @@ export function Contact() {
             </div>
             <div className="flex items-center gap-3">
               <dt className="w-24 flex-none font-medium text-brand-ink">Teléfono</dt>
-              <dd className="text-brand-muted">
-                {siteConfig.contact.phone ?? "Próximamente"}
+              <dd>
+                {siteConfig.contact.phone ? (
+                  <a
+                    href={`tel:${siteConfig.contact.phoneHref}`}
+                    className="text-brand-muted hover:text-brand-accent"
+                  >
+                    {siteConfig.contact.phone}
+                  </a>
+                ) : (
+                  <span className="text-brand-muted">Próximamente</span>
+                )}
               </dd>
             </div>
             <div className="flex items-center gap-3">
