@@ -58,14 +58,15 @@ export function Footer() {
             >
               <LinkedInIcon />
             </a>
-            {/* TODO: sustituir href="#" por el perfil real cuando exista */}
-            <span
-              aria-label="Instagram de Yidox Studio (próximamente)"
-              title="Próximamente"
-              className="cursor-not-allowed opacity-40"
+            <a
+              href={siteConfig.social.instagram}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Yidox Studio en Instagram"
+              className="transition-colors hover:text-brand-accent"
             >
               <InstagramIcon />
-            </span>
+            </a>
             <span
               aria-label="X (Twitter) de Yidox Studio (próximamente)"
               title="Próximamente"

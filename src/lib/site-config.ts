@@ -22,8 +22,7 @@ export const siteConfig = {
   },
   social: {
     linkedin: "https://www.linkedin.com/in/javier-andrés-lacida-534138232/",
-    // TODO: sustituir por el perfil real de Instagram cuando se cree.
-    instagram: null as string | null,
+    instagram: "https://www.instagram.com/yidox.studio/",
     // TODO: sustituir por el perfil real de X (Twitter) cuando se cree.
     x: null as string | null,
   },
