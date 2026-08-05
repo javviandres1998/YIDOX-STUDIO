@@ -32,16 +32,22 @@ export function AutomationsGallery() {
               >
                 <JsonLd data={buildServiceJsonLd(automation)} />
 
-                <div className="relative aspect-video w-full border-b border-black/10 bg-neutral-100">
+                <a
+                  href={automation.imagePath}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="relative block h-64 w-full border-b border-black/10 bg-neutral-100 p-3 sm:h-80 sm:p-4"
+                  aria-label={`Ver captura completa: ${automation.imageAlt}`}
+                >
                   <Image
                     src={automation.imagePath}
                     alt={automation.imageAlt}
                     fill
                     sizes="(min-width: 1024px) 50vw, 100vw"
-                    className="object-cover object-left-top"
+                    className="object-contain"
                     loading="lazy"
                   />
-                </div>
+                </a>
 
                 <div className="flex flex-1 flex-col gap-4 p-6 sm:p-8">
                   <h3 className="font-heading text-xl font-medium leading-snug">{automation.title}</h3>
