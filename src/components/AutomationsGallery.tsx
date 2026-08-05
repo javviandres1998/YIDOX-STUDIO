@@ -1,10 +1,42 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import { RevealOnScroll } from "@/components/RevealOnScroll";
 import { JsonLd } from "@/components/JsonLd";
 import { automations } from "@/data/automations";
 import { buildServiceJsonLd } from "@/lib/jsonld";
 
+function CloseIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="h-5 w-5" aria-hidden="true">
+      <path d="M6 6 L18 18 M18 6 L6 18" />
+    </svg>
+  );
+}
+
 export function AutomationsGallery() {
+  const [openSlug, setOpenSlug] = useState<string | null>(null);
+  const openAutomation = automations.find((automation) => automation.slug === openSlug) ?? null;
+
+  // Cerrar con Escape y bloquear el scroll de fondo mientras el lightbox está abierto.
+  useEffect(() => {
+    if (!openAutomation) return;
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpenSlug(null);
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [openAutomation]);
+
   return (
     <section id="automatizaciones" className="border-y border-black/10 bg-neutral-50 px-6 py-24 sm:py-32">
       <div className="mx-auto max-w-6xl">
@@ -32,11 +64,10 @@ export function AutomationsGallery() {
               >
                 <JsonLd data={buildServiceJsonLd(automation)} />
 
-                <a
-                  href={automation.imagePath}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="relative block h-64 w-full border-b border-black/10 bg-neutral-100 p-3 sm:h-80 sm:p-4"
+                <button
+                  type="button"
+                  onClick={() => setOpenSlug(automation.slug)}
+                  className="relative block h-64 w-full cursor-zoom-in border-b border-black/10 bg-neutral-100 p-3 sm:h-80 sm:p-4"
                   aria-label={`Ver captura completa: ${automation.imageAlt}`}
                 >
                   <Image
@@ -47,7 +78,7 @@ export function AutomationsGallery() {
                     className="object-contain"
                     loading="lazy"
                   />
-                </a>
+                </button>
 
                 <div className="flex flex-1 flex-col gap-4 p-6 sm:p-8">
                   <h3 className="font-heading text-xl font-medium leading-snug">{automation.title}</h3>
@@ -67,6 +98,39 @@ export function AutomationsGallery() {
           ))}
         </div>
       </div>
+
+      {openAutomation && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4 sm:p-8"
+          role="dialog"
+          aria-modal="true"
+          aria-label={openAutomation.imageAlt}
+          onClick={() => setOpenSlug(null)}
+        >
+          <button
+            type="button"
+            onClick={() => setOpenSlug(null)}
+            aria-label="Cerrar"
+            className="fixed right-4 top-4 z-[60] flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20 sm:right-6 sm:top-6"
+          >
+            <CloseIcon />
+          </button>
+
+          <div
+            className="relative h-[85vh] w-[92vw] max-w-5xl"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <Image
+              src={openAutomation.imagePath}
+              alt={openAutomation.imageAlt}
+              fill
+              sizes="92vw"
+              className="object-contain"
+              priority
+            />
+          </div>
+        </div>
+      )}
     </section>
   );
 }
