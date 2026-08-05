@@ -8,7 +8,7 @@ export const siteConfig = {
   domain: "https://yidox-studio.cloud",
   title: "Yidox Studio | Agencia de Inteligencia Artificial para Empresas",
   description:
-    "Yidox Studio es una agencia de inteligencia artificial que ayuda a pequeñas y medianas empresas a automatizar procesos, integrar IA en sus herramientas y ahorrar horas de trabajo cada semana con automatizaciones n8n.",
+    "Yidox Studio es una agencia de inteligencia artificial que ayuda a pequeñas y medianas empresas a automatizar procesos con n8n, además de diseñar páginas web con SEO, y desarrollar SaaS y CRM a medida para ahorrar horas de trabajo cada semana.",
   locale: "es_ES",
   language: "es",
   contact: {

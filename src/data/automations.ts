@@ -1,15 +1,9 @@
 /**
  * ============================================================================
- * EJEMPLOS EDITABLES — Automatizaciones n8n
+ * Automatizaciones n8n — casos reales
  * ============================================================================
- * Todo este array es contenido de ejemplo, pensado para ilustrar el tipo de
- * automatizaciones que Yidox Studio construye. Sustituye título, descripción,
- * beneficios e imagen por casos reales de clientes en cuanto los tengas.
- *
- * `imagePath` apunta a una captura del flujo de n8n que todavía no existe.
- * Mientras no subas el archivo a `public/images/automations/`, la galería
- * muestra automáticamente una tarjeta de "captura pendiente" con el texto de
- * `imageHint` como guía de qué debería mostrar esa captura.
+ * Cada entrada corresponde a un flujo de n8n real construido por Yidox Studio,
+ * con su captura de pantalla correspondiente en `public/images/automations/`.
  * ============================================================================
  */
 export type Automation = {
@@ -19,113 +13,112 @@ export type Automation = {
   benefits: string[];
   imagePath: string;
   imageAlt: string;
-  imageHint: string;
 };
 
 export const automations: Automation[] = [
   {
+    slug: "agente-whatsapp-peluqueria",
+    title: "Agente de IA por WhatsApp para reservar citas (peluquería)",
+    description:
+      "Un agente con IA atiende WhatsApp las 24 horas: entiende mensajes de texto y también notas de voz (las transcribe automáticamente), recuerda el historial de cada cliente, detecta cuándo quiere reservar y crea la cita directamente en Google Calendar, confirmando por WhatsApp sin que nadie del salón tenga que escribir.",
+    benefits: [
+      "Reservas gestionadas solas, incluso fuera de horario comercial",
+      "Entiende audios y texto: el cliente escribe como le resulte más cómodo",
+      "Memoria por cliente: la IA recuerda conversaciones anteriores",
+    ],
+    imagePath: "/images/automations/agente-whatsapp-peluqueria.png",
+    imageAlt:
+      "Flujo de n8n de un agente de IA por WhatsApp que transcribe audios, gestiona la conversación con Claude y reserva citas en Google Calendar",
+  },
+  {
     slug: "leads-formulario-crm",
     title: "Gestión automática de leads: de formulario a CRM",
     description:
-      "Cuando alguien rellena el formulario de tu web, el lead entra automáticamente en tu CRM, se asigna a un comercial y recibe un primer email de bienvenida en segundos, sin que nadie tenga que copiarlo a mano.",
+      "Cuando alguien rellena el formulario de tu web, el lead entra automáticamente en tu CRM, se avisa por email al manager y al comercial asignado, y el cliente recibe una respuesta automática en segundos, sin que nadie tenga que copiarlo a mano.",
     benefits: [
       "Cero leads perdidos por olvido o retraso al copiarlos a mano",
-      "Respuesta al cliente en segundos, no en horas",
+      "Aviso simultáneo al manager, al comercial y respuesta al cliente",
       "El equipo comercial se centra en vender, no en tareas administrativas",
     ],
     imagePath: "/images/automations/leads-formulario-crm.png",
-    imageAlt: "Flujo de n8n que conecta un formulario web con el CRM y el email de bienvenida",
-    imageHint:
-      "Captura del flujo de n8n mostrando: Webhook (formulario web) → nodo del CRM (crear contacto) → nodo de email de bienvenida → notificación a Slack del equipo comercial.",
+    imageAlt: "Flujo de n8n que conecta un formulario web con el CRM, avisa al equipo por email y responde automáticamente al lead",
   },
   {
-    slug: "respuesta-emails-ia",
-    title: "Respuesta automática de emails con IA",
+    slug: "seguimiento-leads-inactivos",
+    title: "Detección y aviso automático de leads sin seguimiento",
     description:
-      "La IA lee los emails que llegan al buzón de soporte o atención al cliente, entiende de qué tratan y responde al momento las consultas más habituales, dejando solo los casos complejos para una persona.",
+      "Cada mañana, el sistema revisa todos los leads abiertos y detecta cuáles llevan demasiado tiempo sin recibir seguimiento. Al comercial se le recuerda el caso y, si la inactividad se alarga, el aviso escala automáticamente al manager para que no se pierda ninguna oportunidad.",
     benefits: [
-      "El tiempo de primera respuesta pasa de horas a segundos",
-      "Tu equipo solo atiende los casos que realmente lo necesitan",
-      "Atención disponible también fuera del horario comercial",
+      "Ningún lead se queda olvidado en el CRM",
+      "Escalado automático al manager si el comercial no actúa a tiempo",
+      "Revisión diaria sin que nadie tenga que repasar el CRM a mano",
     ],
-    imagePath: "/images/automations/respuesta-emails-ia.png",
-    imageAlt: "Flujo de n8n que clasifica y responde emails de soporte con IA",
-    imageHint:
-      "Captura mostrando: trigger de email (IMAP/Gmail) → nodo de IA (clasificación y generación de respuesta) → nodo condicional (IF) → envío de respuesta o escalado a una persona.",
+    imagePath: "/images/automations/seguimiento-leads-inactivos.png",
+    imageAlt: "Flujo de n8n que revisa leads inactivos cada mañana y escala el aviso al manager si no hay seguimiento",
   },
   {
-    slug: "reportes-semanales",
-    title: "Generación automática de informes semanales",
+    slug: "recordatorio-visitas-diarias",
+    title: "Recordatorio automático de visitas y citas del día",
     description:
-      "Cada semana, la automatización recopila los datos de ventas, marketing o soporte de tus herramientas, los resume y te envía un informe claro por email o Slack, listo para tomar decisiones sin abrir una sola hoja de cálculo.",
+      "Todas las mañanas, la automatización comprueba las visitas o citas agendadas para ese día y envía un recordatorio al cliente y al agente responsable, dejando además constancia en el CRM. Menos ausencias y ningún imprevisto de última hora.",
     benefits: [
-      "Ahorra horas de trabajo manual cada semana",
-      "Decisiones basadas en datos siempre actualizados",
-      "Mismo formato y misma hora cada semana, sin fallos ni olvidos",
+      "Menos ausencias por olvido del cliente",
+      "El agente empieza el día sabiendo exactamente a quién visita",
+      "Registro automático en el CRM sin trabajo manual",
     ],
-    imagePath: "/images/automations/reportes-semanales.png",
-    imageAlt: "Flujo de n8n que genera y envía un informe semanal automático",
-    imageHint:
-      "Captura mostrando: trigger programado (Schedule) → nodos que consultan distintas fuentes de datos → nodo de agregación → envío del informe por email o Slack.",
+    imagePath: "/images/automations/recordatorio-visitas-diarias.png",
+    imageAlt: "Flujo de n8n que revisa las visitas del día cada mañana y envía recordatorios al cliente y al agente",
   },
   {
-    slug: "sincronizacion-inventario",
-    title: "Sincronización de inventario entre tiendas",
+    slug: "citas-fisioterapia-completo",
+    title: "Ciclo completo de citas para una clínica de fisioterapia",
     description:
-      "Si vendes en varias tiendas online o físicas, esta automatización mantiene el stock sincronizado entre todas ellas en tiempo real, para que nunca vendas algo que ya no tienes.",
+      "Desde que llega la cita nueva desde la agenda online: confirmación por email en menos de 5 segundos, recordatorio automático 24 horas antes, aviso al fisioterapeuta y registro de todo en el CRM (Supabase) para que el panel de control esté siempre actualizado, sin ningún paso manual.",
     benefits: [
-      "Elimina las ventas de productos sin stock disponible",
-      "Ahorra horas de actualización manual de catálogos",
-      "Permite escalar a nuevos canales de venta sin más trabajo manual",
+      "Confirmación instantánea al paciente en cuanto reserva",
+      "Recordatorio 24h antes: menos ausencias sin llamadas manuales",
+      "El fisioterapeuta y el CRM se actualizan solos con cada cita",
     ],
-    imagePath: "/images/automations/sincronizacion-inventario.png",
-    imageAlt: "Flujo de n8n que sincroniza el stock entre varias tiendas",
-    imageHint:
-      "Captura mostrando: trigger de cambio de stock en una tienda → nodo de transformación de datos → nodos de actualización en el resto de plataformas de venta.",
+    imagePath: "/images/automations/citas-fisioterapia-completo.png",
+    imageAlt: "Flujo de n8n de una clínica de fisioterapia: confirmación, recordatorio 24h, aviso al fisioterapeuta y registro en CRM",
   },
   {
-    slug: "cualificacion-leads-ia",
-    title: "Cualificación automática de leads con IA",
+    slug: "seguimiento-post-alta",
+    title: "Seguimiento automático de pacientes tras el alta",
     description:
-      "La IA analiza cada nuevo contacto —su empresa, su mensaje, su comportamiento— y le asigna una puntuación de calidad, para que el equipo comercial hable primero con quien de verdad tiene intención de comprar.",
+      "Cada mañana el sistema busca pacientes dados de alta hace 30 días exactos y les escribe automáticamente un email de seguimiento, a la vez que actualiza su estado en el CRM. Una forma de cuidar al paciente y detectar oportunidades de reactivación sin que nadie tenga que acordarse.",
     benefits: [
-      "Prioriza a los leads con más probabilidad de compra",
-      "Reduce el tiempo perdido en contactos poco cualificados",
-      "Mejora la tasa de conversión del equipo comercial",
+      "Cuidado post-alta sin depender de que alguien se acuerde",
+      "Detecta oportunidades de reactivación de pacientes",
+      "Email y actualización del CRM en el mismo proceso",
     ],
-    imagePath: "/images/automations/cualificacion-leads-ia.png",
-    imageAlt: "Flujo de n8n que puntúa leads automáticamente con IA",
-    imageHint:
-      "Captura mostrando: nodo de entrada de lead → nodo de IA que analiza y puntúa → nodo condicional que enruta el lead según su puntuación.",
+    imagePath: "/images/automations/seguimiento-post-alta.png",
+    imageAlt: "Flujo de n8n que revisa pacientes dados de alta hace 30 días y envía un email de seguimiento automático",
   },
   {
-    slug: "chatbot-soporte",
-    title: "Chatbot de soporte conectado a tu base de conocimiento",
+    slug: "control-bonos-fisioterapia",
+    title: "Control automático de bonos de sesiones a punto de agotarse",
     description:
-      "Un chatbot con IA responde a tus clientes usando la información real de tu empresa —manuales, preguntas frecuentes, políticas— disponible en tu web o WhatsApp las 24 horas del día.",
+      "Cada mañana, la automatización revisa todos los bonos de sesiones activos y detecta los que están a punto de agotarse. El paciente recibe un email con botón directo de renovación y el fisioterapeuta un aviso interno con su teléfono para hacer seguimiento personal, sin que se escape ninguna renovación por olvido.",
     benefits: [
-      "Atención al cliente disponible los 7 días de la semana",
-      "Reduce el volumen de tickets repetitivos",
-      "Respuestas basadas en tu información real, no genéricas",
+      "Ninguna oportunidad de renovación se pierde por olvido",
+      "Aviso doble: al paciente (renovación) y al fisio (seguimiento personal)",
+      "Impacto directo en ingresos recurrentes de la clínica",
     ],
-    imagePath: "/images/automations/chatbot-soporte.png",
-    imageAlt: "Flujo de n8n de un chatbot de soporte con acceso a base de conocimiento",
-    imageHint:
-      "Captura mostrando: nodo de entrada del mensaje (chat/WhatsApp) → nodo de IA con acceso a base de conocimiento (RAG) → nodo de respuesta al canal de origen.",
+    imagePath: "/images/automations/control-bonos-fisioterapia.png",
+    imageAlt: "Flujo de n8n que detecta bonos de sesiones a punto de agotarse y avisa al paciente y al fisioterapeuta",
   },
   {
-    slug: "recordatorios-citas",
-    title: "Recordatorios automáticos de citas y reservas",
+    slug: "contenido-ia-redes-sociales",
+    title: "Generación automática de contenido para LinkedIn con IA",
     description:
-      "El sistema envía recordatorios automáticos por email o WhatsApp antes de cada cita o reserva, y permite confirmar o cancelar con un clic, reduciendo las ausencias sin necesidad de llamadas.",
+      "Tres veces por semana, el sistema recopila las últimas noticias de IA de varias fuentes (The Rundown AI, TechCrunch, VentureBeat, Ben's Bites), selecciona los artículos más relevantes y usa IA para redactar publicaciones listas para LinkedIn, que se publican automáticamente sin que nadie tenga que escribir ni buscar noticias a mano.",
     benefits: [
-      "Menos ausencias y cancelaciones de última hora",
-      "Cero llamadas manuales de recordatorio",
-      "Mejor experiencia para el cliente",
+      "Presencia constante en redes sin dedicarle tiempo cada semana",
+      "Contenido siempre actualizado con las últimas noticias del sector",
+      "De la noticia a la publicación en LinkedIn, sin intervención manual",
     ],
-    imagePath: "/images/automations/recordatorios-citas.png",
-    imageAlt: "Flujo de n8n que envía recordatorios automáticos de citas",
-    imageHint:
-      "Captura mostrando: trigger programado antes de la cita → nodo que consulta el calendario o las reservas → nodo de envío de email/WhatsApp con opción de confirmar o cancelar.",
+    imagePath: "/images/automations/contenido-ia-redes-sociales.png",
+    imageAlt: "Flujo de n8n que recopila noticias de IA por RSS, genera publicaciones con IA y las publica en LinkedIn",
   },
 ];

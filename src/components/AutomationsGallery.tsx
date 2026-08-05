@@ -1,27 +1,8 @@
+import Image from "next/image";
 import { RevealOnScroll } from "@/components/RevealOnScroll";
 import { JsonLd } from "@/components/JsonLd";
 import { automations } from "@/data/automations";
 import { buildServiceJsonLd } from "@/lib/jsonld";
-
-function FlowPlaceholderIcon() {
-  return (
-    <svg
-      viewBox="0 0 64 64"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      className="h-8 w-8 text-brand-muted"
-      aria-hidden="true"
-    >
-      <circle cx="12" cy="16" r="5" />
-      <circle cx="12" cy="48" r="5" />
-      <circle cx="52" cy="32" r="5" />
-      <path d="M17 16 H32 V32 H47" />
-      <path d="M17 48 H32 V32" />
-    </svg>
-  );
-}
 
 export function AutomationsGallery() {
   return (
@@ -32,13 +13,13 @@ export function AutomationsGallery() {
             Automatizaciones con n8n
           </p>
           <h2 className="mt-4 max-w-2xl text-pretty font-heading text-3xl font-medium leading-tight sm:text-4xl">
-            Ejemplos reales de automatizaciones para tu empresa
+            Casos reales de automatizaciones construidas por Yidox Studio
           </h2>
           <p className="mt-6 max-w-2xl text-pretty text-base leading-relaxed text-brand-muted sm:text-lg">
             n8n es la herramienta que usamos para conectar tus aplicaciones y automatizar
             procesos completos, sin depender de desarrollos a medida ni de licencias caras.
-            Estos son ejemplos editables de automatizaciones que podemos construir para tu
-            negocio — cada proyecto real se diseña a medida.
+            Estos son flujos reales que hemos construido para negocios como el tuyo — cada
+            proyecto se diseña a medida de tu operativa.
           </p>
         </RevealOnScroll>
 
@@ -51,23 +32,15 @@ export function AutomationsGallery() {
               >
                 <JsonLd data={buildServiceJsonLd(automation)} />
 
-                {/*
-                  Placeholder de la captura del flujo de n8n. Cuando tengas el
-                  pantallazo real, guárdalo en `public${automation.imagePath}`
-                  y sustituye este bloque por:
-                  <Image src={automation.imagePath} alt={automation.imageAlt} width={640} height={360} className="aspect-video w-full object-cover" loading="lazy" />
-                */}
-                <div className="flex aspect-video w-full flex-col items-center justify-center gap-3 border-b border-black/10 bg-neutral-100 px-6 text-center">
-                  <FlowPlaceholderIcon />
-                  <p className="text-xs font-medium uppercase tracking-wide text-brand-muted">
-                    Captura del flujo pendiente
-                  </p>
-                  <p className="max-w-sm text-xs leading-relaxed text-brand-muted/80">
-                    {automation.imageHint}
-                  </p>
-                  <code className="rounded bg-black/5 px-2 py-1 text-[11px] text-brand-muted">
-                    public{automation.imagePath}
-                  </code>
+                <div className="relative aspect-video w-full border-b border-black/10 bg-neutral-100">
+                  <Image
+                    src={automation.imagePath}
+                    alt={automation.imageAlt}
+                    fill
+                    sizes="(min-width: 1024px) 50vw, 100vw"
+                    className="object-cover object-left-top"
+                    loading="lazy"
+                  />
                 </div>
 
                 <div className="flex flex-1 flex-col gap-4 p-6 sm:p-8">
