@@ -1,21 +1,32 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { YidoxLogo } from "@/components/YidoxLogo";
 
 const NAV_LINKS = [
-  { href: "#servicios", label: "Servicios" },
-  { href: "#por-que-ia", label: "Por qué IA" },
-  { href: "#automatizaciones", label: "Automatizaciones" },
+  { href: "#servicios", label: "Qué hacemos" },
+  { href: "#para-quien", label: "Para quién" },
+  { href: "#automatizaciones", label: "Casos reales" },
   { href: "#proceso", label: "Cómo trabajamos" },
-  { href: "#sobre-nosotros", label: "Nosotros" },
   { href: "#contacto", label: "Contacto" },
+  { href: "#equipo", label: "Equipo" },
 ];
 
 export function Nav() {
+  const isHome = usePathname() === "/";
   const [activeId, setActiveId] = useState<string>("");
   const [menuOpen, setMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const [heroLogoVisible, setHeroLogoVisible] = useState(true);
+
+  // En la home, la cabecera es transparente sobre el Hero y el logo pequeño solo
+  // aparece cuando el logo grande del Hero ya ha salido de pantalla.
+  const solid = !isHome || scrolled || menuOpen;
+  const showLogo = !isHome || !heroLogoVisible;
+  // Fuera de la home, los anclajes tienen que volver a la página principal.
+  const anchor = (hash: string) => (isHome ? hash : `/${hash}`);
 
   useEffect(() => {
     const sections = NAV_LINKS.map((link) => document.getElementById(link.href.slice(1))).filter(
@@ -37,7 +48,30 @@ export function Nav() {
 
     sections.forEach((section) => observer.observe(section));
     return () => observer.disconnect();
+  }, [isHome]);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 16);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    const frame = requestAnimationFrame(onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      cancelAnimationFrame(frame);
+    };
   }, []);
+
+  useEffect(() => {
+    const heroLogo = document.getElementById("hero-logo");
+    if (!heroLogo) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => setHeroLogoVisible(entry.isIntersecting),
+      { rootMargin: "-80px 0px 0px 0px", threshold: 0 }
+    );
+
+    observer.observe(heroLogo);
+    return () => observer.disconnect();
+  }, [isHome]);
 
   useEffect(() => {
     document.body.style.overflow = menuOpen ? "hidden" : "";
@@ -47,26 +81,32 @@ export function Nav() {
   }, [menuOpen]);
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50 border-b border-black/5 bg-brand-paper">
-      <nav className="mx-auto flex h-20 max-w-6xl items-center justify-between px-6">
-        <Link href="#inicio" className="flex items-center" onClick={() => setMenuOpen(false)}>
-          <Image
-            src="/yidox_studio_logo.svg"
-            alt="Yidox Studio"
-            width={800}
-            height={240}
-            priority
-            className="h-9 w-auto mix-blend-multiply"
-          />
+    <header
+      className={`fixed inset-x-0 top-0 z-50 border-b transition-colors duration-300 ${
+        solid ? "border-black/10 bg-brand-paper/85 backdrop-blur-md" : "border-transparent bg-transparent"
+      }`}
+    >
+      <nav className="mx-auto flex h-20 max-w-6xl items-center justify-between gap-6 px-6">
+        <Link
+          href={anchor("#inicio")}
+          onClick={() => setMenuOpen(false)}
+          aria-label="Yidox Studio, inicio"
+          aria-hidden={!showLogo}
+          tabIndex={showLogo ? 0 : -1}
+          className={`flex items-center transition-opacity duration-300 ${
+            showLogo ? "opacity-100" : "pointer-events-none opacity-0"
+          }`}
+        >
+          <YidoxLogo variant="light" tagline={false} className="h-9 w-auto" />
         </Link>
 
-        <ul className="hidden items-center gap-8 md:flex">
+        <ul className="hidden items-center gap-7 lg:flex">
           {NAV_LINKS.map((link) => {
-            const isActive = activeId === link.href.slice(1);
+            const isActive = isHome && activeId === link.href.slice(1);
             return (
               <li key={link.href}>
                 <a
-                  href={link.href}
+                  href={anchor(link.href)}
                   className={`relative py-2 text-sm font-medium transition-colors duration-200 ${
                     isActive ? "text-brand-ink" : "text-brand-muted hover:text-brand-ink"
                   }`}
@@ -85,8 +125,8 @@ export function Nav() {
         </ul>
 
         <a
-          href="#contacto"
-          className="hidden rounded-full bg-brand-ink px-5 py-2 text-sm font-semibold text-brand-paper transition-colors duration-200 hover:bg-black md:inline-flex"
+          href={anchor("#contacto")}
+          className="hidden rounded-full bg-brand-accent px-5 py-2 text-sm font-semibold text-brand-ink transition-colors duration-200 hover:bg-brand-accent-dark lg:inline-flex"
         >
           Contacta
         </a>
@@ -97,7 +137,7 @@ export function Nav() {
           aria-expanded={menuOpen}
           aria-controls="mobile-menu"
           aria-label={menuOpen ? "Cerrar menú" : "Abrir menú"}
-          className="flex h-10 w-10 flex-col items-center justify-center gap-1.5 md:hidden"
+          className="flex h-10 w-10 flex-col items-center justify-center gap-1.5 lg:hidden"
         >
           <span
             className={`h-0.5 w-6 bg-brand-ink transition-transform duration-200 ${
@@ -118,15 +158,15 @@ export function Nav() {
       </nav>
 
       {menuOpen && (
-        <div id="mobile-menu" className="border-t border-black/5 bg-brand-paper px-6 pb-8 pt-4 md:hidden">
+        <div id="mobile-menu" className="border-t border-black/10 px-6 pb-8 pt-4 lg:hidden">
           <ul className="flex flex-col gap-1">
             {NAV_LINKS.map((link) => (
               <li key={link.href}>
                 <a
-                  href={link.href}
+                  href={anchor(link.href)}
                   onClick={() => setMenuOpen(false)}
                   className={`block rounded-lg px-3 py-3 text-base font-medium ${
-                    activeId === link.href.slice(1) ? "text-brand-ink" : "text-brand-muted"
+                    isHome && activeId === link.href.slice(1) ? "text-brand-ink" : "text-brand-muted"
                   }`}
                 >
                   {link.label}
@@ -135,9 +175,9 @@ export function Nav() {
             ))}
           </ul>
           <a
-            href="#contacto"
+            href={anchor("#contacto")}
             onClick={() => setMenuOpen(false)}
-            className="mt-4 flex items-center justify-center rounded-full bg-brand-ink px-5 py-3 text-sm font-semibold text-brand-paper"
+            className="mt-4 flex items-center justify-center rounded-full bg-brand-accent px-5 py-3 text-sm font-semibold text-brand-ink"
           >
             Contacta
           </a>

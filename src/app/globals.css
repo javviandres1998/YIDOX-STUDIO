@@ -1,12 +1,26 @@
 @import "tailwindcss";
 
 @theme inline {
-  /* Paleta de marca: blanco y negro por encima de todo, verde solo de acento */
-  --color-brand-ink: #0a0a0a;
-  --color-brand-paper: #ffffff;
-  --color-brand-accent: #22c55e;
-  --color-brand-accent-dark: #16a34a;
-  --color-brand-muted: #6b7280;
+  /* Paleta de marca: web clara (papel y blanco) con los tres colores del logo como acentos.
+     La tinta solo se usa para texto, nunca como fondo. */
+  --color-brand-ink: #1c1c26;
+  --color-brand-paper: #f5f3ef;
+  --color-brand-surface: #ffffff;
+  --color-brand-mist: #eef0fb;
+  --color-brand-sand: #b8a88a;
+  --color-brand-muted: #57534e;
+
+  --color-brand-coral: #ff6b4a;
+  --color-brand-teal: #2dd4bf;
+  --color-brand-indigo: #6366f1;
+
+  /* Variantes con contraste suficiente para texto sobre fondo claro */
+  --color-brand-teal-deep: #0f766e;
+  --color-brand-indigo-deep: #4f46e5;
+
+  /* Acento principal (botones y detalles): el coral del logo */
+  --color-brand-accent: #ff6b4a;
+  --color-brand-accent-dark: #f0532f;
 
   --font-heading: var(--font-outfit);
   --font-body: var(--font-inter);

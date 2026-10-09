@@ -4,7 +4,9 @@ import { Services } from "@/components/Services";
 import { WhyAI } from "@/components/WhyAI";
 import { AutomationsGallery } from "@/components/AutomationsGallery";
 import { Process } from "@/components/Process";
-import { About } from "@/components/About";
+import { Intro } from "@/components/Intro";
+import { Clients } from "@/components/Clients";
+import { Team } from "@/components/Team";
 import { Contact } from "@/components/Contact";
 import { CtaBand } from "@/components/CtaBand";
 import { siteConfig } from "@/lib/site-config";
@@ -46,14 +48,16 @@ export default function Home() {
   return (
     <>
       <Hero />
+      <Intro />
       <Services />
+      <Clients />
       <WhyAI />
       <CtaBand heading="¿Reconoces alguna de estas tareas en tu día a día? Hablemos de cómo automatizarla." />
       <AutomationsGallery />
       <CtaBand heading="¿Alguno de estos casos se parece a lo que necesita tu empresa?" />
       <Process />
-      <About />
       <Contact />
+      <Team />
     </>
   );
 }

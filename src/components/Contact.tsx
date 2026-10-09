@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useState, type FormEvent } from "react";
+import { Eyebrow } from "@/components/Eyebrow";
 import { RevealOnScroll } from "@/components/RevealOnScroll";
 import { siteConfig } from "@/lib/site-config";
 import { contactFormDefaultValues, contactFormSchema, type ContactFormValues } from "@/lib/validation";
@@ -61,9 +62,7 @@ export function Contact() {
     <section id="contacto" className="bg-brand-paper px-6 py-24 sm:py-32">
       <div className="mx-auto grid max-w-6xl grid-cols-1 gap-16 lg:grid-cols-2">
         <RevealOnScroll>
-          <p className="font-heading text-xs font-medium uppercase tracking-[0.3em] text-brand-accent">
-            Contacto
-          </p>
+          <Eyebrow>Contacto</Eyebrow>
           <h2 className="mt-4 text-pretty font-heading text-3xl font-medium leading-tight sm:text-4xl">
             Hablemos de tu negocio
           </h2>
@@ -76,7 +75,7 @@ export function Contact() {
             <div className="flex items-center gap-3">
               <dt className="w-24 flex-none font-medium text-brand-ink">Email</dt>
               <dd>
-                <a href={`mailto:${siteConfig.contact.email}`} className="text-brand-muted hover:text-brand-accent">
+                <a href={`mailto:${siteConfig.contact.email}`} className="text-brand-muted hover:text-brand-indigo-deep">
                   {siteConfig.contact.email}
                 </a>
               </dd>
@@ -87,7 +86,7 @@ export function Contact() {
                 {siteConfig.contact.phone ? (
                   <a
                     href={`tel:${siteConfig.contact.phoneHref}`}
-                    className="text-brand-muted hover:text-brand-accent"
+                    className="text-brand-muted hover:text-brand-indigo-deep"
                   >
                     {siteConfig.contact.phone}
                   </a>
@@ -109,7 +108,7 @@ export function Contact() {
                   href={siteConfig.social.linkedin}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-brand-muted hover:text-brand-accent"
+                  className="text-brand-muted hover:text-brand-indigo-deep"
                 >
                   Ver perfil
                 </a>
@@ -121,7 +120,7 @@ export function Contact() {
             href={siteConfig.booking.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-8 inline-flex items-center justify-center rounded-full border border-brand-ink px-6 py-3 text-sm font-semibold text-brand-ink transition-colors duration-200 hover:border-brand-accent hover:text-brand-accent"
+            className="mt-8 inline-flex items-center justify-center rounded-full border border-black/20 px-6 py-3 text-sm font-semibold text-brand-ink transition-colors duration-200 hover:border-brand-indigo-deep hover:text-brand-indigo-deep"
           >
             Reservar una llamada
           </a>
@@ -160,7 +159,7 @@ export function Contact() {
                 autoComplete="name"
                 value={values.name}
                 onChange={(event) => updateField("name", event.target.value)}
-                className="mt-2 w-full rounded-lg border border-black/15 bg-brand-paper px-4 py-3 text-sm outline-none transition-colors focus:border-brand-accent"
+                className="mt-2 w-full rounded-lg border border-black/15 bg-brand-surface px-4 py-3 text-sm outline-none transition-colors focus:border-brand-indigo"
                 aria-invalid={Boolean(fieldErrors.name)}
               />
               {fieldErrors.name && <p className="mt-1 text-xs text-red-600">{fieldErrors.name}</p>}
@@ -178,7 +177,7 @@ export function Contact() {
                 autoComplete="email"
                 value={values.email}
                 onChange={(event) => updateField("email", event.target.value)}
-                className="mt-2 w-full rounded-lg border border-black/15 bg-brand-paper px-4 py-3 text-sm outline-none transition-colors focus:border-brand-accent"
+                className="mt-2 w-full rounded-lg border border-black/15 bg-brand-surface px-4 py-3 text-sm outline-none transition-colors focus:border-brand-indigo"
                 aria-invalid={Boolean(fieldErrors.email)}
               />
               {fieldErrors.email && <p className="mt-1 text-xs text-red-600">{fieldErrors.email}</p>}
@@ -195,7 +194,7 @@ export function Contact() {
                 autoComplete="organization"
                 value={values.company}
                 onChange={(event) => updateField("company", event.target.value)}
-                className="mt-2 w-full rounded-lg border border-black/15 bg-brand-paper px-4 py-3 text-sm outline-none transition-colors focus:border-brand-accent"
+                className="mt-2 w-full rounded-lg border border-black/15 bg-brand-surface px-4 py-3 text-sm outline-none transition-colors focus:border-brand-indigo"
               />
             </div>
 
@@ -210,7 +209,7 @@ export function Contact() {
                 rows={5}
                 value={values.message}
                 onChange={(event) => updateField("message", event.target.value)}
-                className="mt-2 w-full rounded-lg border border-black/15 bg-brand-paper px-4 py-3 text-sm outline-none transition-colors focus:border-brand-accent"
+                className="mt-2 w-full rounded-lg border border-black/15 bg-brand-surface px-4 py-3 text-sm outline-none transition-colors focus:border-brand-indigo"
                 aria-invalid={Boolean(fieldErrors.message)}
               />
               {fieldErrors.message && <p className="mt-1 text-xs text-red-600">{fieldErrors.message}</p>}
@@ -219,14 +218,14 @@ export function Contact() {
             <button
               type="submit"
               disabled={status === "submitting"}
-              className="mt-2 inline-flex items-center justify-center rounded-full bg-brand-ink px-8 py-3 text-sm font-semibold text-brand-paper transition-colors duration-200 hover:bg-black disabled:cursor-not-allowed disabled:opacity-60"
+              className="mt-2 inline-flex items-center justify-center rounded-full bg-brand-accent px-8 py-3 text-sm font-semibold text-brand-ink transition-colors duration-200 hover:bg-brand-accent-dark disabled:cursor-not-allowed disabled:opacity-60"
             >
               {status === "submitting" ? "Enviando..." : "Enviar mensaje"}
             </button>
 
             <div id={`${formId}-status`} aria-live="polite">
               {status === "success" && (
-                <p className="text-sm text-brand-accent-dark">
+                <p className="text-sm text-brand-teal-deep">
                   Gracias. Hemos recibido tu mensaje y te responderemos en breve.
                 </p>
               )}

@@ -104,15 +104,15 @@ export default function AvisoLegalPage() {
           </h2>
           <p>
             Para cualquier duda sobre este Aviso Legal, puedes escribirnos a{" "}
-            <a href={`mailto:${siteConfig.contact.email}`} className="text-brand-ink underline hover:text-brand-accent">
+            <a href={`mailto:${siteConfig.contact.email}`} className="text-brand-ink underline hover:text-brand-indigo-deep">
               {siteConfig.contact.email}
             </a>
             . Consulta también nuestra{" "}
-            <a href="/privacidad" className="text-brand-ink underline hover:text-brand-accent">
+            <a href="/privacidad" className="text-brand-ink underline hover:text-brand-indigo-deep">
               Política de Privacidad
             </a>{" "}
             y nuestra{" "}
-            <a href="/cookies" className="text-brand-ink underline hover:text-brand-accent">
+            <a href="/cookies" className="text-brand-ink underline hover:text-brand-indigo-deep">
               Política de Cookies
             </a>
             .

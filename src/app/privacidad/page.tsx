@@ -47,7 +47,7 @@ export default function PrivacidadPage() {
           </ul>
           <p className="mt-3">
             No utilizamos cookies de analítica, publicidad ni seguimiento (ver nuestra{" "}
-            <a href="/cookies" className="text-brand-ink underline hover:text-brand-accent">
+            <a href="/cookies" className="text-brand-ink underline hover:text-brand-indigo-deep">
               Política de Cookies
             </a>
             ). Por motivos de seguridad, registramos de forma temporal la dirección IP de origen de
@@ -116,7 +116,7 @@ export default function PrivacidadPage() {
           <p>
             Puedes ejercer en cualquier momento tus derechos de acceso, rectificación, supresión,
             oposición, limitación del tratamiento y portabilidad de tus datos, escribiendo a{" "}
-            <a href={`mailto:${siteConfig.contact.email}`} className="text-brand-ink underline hover:text-brand-accent">
+            <a href={`mailto:${siteConfig.contact.email}`} className="text-brand-ink underline hover:text-brand-indigo-deep">
               {siteConfig.contact.email}
             </a>
             . También tienes derecho a presentar una reclamación ante la Agencia Española de
@@ -125,7 +125,7 @@ export default function PrivacidadPage() {
               href="https://www.aepd.es"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-brand-ink underline hover:text-brand-accent"
+              className="text-brand-ink underline hover:text-brand-indigo-deep"
             >
               www.aepd.es
             </a>

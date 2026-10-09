@@ -1,4 +1,7 @@
+import { Eyebrow } from "@/components/Eyebrow";
 import { RevealOnScroll } from "@/components/RevealOnScroll";
+
+const RINGS = ["border-brand-coral", "border-brand-teal", "border-brand-indigo", "border-brand-sand"];
 
 const STEPS = [
   {
@@ -28,9 +31,7 @@ export function Process() {
     <section id="proceso" className="bg-brand-paper px-6 py-24 sm:py-32">
       <div className="mx-auto max-w-6xl">
         <RevealOnScroll>
-          <p className="font-heading text-xs font-medium uppercase tracking-[0.3em] text-brand-accent">
-            Cómo trabajamos
-          </p>
+          <Eyebrow>Cómo trabajamos</Eyebrow>
           <h2 className="mt-4 max-w-2xl text-pretty font-heading text-3xl font-medium leading-tight sm:text-4xl">
             Un proceso claro, de principio a fin
           </h2>
@@ -41,7 +42,9 @@ export function Process() {
             <RevealOnScroll key={step.title} delay={index * 0.1}>
               <div className="relative flex h-full flex-col gap-4">
                 <div className="flex items-center gap-3">
-                  <span className="flex h-10 w-10 flex-none items-center justify-center rounded-full border border-brand-accent font-heading text-sm text-brand-accent">
+                  <span
+                    className={`flex h-10 w-10 flex-none items-center justify-center rounded-full border-2 font-heading text-sm text-brand-ink ${RINGS[index % RINGS.length]}`}
+                  >
                     {index + 1}
                   </span>
                   {index < STEPS.length - 1 && (

@@ -42,7 +42,7 @@ export default function CookiesPage() {
             El único dato técnico que procesamos al margen de las cookies es la dirección IP de las
             solicitudes al formulario de contacto, usada de forma temporal para evitar abusos
             (spam), tal como se explica en nuestra{" "}
-            <a href="/privacidad" className="text-brand-ink underline hover:text-brand-accent">
+            <a href="/privacidad" className="text-brand-ink underline hover:text-brand-indigo-deep">
               Política de Privacidad
             </a>
             .
@@ -76,7 +76,7 @@ export default function CookiesPage() {
           <h2 className="mb-3 font-heading text-xl font-medium text-brand-ink">5. Contacto</h2>
           <p>
             Si tienes cualquier duda sobre esta Política de Cookies, escríbenos a{" "}
-            <a href={`mailto:${siteConfig.contact.email}`} className="text-brand-ink underline hover:text-brand-accent">
+            <a href={`mailto:${siteConfig.contact.email}`} className="text-brand-ink underline hover:text-brand-indigo-deep">
               {siteConfig.contact.email}
             </a>
             .

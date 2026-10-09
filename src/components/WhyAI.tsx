@@ -1,4 +1,7 @@
+import { Eyebrow } from "@/components/Eyebrow";
 import { RevealOnScroll } from "@/components/RevealOnScroll";
+
+const BARS = ["bg-brand-coral", "bg-brand-teal", "bg-brand-indigo"];
 
 const REASONS = [
   {
@@ -24,9 +27,7 @@ export function WhyAI() {
       <div className="mx-auto max-w-6xl">
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-16">
           <RevealOnScroll>
-            <p className="font-heading text-xs font-medium uppercase tracking-[0.3em] text-brand-accent">
-              Por qué la IA para pequeñas empresas
-            </p>
+            <Eyebrow>Por qué la IA para pequeñas empresas</Eyebrow>
             <h2 className="mt-4 text-pretty font-heading text-3xl font-medium leading-tight sm:text-4xl">
               La inteligencia artificial ya no es solo cosa de grandes empresas
             </h2>
@@ -43,8 +44,9 @@ export function WhyAI() {
           <div className="flex flex-col gap-6">
             {REASONS.map((reason, index) => (
               <RevealOnScroll key={reason.title} delay={index * 0.1}>
-                <div className="rounded-2xl border border-black/10 p-6 sm:p-8">
-                  <h3 className="font-heading text-lg font-medium">{reason.title}</h3>
+                <div className="rounded-2xl border border-black/10 bg-brand-surface p-6 sm:p-8">
+                  <span className={`block h-1 w-10 rounded-full ${BARS[index % BARS.length]}`} aria-hidden="true" />
+                  <h3 className="mt-4 font-heading text-lg font-medium">{reason.title}</h3>
                   <p className="mt-2 text-sm leading-relaxed text-brand-muted">{reason.description}</p>
                 </div>
               </RevealOnScroll>

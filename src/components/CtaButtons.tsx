@@ -28,7 +28,7 @@ export function CtaButtons({ variant = "light", className }: CtaButtonsProps) {
         className={
           isDark
             ? "inline-flex items-center justify-center rounded-full border border-white/25 px-8 py-3 text-sm font-semibold text-brand-paper transition-colors duration-200 hover:border-brand-accent hover:text-brand-accent"
-            : "inline-flex items-center justify-center rounded-full border border-black/15 px-8 py-3 text-sm font-semibold text-brand-ink transition-colors duration-200 hover:border-brand-accent hover:text-brand-accent"
+            : "inline-flex items-center justify-center rounded-full border border-black/20 px-8 py-3 text-sm font-semibold text-brand-ink transition-colors duration-200 hover:border-brand-indigo-deep hover:text-brand-indigo-deep"
         }
       >
         Solicita una automatización

@@ -2,10 +2,13 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
+import { Eyebrow } from "@/components/Eyebrow";
 import { RevealOnScroll } from "@/components/RevealOnScroll";
 import { JsonLd } from "@/components/JsonLd";
 import { automations } from "@/data/automations";
 import { buildServiceJsonLd } from "@/lib/jsonld";
+
+const DOTS = ["bg-brand-coral", "bg-brand-teal", "bg-brand-indigo"];
 
 function CloseIcon() {
   return (
@@ -38,12 +41,10 @@ export function AutomationsGallery() {
   }, [openAutomation]);
 
   return (
-    <section id="automatizaciones" className="border-y border-black/10 bg-neutral-50 px-6 py-24 sm:py-32">
+    <section id="automatizaciones" className="bg-brand-paper px-6 py-24 sm:py-32">
       <div className="mx-auto max-w-6xl">
         <RevealOnScroll>
-          <p className="font-heading text-xs font-medium uppercase tracking-[0.3em] text-brand-accent">
-            Automatizaciones con n8n
-          </p>
+          <Eyebrow>Automatizaciones con n8n</Eyebrow>
           <h2 className="mt-4 max-w-2xl text-pretty font-heading text-3xl font-medium leading-tight sm:text-4xl">
             Casos reales de automatizaciones construidas por Yidox Studio
           </h2>
@@ -60,14 +61,14 @@ export function AutomationsGallery() {
             <RevealOnScroll key={automation.slug} delay={(index % 2) * 0.08}>
               <article
                 id={`automatizaciones-${automation.slug}`}
-                className="flex h-full flex-col overflow-hidden rounded-2xl border border-black/10 bg-brand-paper"
+                className="flex h-full flex-col overflow-hidden rounded-2xl border border-black/10 bg-brand-surface"
               >
                 <JsonLd data={buildServiceJsonLd(automation)} />
 
                 <button
                   type="button"
                   onClick={() => setOpenSlug(automation.slug)}
-                  className="relative block h-64 w-full cursor-zoom-in border-b border-black/10 bg-neutral-100 p-3 sm:h-80 sm:p-4"
+                  className="relative block h-64 w-full cursor-zoom-in border-b border-black/10 bg-brand-paper p-3 sm:h-80 sm:p-4"
                   aria-label={`Ver captura completa: ${automation.imageAlt}`}
                 >
                   <Image
@@ -87,7 +88,10 @@ export function AutomationsGallery() {
                   <ul className="mt-2 flex flex-col gap-2">
                     {automation.benefits.map((benefit) => (
                       <li key={benefit} className="flex items-start gap-2 text-sm text-brand-ink">
-                        <span className="mt-2 h-1.5 w-1.5 flex-none rounded-full bg-brand-accent" aria-hidden="true" />
+                        <span
+                          className={`mt-2 h-1.5 w-1.5 flex-none rounded-full ${DOTS[index % DOTS.length]}`}
+                          aria-hidden="true"
+                        />
                         <span>{benefit}</span>
                       </li>
                     ))}
@@ -101,7 +105,7 @@ export function AutomationsGallery() {
 
       {openAutomation && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4 sm:p-8"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-brand-paper/95 p-4 backdrop-blur-sm sm:p-8"
           role="dialog"
           aria-modal="true"
           aria-label={openAutomation.imageAlt}
@@ -111,7 +115,7 @@ export function AutomationsGallery() {
             type="button"
             onClick={() => setOpenSlug(null)}
             aria-label="Cerrar"
-            className="fixed right-4 top-4 z-[60] flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20 sm:right-6 sm:top-6"
+            className="fixed right-4 top-4 z-[60] flex h-11 w-11 items-center justify-center rounded-full border border-black/10 bg-brand-surface text-brand-ink transition-colors hover:bg-brand-mist sm:right-6 sm:top-6"
           >
             <CloseIcon />
           </button>

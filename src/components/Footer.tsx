@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { YidoxLogo } from "@/components/YidoxLogo";
 import { siteConfig } from "@/lib/site-config";
 
 function LinkedInIcon() {
@@ -29,16 +29,10 @@ export function Footer() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="bg-brand-ink px-6 py-16 text-gray-400">
+    <footer className="border-t border-black/10 bg-brand-surface px-6 py-16 text-brand-muted">
       <div className="mx-auto flex max-w-6xl flex-col gap-10">
         <div className="flex flex-col items-start justify-between gap-8 sm:flex-row sm:items-center">
-          <Image
-            src="/yidox_studio_logo_dark.svg"
-            alt="Yidox Studio"
-            width={800}
-            height={240}
-            className="h-9 w-auto mix-blend-screen"
-          />
+          <YidoxLogo variant="light" className="h-14 w-auto" />
 
           <div className="flex items-center gap-5">
             <a
@@ -46,7 +40,7 @@ export function Footer() {
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Yidox Studio en LinkedIn"
-              className="transition-colors hover:text-brand-accent"
+              className="transition-colors hover:text-brand-indigo-deep"
             >
               <LinkedInIcon />
             </a>
@@ -55,14 +49,14 @@ export function Footer() {
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Yidox Studio en Instagram"
-              className="transition-colors hover:text-brand-accent"
+              className="transition-colors hover:text-brand-indigo-deep"
             >
               <InstagramIcon />
             </a>
           </div>
         </div>
 
-        <div className="h-px w-full bg-white/10" />
+        <div className="h-px w-full bg-black/10" />
 
         <div className="flex flex-col gap-6 text-sm sm:flex-row sm:items-center sm:justify-between">
           <p>
@@ -71,7 +65,7 @@ export function Footer() {
           <ul className="flex flex-wrap gap-x-6 gap-y-2">
             {LEGAL_LINKS.map((link) => (
               <li key={link.href}>
-                <a href={link.href} className="transition-colors hover:text-brand-paper">
+                <a href={link.href} className="transition-colors hover:text-brand-ink">
                   {link.label}
                 </a>
               </li>
