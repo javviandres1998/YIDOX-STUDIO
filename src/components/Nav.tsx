@@ -7,11 +7,11 @@ import { YidoxLogo } from "@/components/YidoxLogo";
 
 const NAV_LINKS = [
   { href: "#servicios", label: "Qué hacemos" },
-  { href: "#para-quien", label: "Para quién" },
-  { href: "#automatizaciones", label: "Casos reales" },
+  { href: "#como-funciona", label: "Cómo funciona" },
+  { href: "#clientes", label: "Clientes" },
+  { href: "#precios", label: "Precios" },
   { href: "#proceso", label: "Cómo trabajamos" },
   { href: "#contacto", label: "Contacto" },
-  { href: "#equipo", label: "Equipo" },
 ];
 
 export function Nav() {

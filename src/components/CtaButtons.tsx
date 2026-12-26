@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { siteConfig } from "@/lib/site-config";
 
 type CtaButtonsProps = {
@@ -23,8 +24,8 @@ export function CtaButtons({ variant = "light", className }: CtaButtonsProps) {
       >
         Habla con nosotros
       </a>
-      <a
-        href="#contacto"
+      <Link
+        href="/#contacto"
         className={
           isDark
             ? "inline-flex items-center justify-center rounded-full border border-white/25 px-8 py-3 text-sm font-semibold text-brand-paper transition-colors duration-200 hover:border-brand-accent hover:text-brand-accent"
@@ -32,7 +33,7 @@ export function CtaButtons({ variant = "light", className }: CtaButtonsProps) {
         }
       >
         Solicita una automatización
-      </a>
+      </Link>
     </div>
   );
 }

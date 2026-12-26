@@ -12,7 +12,7 @@ export default function PrivacidadPage() {
   return (
     <div className="mx-auto max-w-3xl px-6 pb-24 pt-40">
       <h1 className="font-heading text-3xl font-medium">Política de Privacidad</h1>
-      <p className="mt-2 text-sm text-brand-muted">Última actualización: agosto de 2026</p>
+      <p className="mt-2 text-sm text-brand-muted">Última actualización: diciembre de 2026</p>
 
       <div className="mt-10 flex flex-col gap-8 text-sm leading-relaxed text-brand-muted">
         <section>
@@ -20,17 +20,12 @@ export default function PrivacidadPage() {
             1. Responsable del tratamiento
           </h2>
           <ul className="list-disc space-y-1 pl-5">
-            <li>Titular: {siteConfig.name}</li>
             <li>
-              Razón social / NIF:{" "}
-              <span className="font-medium text-brand-ink">
-                pendiente de completar (placeholder)
-              </span>
+              Titular: {siteConfig.legal.holder} ({siteConfig.name})
             </li>
+            <li>NIF: {siteConfig.legal.nif}</li>
             <li>Email de contacto: {siteConfig.contact.email}</li>
-            <li>
-              Domicilio: {siteConfig.contact.city}, {siteConfig.contact.country}
-            </li>
+            <li>Domicilio: {siteConfig.legal.address}</li>
           </ul>
         </section>
 

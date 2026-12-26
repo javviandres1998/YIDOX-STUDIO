@@ -1,14 +1,13 @@
 import type { Metadata } from "next";
 import { Hero } from "@/components/Hero";
 import { Services } from "@/components/Services";
-import { WhyAI } from "@/components/WhyAI";
-import { AutomationsGallery } from "@/components/AutomationsGallery";
-import { Process } from "@/components/Process";
-import { Intro } from "@/components/Intro";
+import { AutomationFlow } from "@/components/AutomationFlow";
+import { ClientCases } from "@/components/ClientCases";
 import { Clients } from "@/components/Clients";
-import { Team } from "@/components/Team";
+import { Pricing } from "@/components/Pricing";
+import { Process } from "@/components/Process";
 import { Contact } from "@/components/Contact";
-import { CtaBand } from "@/components/CtaBand";
+import { Team } from "@/components/Team";
 import { siteConfig } from "@/lib/site-config";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -48,13 +47,11 @@ export default function Home() {
   return (
     <>
       <Hero />
-      <Intro />
       <Services />
+      <AutomationFlow />
+      <ClientCases />
       <Clients />
-      <WhyAI />
-      <CtaBand heading="¿Reconoces alguna de estas tareas en tu día a día? Hablemos de cómo automatizarla." />
-      <AutomationsGallery />
-      <CtaBand heading="¿Alguno de estos casos se parece a lo que necesita tu empresa?" />
+      <Pricing />
       <Process />
       <Contact />
       <Team />

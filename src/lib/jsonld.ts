@@ -35,7 +35,7 @@ export function buildServiceJsonLd(automation: Pick<Automation, "title" | "descr
       url: siteConfig.domain,
     },
     areaServed: "ES",
-    url: `${siteConfig.domain}/#automatizaciones-${automation.slug}`,
+    url: `${siteConfig.domain}/automatizaciones#automatizaciones-${automation.slug}`,
   };
 }
 

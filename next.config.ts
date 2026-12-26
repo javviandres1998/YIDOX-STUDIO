@@ -18,7 +18,8 @@ const cspHeader = [
   "base-uri 'self'",
   "form-action 'self'",
   "frame-ancestors 'none'",
-  "upgrade-insecure-requests",
+  // Solo en producción: en local (http://localhost) Safari intentaría pedir el CSS por https y la web saldría sin estilos.
+  ...(isDev ? [] : ["upgrade-insecure-requests"]),
 ].join("; ");
 
 const securityHeaders = [

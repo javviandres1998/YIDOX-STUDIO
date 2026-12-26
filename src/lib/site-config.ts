@@ -25,6 +25,11 @@ export const siteConfig = {
     instagram: "https://www.instagram.com/yidox.studio/",
     // Sin X/Twitter a propósito: Yidox Studio no usa esta red.
   },
+  legal: {
+    holder: "Javier Andrés Lacida",
+    nif: "47894209-K",
+    address: "C/ Montserrat, 7, 08760 Martorell (Barcelona), España",
+  },
   booking: {
     // Enlace de Calendly conectado a la cuenta de Yidox Studio para agendar llamadas.
     url: "https://calendly.com/javviandres1998",

@@ -12,7 +12,7 @@ export default function AvisoLegalPage() {
   return (
     <div className="mx-auto max-w-3xl px-6 pb-24 pt-40">
       <h1 className="font-heading text-3xl font-medium">Aviso Legal</h1>
-      <p className="mt-2 text-sm text-brand-muted">Última actualización: agosto de 2026</p>
+      <p className="mt-2 text-sm text-brand-muted">Última actualización: diciembre de 2026</p>
 
       <div className="mt-10 flex flex-col gap-8 text-sm leading-relaxed text-brand-muted">
         <section>
@@ -24,19 +24,9 @@ export default function AvisoLegalPage() {
           </p>
           <ul className="mt-3 list-disc space-y-1 pl-5">
             <li>Nombre comercial: {siteConfig.name}</li>
-            <li>
-              Razón social / NIF:{" "}
-              <span className="font-medium text-brand-ink">
-                pendiente de completar (placeholder)
-              </span>
-            </li>
-            <li>
-              Domicilio:{" "}
-              <span className="font-medium text-brand-ink">
-                {siteConfig.contact.city}, {siteConfig.contact.country} — dirección fiscal completa
-                pendiente de completar (placeholder)
-              </span>
-            </li>
+            <li>Titular: {siteConfig.legal.holder}</li>
+            <li>NIF: {siteConfig.legal.nif}</li>
+            <li>Domicilio: {siteConfig.legal.address}</li>
             <li>Email de contacto: {siteConfig.contact.email}</li>
             <li>Teléfono: {siteConfig.contact.phone}</li>
             <li>Sitio web: {siteConfig.domain}</li>
