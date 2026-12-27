@@ -3,6 +3,8 @@ import { siteConfig } from "@/lib/site-config";
 
 type CtaButtonsProps = {
   variant?: "dark" | "light";
+  /** "start" alinea los botones a la izquierda (cabeceras con texto alineado a la izquierda). */
+  align?: "center" | "start";
   className?: string;
 };
 
@@ -11,11 +13,11 @@ type CtaButtonsProps = {
  * de la página, para dar más oportunidades de conversión en el momento en
  * que el visitante esté interesado.
  */
-export function CtaButtons({ variant = "light", className }: CtaButtonsProps) {
+export function CtaButtons({ variant = "light", align = "center", className }: CtaButtonsProps) {
   const isDark = variant === "dark";
 
   return (
-    <div className={`flex flex-col items-center gap-4 sm:flex-row ${className ?? ""}`}>
+    <div className={`flex flex-col gap-4 sm:flex-row ${align === "start" ? "items-start" : "items-center"} ${className ?? ""}`}>
       <a
         href={siteConfig.booking.url}
         target="_blank"

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Eyebrow } from "@/components/Eyebrow";
 import { RevealOnScroll } from "@/components/RevealOnScroll";
 import { clientCases, type ClientCase } from "@/data/cases";
+import { sectors } from "@/data/sectors";
 
 export const TONE_BAR: Record<ClientCase["tone"], string> = {
   coral: "bg-brand-coral",
@@ -57,6 +58,24 @@ export function ClientCases() {
             </RevealOnScroll>
           ))}
         </div>
+
+        <RevealOnScroll delay={0.1}>
+          <div id="sectores" className="mt-14 flex scroll-mt-28 flex-col gap-4 rounded-2xl border border-black/10 bg-brand-surface p-6 sm:flex-row sm:items-center sm:gap-6 sm:p-7">
+            <p className="flex-none font-heading text-base font-medium">Mira qué hacemos en tu sector:</p>
+            <ul className="flex flex-wrap gap-2">
+              {sectors.map((sector) => (
+                <li key={sector.slug}>
+                  <Link
+                    href={`/sectores/${sector.slug}`}
+                    className="inline-flex items-center rounded-full border border-black/15 px-4 py-2 text-sm font-medium transition-colors hover:border-brand-indigo-deep hover:text-brand-indigo-deep"
+                  >
+                    {sector.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </RevealOnScroll>
       </div>
     </section>
   );

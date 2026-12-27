@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { siteConfig } from "@/lib/site-config";
 import { clientCases } from "@/data/cases";
+import { sectors } from "@/data/sectors";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();
@@ -18,6 +19,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly",
       priority: 0.8,
     },
+    ...sectors.map((sector) => ({
+      url: `${siteConfig.domain}/sectores/${sector.slug}`,
+      lastModified: now,
+      changeFrequency: "monthly" as const,
+      priority: 0.9,
+    })),
     ...clientCases.map((item) => ({
       url: `${siteConfig.domain}/casos/${item.slug}`,
       lastModified: now,

@@ -1,4 +1,7 @@
 import { YidoxLogo } from "@/components/YidoxLogo";
+import Link from "next/link";
+import { sectors } from "@/data/sectors";
+import { clientCases } from "@/data/cases";
 import { siteConfig } from "@/lib/site-config";
 
 function LinkedInIcon() {
@@ -55,6 +58,41 @@ export function Footer() {
             </a>
           </div>
         </div>
+
+        <nav aria-label="Más páginas" className="grid grid-cols-1 gap-8 text-sm sm:grid-cols-3">
+          <div>
+            <p className="font-heading font-medium text-brand-ink">Por sector</p>
+            <ul className="mt-3 flex flex-col gap-2">
+              {sectors.map((sector) => (
+                <li key={sector.slug}>
+                  <Link href={`/sectores/${sector.slug}`} className="transition-colors hover:text-brand-ink">
+                    {sector.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <p className="font-heading font-medium text-brand-ink">Casos de clientes</p>
+            <ul className="mt-3 flex flex-col gap-2">
+              {clientCases.map((item) => (
+                <li key={item.slug}>
+                  <Link href={`/casos/${item.slug}`} className="transition-colors hover:text-brand-ink">
+                    {item.client}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <p className="font-heading font-medium text-brand-ink">Yidox Studio</p>
+            <ul className="mt-3 flex flex-col gap-2">
+              <li><Link href="/automatizaciones" className="transition-colors hover:text-brand-ink">Automatizaciones reales</Link></li>
+              <li><Link href="/#precios" className="transition-colors hover:text-brand-ink">Precios</Link></li>
+              <li><Link href="/#contacto" className="transition-colors hover:text-brand-ink">Contacto</Link></li>
+            </ul>
+          </div>
+        </nav>
 
         <div className="h-px w-full bg-black/10" />
 
