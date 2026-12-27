@@ -1,9 +1,10 @@
 "use client";
 
-import { useId, useState, type FormEvent } from "react";
+import { useEffect, useId, useState, type FormEvent } from "react";
 import { Eyebrow } from "@/components/Eyebrow";
 import { RevealOnScroll } from "@/components/RevealOnScroll";
 import { siteConfig } from "@/lib/site-config";
+import { INTEREST_OPTIONS, INTEREST_VALUES, SELECT_PLAN_EVENT, type Interest } from "@/data/pricing";
 import { contactFormDefaultValues, contactFormSchema, type ContactFormValues } from "@/lib/validation";
 
 type Status = "idle" | "submitting" | "success" | "error";
@@ -14,6 +15,19 @@ export function Contact() {
   const [status, setStatus] = useState<Status>("idle");
   const [formError, setFormError] = useState<string | null>(null);
   const formId = useId();
+
+  // Los botones de "Precios" lanzan un evento con el pack elegido.
+  useEffect(() => {
+    const isInterest = (value: unknown): value is Interest =>
+      typeof value === "string" && (INTEREST_VALUES as readonly string[]).includes(value);
+
+    const onSelect = (event: Event) => {
+      const plan = (event as CustomEvent<string>).detail;
+      if (isInterest(plan)) setValues((prev) => ({ ...prev, interest: plan }));
+    };
+    window.addEventListener(SELECT_PLAN_EVENT, onSelect);
+    return () => window.removeEventListener(SELECT_PLAN_EVENT, onSelect);
+  }, []);
 
   function updateField<K extends keyof ContactFormValues>(field: K, value: ContactFormValues[K]) {
     setValues((prev) => ({ ...prev, [field]: value }));
@@ -196,6 +210,37 @@ export function Contact() {
                 onChange={(event) => updateField("company", event.target.value)}
                 className="mt-2 w-full rounded-lg border border-black/15 bg-brand-surface px-4 py-3 text-sm outline-none transition-colors focus:border-brand-indigo"
               />
+            </div>
+
+            <div>
+              <label htmlFor={`${formId}-interest`} className="text-sm font-medium text-brand-ink">
+                ¿Qué te interesa?
+              </label>
+              <div className="relative mt-2">
+                <select
+                  id={`${formId}-interest`}
+                  name="interest"
+                  value={values.interest ?? ""}
+                  onChange={(event) => updateField("interest", event.target.value as Interest)}
+                  className="w-full appearance-none rounded-lg border border-black/15 bg-brand-surface px-4 py-3 pr-10 text-sm outline-none transition-colors focus:border-brand-indigo"
+                >
+                  {INTEREST_OPTIONS.map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
+                <svg
+                  viewBox="0 0 20 20"
+                  className="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-brand-muted"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  aria-hidden="true"
+                >
+                  <path d="M5 8l5 5 5-5" />
+                </svg>
+              </div>
             </div>
 
             <div>

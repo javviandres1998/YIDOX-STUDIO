@@ -1,6 +1,7 @@
 import { Eyebrow } from "@/components/Eyebrow";
 import { RevealOnScroll } from "@/components/RevealOnScroll";
 import { formatEuros, pricingPlans } from "@/data/pricing";
+import { PlanButton } from "@/components/PlanButton";
 import { siteConfig } from "@/lib/site-config";
 
 function Check({ highlighted }: { highlighted?: boolean }) {
@@ -30,8 +31,17 @@ export function Pricing() {
             Precios claros desde el primer día
           </h2>
           <p className="mx-auto mt-6 max-w-2xl text-pretty text-base leading-relaxed text-brand-muted sm:text-lg">
-            Elige el punto de partida. En una llamada gratuita vemos qué necesitas y te damos el
-            precio cerrado antes de empezar.
+            Elige el punto de partida. Vemos juntos qué necesitas y te damos el precio cerrado
+            antes de empezar.{" "}
+            <a
+              href={siteConfig.booking.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-medium text-brand-ink underline decoration-brand-coral decoration-2 underline-offset-4 hover:text-brand-indigo-deep"
+            >
+              Reserva una llamada gratis
+            </a>
+            .
           </p>
         </RevealOnScroll>
 
@@ -80,10 +90,8 @@ export function Pricing() {
                     {plan.delivery}
                   </p>
 
-                  <a
-                    href={siteConfig.booking.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                  <PlanButton
+                    planId={plan.id}
                     className={`mt-4 inline-flex items-center justify-center rounded-full px-6 py-3 text-sm font-semibold transition-colors duration-200 ${
                       featured
                         ? "bg-brand-accent text-brand-ink hover:bg-brand-accent-dark"
@@ -91,7 +99,7 @@ export function Pricing() {
                     }`}
                   >
                     {plan.cta}
-                  </a>
+                  </PlanButton>
                 </article>
               </RevealOnScroll>
             );

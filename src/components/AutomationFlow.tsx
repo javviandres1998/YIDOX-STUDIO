@@ -1,13 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
+  animate,
   motion,
+  useInView,
   useMotionValue,
-  useMotionValueEvent,
   useReducedMotion,
-  useScroll,
   useTransform,
   type MotionValue,
 } from "framer-motion";
@@ -15,10 +15,10 @@ import { Eyebrow } from "@/components/Eyebrow";
 import { RevealOnScroll } from "@/components/RevealOnScroll";
 
 /**
- * "Cómo funciona": un flujo real de n8n (lead de la web → CRM) que se va
- * ejecutando nodo a nodo mientras el visitante hace scroll. La sección es alta
- * y el lienzo queda fijo (sticky); el progreso del scroll decide qué nodo se
- * enciende y qué conexión se dibuja. Con prefers-reduced-motion se ve completo.
+ * "Cómo funciona": un flujo real de n8n (lead de la web → CRM) que se ejecuta
+ * solo, nodo a nodo, cuando el lienzo entra en pantalla, y vuelve a empezar al
+ * acabar. Cada paso se puede pulsar (pausa la reproducción) y hay un botón de
+ * pausa. Con prefers-reduced-motion se muestra completo y quieto.
  */
 
 type Step = {
@@ -285,26 +285,57 @@ function Payload({ step }: { step: Step }) {
   );
 }
 
+/** Tiempo que se queda encendido cada nodo y pausa al final antes de repetir. */
+const STEP_MS = 1500;
+const END_PAUSE_MS = 3000;
+
 export function AutomationFlow() {
-  const sectionRef = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLDivElement>(null);
   const reduceMotion = useReducedMotion();
+  const inView = useInView(canvasRef, { amount: 0.3 });
   const [active, setActive] = useState(0);
-  // Sin animaciones, el flujo se muestra completo (progreso fijo a 1).
-  const fullProgress = useMotionValue(1);
-  const { scrollYProgress } = useScroll({ target: sectionRef, offset: ["start start", "end end"] });
+  const [paused, setPaused] = useState(false);
+  const progress = useMotionValue(0);
 
-  useMotionValueEvent(scrollYProgress, "change", (value) => {
-    const next = Math.min(STEPS.length - 1, Math.floor(value * STEPS.length));
-    setActive((current) => (current === next ? current : next));
-  });
+  // Sin animaciones: flujo completo y quieto (se puede navegar por pasos igualmente).
+  const autoplay = !reduceMotion && !paused && inView;
 
-  const shownActive = reduceMotion ? STEPS.length - 1 : active;
+  // Reproducción automática: avanza un nodo cada STEP_MS mientras el lienzo está
+  // en pantalla; al acabar, espera un poco y vuelve a empezar.
+  useEffect(() => {
+    if (!autoplay) return;
+    const last = active === STEPS.length - 1;
+    const timer = window.setTimeout(
+      () => setActive((current) => (current === STEPS.length - 1 ? 0 : current + 1)),
+      last ? END_PAUSE_MS : STEP_MS
+    );
+    return () => window.clearTimeout(timer);
+  }, [autoplay, active]);
+
+  const shownActive = reduceMotion && !paused ? STEPS.length - 1 : active;
+
+  // Las conexiones se dibujan animando el progreso hasta el nodo activo.
+  useEffect(() => {
+    const target = shownActive / STEPS.length;
+    if (reduceMotion || target < progress.get()) {
+      progress.set(target);
+      return;
+    }
+    const controls = animate(progress, target, { duration: 0.7, ease: "easeInOut" });
+    return () => controls.stop();
+  }, [shownActive, progress, reduceMotion]);
+
+  const goTo = (index: number) => {
+    setPaused(true);
+    setActive(index);
+  };
+
   const step = STEPS[shownActive];
 
   return (
-    <section id="como-funciona" className="bg-brand-paper">
-      <div className="px-6 pt-24 sm:pt-32">
-        <RevealOnScroll className="mx-auto max-w-6xl">
+    <section id="como-funciona" className="bg-brand-paper px-6 py-20 sm:py-24">
+      <div className="mx-auto max-w-6xl">
+        <RevealOnScroll>
           <Eyebrow>Cómo funciona</Eyebrow>
           <h2 className="mt-4 max-w-3xl text-pretty font-heading text-3xl font-medium leading-tight sm:text-4xl">
             Detectamos el trabajo que se repite y lo convertimos en un proceso que funciona solo
@@ -312,71 +343,79 @@ export function AutomationFlow() {
           <p className="mt-6 max-w-2xl text-pretty text-base leading-relaxed text-brand-muted sm:text-lg">
             Conectamos tus herramientas —web, CRM, correo, WhatsApp— con{" "}
             <strong className="font-semibold text-brand-ink">n8n</strong>, y añadimos inteligencia
-            artificial donde hay que leer, entender o decidir. Así se ve una automatización real
+            artificial donde hay que leer, entender o decidir. Así se ve una automatización real,
             de principio a fin.
           </p>
         </RevealOnScroll>
-      </div>
 
-      {/* Zona alta con el lienzo fijo: el scroll hace avanzar el flujo. */}
-      <div ref={sectionRef} className={reduceMotion ? "" : "relative h-[340vh]"}>
-        <div className={reduceMotion ? "px-6 py-16" : "sticky top-0 flex min-h-screen items-center px-6 pb-8 pt-24"}>
-          <div className="mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-8 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.3fr)] lg:gap-14">
-            <div className="order-2 lg:order-1">
-              <ol className="flex flex-col gap-1">
-                {STEPS.map((item, index) => {
-                  const isCurrent = index === shownActive;
-                  return (
-                    <li
-                      key={item.id}
-                      className={`rounded-xl border-l-2 py-2 pl-4 transition-all duration-300 ${
-                        isCurrent ? "border-brand-ink opacity-100" : "border-black/10 opacity-40"
-                      } ${!isCurrent ? "hidden lg:block" : ""}`}
+        <div className="mt-12 grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.3fr)] lg:gap-14">
+          <div className="order-2 lg:order-1">
+            <ol className="flex flex-col gap-1">
+              {STEPS.map((item, index) => {
+                const isCurrent = index === shownActive;
+                return (
+                  <li key={item.id} className={isCurrent ? "" : "hidden lg:block"}>
+                    <button
+                      type="button"
+                      onClick={() => goTo(index)}
+                      aria-current={isCurrent ? "step" : undefined}
+                      className={`w-full rounded-xl border-l-2 py-2 pl-4 text-left transition-all duration-300 ${
+                        isCurrent ? "border-brand-ink opacity-100" : "border-black/10 opacity-40 hover:opacity-70"
+                      }`}
                     >
-                      <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-brand-muted">
+                      <span className="block text-[11px] font-medium uppercase tracking-[0.2em] text-brand-muted">
                         {String(index + 1).padStart(2, "0")} · {item.label}
-                      </p>
-                      <h3 className="mt-1 font-heading text-lg font-medium leading-snug">{item.title}</h3>
+                      </span>
+                      <span className="mt-1 block font-heading text-lg font-medium leading-snug">{item.title}</span>
                       {isCurrent && (
-                        <p className="mt-2 text-sm leading-relaxed text-brand-muted">{item.description}</p>
+                        <span className="mt-2 block text-sm leading-relaxed text-brand-muted">{item.description}</span>
                       )}
-                    </li>
-                  );
-                })}
-              </ol>
-            </div>
+                    </button>
+                  </li>
+                );
+              })}
+            </ol>
 
-            <div className="order-1 flex flex-col gap-4 lg:order-2">
-              <div className="overflow-hidden rounded-2xl border border-black/10 bg-brand-surface p-3 shadow-sm sm:p-5">
-                <div className="mb-2 flex items-center justify-between px-1 text-xs text-brand-muted">
-                  <span className="font-medium">Workflow · Lead de la web → CRM</span>
-                  <span className="flex items-center gap-1.5">
-                    <span className="h-2 w-2 rounded-full bg-brand-teal-deep" aria-hidden="true" /> Activo
-                  </span>
-                </div>
-                <FlowCanvas
-                  layout="wide"
-                  className="hidden sm:block"
-                  active={shownActive}
-                  progress={reduceMotion ? fullProgress : scrollYProgress}
+            {/* En móvil solo se ve el paso actual: puntos para saltar entre pasos. */}
+            <div className="mt-4 flex items-center gap-2 lg:hidden">
+              {STEPS.map((item, index) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => goTo(index)}
+                  aria-label={`Paso ${index + 1}: ${item.node}`}
+                  className={`h-2 rounded-full transition-all ${index === shownActive ? "w-6 bg-brand-ink" : "w-2 bg-black/20"}`}
                 />
-                <FlowCanvas
-                  layout="tall"
-                  className="sm:hidden"
-                  active={shownActive}
-                  progress={reduceMotion ? fullProgress : scrollYProgress}
-                />
+              ))}
+            </div>
+          </div>
+
+          <div ref={canvasRef} className="order-1 flex flex-col gap-4 lg:order-2">
+            <div className="overflow-hidden rounded-2xl border border-black/10 bg-brand-surface p-3 shadow-sm sm:p-5">
+              <div className="mb-2 flex items-center justify-between gap-3 px-1 text-xs text-brand-muted">
+                <span className="font-medium">Workflow · Lead de la web → CRM</span>
+                <button
+                  type="button"
+                  onClick={() => setPaused((value) => !value)}
+                  className="flex items-center gap-1.5 rounded-full border border-black/10 px-3 py-1 font-medium text-brand-ink transition-colors hover:border-black/30"
+                >
+                  <span
+                    className={`h-2 w-2 rounded-full ${autoplay ? "animate-pulse bg-brand-teal-deep" : "bg-black/30"}`}
+                    aria-hidden="true"
+                  />
+                  {paused ? "Reproducir" : "Pausar"}
+                </button>
               </div>
-              <div className="hidden sm:block">
-                <Payload step={step} />
-              </div>
+              <FlowCanvas layout="wide" className="hidden sm:block" active={shownActive} progress={progress} />
+              <FlowCanvas layout="tall" className="sm:hidden" active={shownActive} progress={progress} />
+            </div>
+            <div className="hidden sm:block">
+              <Payload step={step} />
             </div>
           </div>
         </div>
-      </div>
 
-      <div className="px-6 pb-24 sm:pb-32">
-        <RevealOnScroll className="mx-auto flex max-w-6xl flex-col gap-6 rounded-2xl border border-black/10 bg-brand-surface p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
+        <RevealOnScroll className="mt-14 flex flex-col gap-6 rounded-2xl border border-black/10 bg-brand-surface p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
           <p className="max-w-2xl text-pretty font-heading text-lg font-medium leading-snug sm:text-xl">
             Todo esto pasa en segundos, sin que nadie de tu equipo toque nada. Cada flujo se diseña a
             medida de cómo trabajas tú.
@@ -392,4 +431,3 @@ export function AutomationFlow() {
     </section>
   );
 }
-

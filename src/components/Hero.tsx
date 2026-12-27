@@ -1,23 +1,28 @@
 "use client";
 
+import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
 import { YidoxLogo, yidoxLogoDuration } from "@/components/YidoxLogo";
-import { CtaButtons } from "@/components/CtaButtons";
-
-const PILLARS = [
-  { label: "Automatización e IA", dot: "bg-brand-coral" },
-  { label: "Páginas web y SEO", dot: "bg-brand-teal" },
-  { label: "Software a medida", dot: "bg-brand-indigo" },
-];
+import { HeroChatDemo } from "@/components/HeroChatDemo";
+import { formatEuros, pricingPlans } from "@/data/pricing";
+import { siteConfig } from "@/lib/site-config";
 
 export function Hero() {
   const prefersReducedMotion = useReducedMotion();
-  const contentDelay = yidoxLogoDuration(Boolean(prefersReducedMotion));
+  // El texto entra a mitad de la animación del logo: el mensaje no debe esperar.
+  const contentDelay = yidoxLogoDuration(Boolean(prefersReducedMotion)) * 0.5;
+  const [web, webCrm] = pricingPlans;
+
+  const fadeUp = (delay: number) => ({
+    initial: { opacity: 0, y: 20 },
+    animate: { opacity: 1, y: 0 },
+    transition: { duration: 0.7, delay, ease: [0.22, 1, 0.36, 1] as const },
+  });
 
   return (
     <section
       id="inicio"
-      className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-brand-surface px-6 pb-28 pt-28"
+      className="relative flex min-h-[100svh] flex-col items-center justify-center overflow-hidden bg-brand-surface px-6 pb-16 pt-24 sm:pb-20 sm:pt-28"
     >
       {/* Halos suaves con los tres colores de la marca */}
       <div className="pointer-events-none absolute inset-0" aria-hidden="true">
@@ -26,61 +31,69 @@ export function Hero() {
         <div className="absolute -bottom-56 left-1/2 h-[34rem] w-[46rem] -translate-x-1/2 rounded-full bg-brand-indigo/15 blur-3xl" />
       </div>
 
-      <div className="relative mx-auto flex w-full max-w-5xl flex-col items-center text-center">
-        {/* El logo real, en grande: es la cabecera de la página. */}
-        <div id="hero-logo" className="w-full">
-          <YidoxLogo animated variant="light" layout="stacked" className="mx-auto w-full max-w-xs sm:hidden" />
-          <YidoxLogo animated variant="light" className="mx-auto hidden w-full max-w-2xl sm:block" />
+      <div className="relative mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-14 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-12">
+        <div className="flex flex-col items-center text-center lg:items-start lg:text-left">
+          <div id="hero-logo" className="w-full">
+            <YidoxLogo animated variant="light" className="mx-auto w-full max-w-[15rem] sm:max-w-xs lg:mx-0" />
+          </div>
+
+          <motion.div {...fadeUp(contentDelay)} className="mt-8 flex flex-col items-center lg:items-start">
+            <p className="font-heading text-[11px] font-medium uppercase tracking-[0.3em] text-brand-muted sm:text-xs">
+              Agencia de inteligencia artificial para empresas
+            </p>
+
+            <h1 className="mt-5 text-balance font-heading text-4xl font-medium leading-[1.08] tracking-tight sm:text-5xl xl:text-6xl">
+              Tu competencia ya contesta en segundos.{" "}
+              <span className="whitespace-nowrap text-brand-accent">¿Y tú?</span>
+            </h1>
+
+            <p className="mt-6 max-w-xl text-pretty text-base leading-relaxed text-brand-muted sm:text-lg">
+              Creamos tu web, tu CRM y automatizaciones con IA que responden a cada cliente al momento,
+              reservan sus citas y hacen el seguimiento. A cualquier hora, sin que tú estés pendiente.
+            </p>
+
+            <div className="mt-9 flex w-full flex-col items-center gap-3 sm:w-auto sm:flex-row sm:gap-4">
+              <a
+                href={siteConfig.booking.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex w-full items-center justify-center rounded-full bg-brand-accent px-8 py-3.5 text-sm font-semibold text-brand-ink shadow-lg shadow-brand-coral/25 transition-colors duration-200 hover:bg-brand-accent-dark sm:w-auto"
+              >
+                Habla con nosotros
+              </a>
+              <Link
+                href="/#precios"
+                className="inline-flex w-full items-center justify-center rounded-full border border-black/20 bg-brand-surface/60 px-8 py-3.5 text-sm font-semibold text-brand-ink transition-colors duration-200 hover:border-brand-indigo-deep hover:text-brand-indigo-deep sm:w-auto"
+              >
+                Ver precios
+              </Link>
+            </div>
+
+            <p className="mt-5 text-sm text-brand-muted">
+              Webs desde <span className="font-semibold text-brand-ink">{formatEuros(web.priceFrom)}</span> · Web + CRM desde{" "}
+              <span className="font-semibold text-brand-ink">{formatEuros(webCrm.priceFrom)}</span>
+            </p>
+          </motion.div>
         </div>
 
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, delay: contentDelay, ease: [0.22, 1, 0.36, 1] }}
-          className="mt-10 flex flex-col items-center sm:mt-12"
-        >
-          <p className="font-heading text-xs font-medium uppercase tracking-[0.3em] text-brand-muted sm:text-sm">
-            Agencia de inteligencia artificial para empresas
-          </p>
-
-          <h1 className="mt-6 max-w-3xl text-pretty font-heading text-3xl font-medium leading-tight sm:text-4xl md:text-5xl">
-            Automatizamos tu empresa con IA y construimos la web y el software que necesita
-          </h1>
-
-          <p className="mt-6 max-w-2xl text-pretty text-base text-brand-muted sm:text-lg">
-            Diseñamos agentes de IA y automatizaciones con n8n que se encargan del trabajo
-            repetitivo —leads, citas, emails, informes—. Y, cuando hace falta, la página web,
-            el CRM o la aplicación a medida donde todo eso funciona.
-          </p>
-
-          <ul className="mt-8 flex flex-wrap items-center justify-center gap-3">
-            {PILLARS.map((pillar) => (
-              <li key={pillar.label}>
-                <a
-                  href="#servicios"
-                  className="inline-flex items-center gap-2 rounded-full border border-black/10 bg-brand-surface/70 px-4 py-2 text-sm text-brand-ink transition-colors duration-200 hover:border-black/30"
-                >
-                  <span className={`h-2 w-2 rounded-full ${pillar.dot}`} aria-hidden="true" />
-                  {pillar.label}
-                </a>
-              </li>
-            ))}
-          </ul>
-
-          <CtaButtons variant="light" className="mt-10" />
+        <motion.div {...fadeUp(contentDelay + 0.2)} className="flex flex-col items-center gap-5">
+          <HeroChatDemo />
+          <a
+            href="#como-funciona"
+            className="group inline-flex items-center gap-2 text-sm font-semibold text-brand-ink"
+          >
+            Mira cómo funciona por dentro
+            <motion.span
+              aria-hidden="true"
+              animate={prefersReducedMotion ? undefined : { y: [0, 4, 0] }}
+              transition={{ duration: 1.4, repeat: Infinity, ease: "easeInOut" }}
+              className="inline-block text-brand-accent"
+            >
+              ↓
+            </motion.span>
+          </a>
         </motion.div>
       </div>
-
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 1, delay: contentDelay + 0.4 }}
-        className="absolute bottom-8 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-3 text-xs uppercase tracking-[0.3em] text-brand-muted lg:[@media(min-height:960px)]:flex"
-        aria-hidden="true"
-      >
-        <span>Descubre más</span>
-        <span className="h-8 w-px bg-black/20" />
-      </motion.div>
     </section>
   );
 }

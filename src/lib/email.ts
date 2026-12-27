@@ -1,18 +1,20 @@
 import { Resend } from "resend";
 import { siteConfig } from "@/lib/site-config";
 import type { ContactFormValues } from "@/lib/validation";
+import { INTEREST_OPTIONS } from "@/data/pricing";
 
 const FROM_EMAIL = process.env.RESEND_FROM_EMAIL ?? "Yidox Studio <onboarding@resend.dev>";
 const TO_EMAIL = process.env.CONTACT_TO_EMAIL ?? siteConfig.contact.email;
 
-type ContactEmailInput = Pick<ContactFormValues, "name" | "email" | "company" | "message">;
+type ContactEmailInput = Pick<ContactFormValues, "name" | "email" | "company" | "interest" | "message">;
 
 /**
  * Envía el email de contacto vía Resend. El cuerpo es siempre texto plano
  * (nunca HTML) para no tener que sanear entrada de usuario antes de
  * incrustarla en un email HTML.
  */
-export async function sendContactEmail({ name, email, company, message }: ContactEmailInput) {
+export async function sendContactEmail({ name, email, company, interest, message }: ContactEmailInput) {
+  const interestLabel = INTEREST_OPTIONS.find((option) => option.value === (interest ?? ""))?.label ?? "Aún no lo sé";
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) {
     throw new Error(
@@ -30,11 +32,12 @@ export async function sendContactEmail({ name, email, company, message }: Contac
     from: FROM_EMAIL,
     to: TO_EMAIL,
     replyTo: email,
-    subject: `Nuevo contacto desde ${siteConfig.domain.replace("https://", "")}: ${name}`,
+    subject: `Nuevo contacto desde ${siteConfig.domain.replace("https://", "")}: ${name}${interest ? ` · ${interestLabel}` : ""}`,
     text: [
       `Nombre: ${name}`,
       `Email: ${email}`,
       `Empresa: ${company && company.length > 0 ? company : "No especificada"}`,
+      `Le interesa: ${interestLabel}`,
       "",
       "Mensaje:",
       message,

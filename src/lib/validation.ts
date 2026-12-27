@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { INTEREST_VALUES } from "@/data/pricing";
 
 /**
  * Esquema compartido entre el formulario (cliente) y el endpoint /api/contact
@@ -25,6 +26,7 @@ export const contactFormSchema = z.object({
     .max(150, "El nombre de la empresa es demasiado largo.")
     .optional()
     .or(z.literal("")),
+  interest: z.enum(INTEREST_VALUES).optional(),
   message: z
     .string()
     .trim()
@@ -44,6 +46,7 @@ export const contactFormDefaultValues: ContactFormValues = {
   name: "",
   email: "",
   company: "",
+  interest: "",
   message: "",
   website: "",
 };

@@ -74,3 +74,16 @@ export function formatEuros(value: number) {
   // es-ES no agrupa los números de 4 cifras (1990), así que el punto se pone a mano: 1.990 €.
   return `${String(value).replace(/\B(?=(\d{3})+(?!\d))/g, ".")} €`;
 }
+
+/** Opciones del campo "¿Qué te interesa?" del formulario de contacto. */
+export const INTEREST_OPTIONS = [
+  { value: "", label: "Aún no lo sé" },
+  ...pricingPlans.map((plan) => ({ value: plan.id, label: `${plan.name} (desde ${formatEuros(plan.priceFrom)})` })),
+  { value: "automatizacion", label: "Una automatización suelta" },
+] as const;
+
+export const INTEREST_VALUES = ["", "web", "web-crm", "completo", "automatizacion"] as const;
+export type Interest = (typeof INTEREST_VALUES)[number];
+
+/** Evento que lanzan los botones de precios para preseleccionar el pack en el formulario. */
+export const SELECT_PLAN_EVENT = "yidox:select-plan";

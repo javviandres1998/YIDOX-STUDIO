@@ -1,9 +1,9 @@
 import { siteConfig } from "@/lib/site-config";
 
 /**
- * Tarjetas de la sección "Equipo": el propio estudio y las empresas con las
- * que colabora. Los logos de los colaboradores están en
- * `public/images/collaborators/`.
+ * Tarjeta del fundador en la sección "Quién está detrás". Nodus Maker y
+ * SomTravelers ya no salen como colaboradores: aparecen como clientes en
+ * `src/data/cases.ts` (sus logos siguen en `public/images/collaborators/`).
  */
 export type TeamMember = {
   /** Texto pequeño sobre el nombre. */
@@ -29,28 +29,3 @@ export const founder: TeamMember = {
   logo: null,
   tone: "coral",
 };
-
-export const collaborators: TeamMember[] = [
-  {
-    label: "Colaborador",
-    name: "Nodus Maker",
-    role: "Impresión 3D y piezas personalizadas · Martorell",
-    description:
-      "Estudio de creación que fabrica regalos, letras decorativas y piezas a medida con impresión 3D. Hemos desarrollado su web y el CRM con el que organizan los pedidos y el trabajo de cada día.",
-    url: "https://nodusmaker.com",
-    linkLabel: "Visitar nodusmaker.com",
-    logo: { src: "/images/collaborators/nodus-maker-logo.png", width: 1000, height: 306 },
-    tone: "teal",
-  },
-  {
-    label: "Colaborador",
-    name: "SomTravelers",
-    role: "Blog de viajes por libre y naturaleza",
-    description:
-      "Blog de viajes con guías prácticas, rutas en la naturaleza y consejos para organizar escapadas y grandes viajes a tu ritmo.",
-    url: "https://somtravelers.com",
-    linkLabel: "Visitar somtravelers.com",
-    logo: { src: "/images/collaborators/somtravelers-logo.webp", width: 768, height: 595 },
-    tone: "indigo",
-  },
-];
