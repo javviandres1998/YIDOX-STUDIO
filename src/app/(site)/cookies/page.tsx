@@ -35,8 +35,9 @@ export default function CookiesPage() {
               {siteConfig.domain.replace("https://", "")} no utiliza cookies de analítica, de
               publicidad ni de seguimiento de ningún tipo.
             </span>{" "}
-            No instalamos Google Analytics ni ninguna otra herramienta de medición, y no
-            compartimos datos de navegación con redes publicitarias.
+            No instalamos Google Analytics ni compartimos datos de navegación con redes
+            publicitarias. Contamos las visitas con un sistema propio que no usa cookies ni guarda
+            nada en tu dispositivo (más detalles en la Política de Privacidad).
           </p>
           <p className="mt-3">
             El único dato técnico que procesamos al margen de las cookies es la dirección IP de las

@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 
 const ICONS: Record<string, React.ReactNode> = {
   inicio: <path d="M3 10.5 12 4l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" />,
+  visitas: <path d="M4 20V10M10 20V4M16 20v-8M22 20H2" />,
   solicitudes: <path d="M4 4h16v12H7l-3 3zM8 9h8M8 12h5" />,
   presupuestos: <path d="M7 3h10v18l-2.5-1.5L12 21l-2.5-1.5L7 21zM10 8h4M10 12h4M10 16h2" />,
   servicios: <path d="M4 6h16M4 12h16M4 18h10" />,
@@ -15,6 +16,7 @@ const ICONS: Record<string, React.ReactNode> = {
 
 export const CRM_LINKS = [
   { href: "/crm", label: "Inicio", icon: "inicio" },
+  { href: "/crm/visitas", label: "Visitas", icon: "visitas" },
   { href: "/crm/solicitudes", label: "Solicitudes", icon: "solicitudes" },
   { href: "/crm/presupuestos", label: "Presupuestos", icon: "presupuestos" },
   { href: "/crm/servicios", label: "Servicios y precios", icon: "servicios" },

@@ -5,6 +5,7 @@ import { getBlackFriday, getPublicSiteState, getSeasons } from "@/lib/site-state
 import { blackFridayRange, formatIsoDate, seasonRange, todayInSpain } from "@/lib/seasons";
 import { computeTotals, formatMoney, type QuoteLine } from "@/lib/quote";
 import { EmptyState, LeadStatusPill, PageHeader, formatDateTime } from "@/components/crm/ui";
+import { getVisitSummary } from "@/lib/visits-db";
 
 export const metadata = { title: "Inicio" };
 
@@ -16,7 +17,7 @@ export default async function CrmHome() {
   const today = todayInSpain();
   const year = Number(today.slice(0, 4));
 
-  const [counts, latest, openQuotes, siteState, seasons] = await Promise.all([
+  const [counts, latest, openQuotes, siteState, seasons, visits] = await Promise.all([
     db
       .prepare(
         `SELECT
@@ -33,6 +34,7 @@ export default async function CrmHome() {
       .all<{ items: string; discount_type: "pct" | "eur"; discount_value: number }>(),
     getPublicSiteState(),
     getSeasons(),
+    getVisitSummary(),
   ]);
 
   const pipeline = openQuotes.results.reduce((total, quote) => {
@@ -60,9 +62,9 @@ export default async function CrmHome() {
     .sort((a, b) => (a.range!.start < b.range!.start ? -1 : 1))[0];
 
   const stats = [
+    { label: "Visitantes hoy", value: visits.today, href: "/crm/visitas?dias=7", accent: "text-brand-teal-deep", note: `${visits.week} en 7 días` },
     { label: "Solicitudes nuevas", value: counts?.nuevas ?? 0, href: "/crm/solicitudes?estado=nuevo", accent: "text-brand-accent" },
-    { label: "Este mes", value: counts?.mes ?? 0, href: "/crm/solicitudes", accent: "text-brand-indigo-deep" },
-    { label: "Clientes ganados", value: counts?.ganadas ?? 0, href: "/crm/solicitudes?estado=ganado", accent: "text-brand-teal-deep" },
+    { label: "Clientes ganados", value: counts?.ganadas ?? 0, href: "/crm/solicitudes?estado=ganado", accent: "text-brand-indigo-deep" },
     { label: "En presupuestos abiertos", value: formatMoney(pipeline), href: "/crm/presupuestos", accent: "text-brand-ink" },
   ];
 
@@ -98,6 +100,7 @@ export default async function CrmHome() {
           <Link key={stat.label} href={stat.href} className="crm-card transition-shadow hover:shadow-lg hover:shadow-brand-indigo/10">
             <p className="text-sm text-brand-muted">{stat.label}</p>
             <p className={`mt-2 font-heading text-3xl font-medium ${stat.accent}`}>{stat.value}</p>
+            {"note" in stat && <p className="mt-1 text-xs text-brand-muted">{stat.note}</p>}
           </Link>
         ))}
       </div>

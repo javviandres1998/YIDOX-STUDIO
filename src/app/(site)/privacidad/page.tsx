@@ -49,6 +49,12 @@ export default function PrivacidadPage() {
             las solicitudes al formulario de contacto, únicamente para prevenir abuso y spam
             (limitación de frecuencia de envíos).
           </p>
+          <p className="mt-3">
+            Para saber cuántas personas visitan la web contamos las páginas vistas sin cookies y sin
+            guardar tu dirección IP: solo registramos la página, la web desde la que llegas, el tipo
+            de dispositivo y la ciudad aproximada, junto a un identificador anónimo que cambia cada
+            día y que no permite identificarte ni seguirte. Estos datos se borran pasado un año.
+          </p>
         </section>
 
         <section>
