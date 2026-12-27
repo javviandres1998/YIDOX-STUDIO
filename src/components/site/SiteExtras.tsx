@@ -1,0 +1,108 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { useReducedMotion } from "framer-motion";
+import { SeasonEffect } from "@/components/site/SeasonEffect";
+import { EFFECTS, type ActiveSeason, type EffectId } from "@/lib/seasons";
+import type { BlackFridayDiscounts, OfferSetting } from "@/data/home-sections";
+
+type SiteState = {
+  offer: OfferSetting | null;
+  season: ActiveSeason | null;
+  discounts: BlackFridayDiscounts | null;
+};
+
+const EFFECT_OFF_KEY = "yx-effect-off";
+const OFFER_OFF_KEY = "yx-offer-off";
+
+/**
+ * Extras de la web que se controlan desde el CRM: la oferta del momento y el
+ * efecto de la fecha especial. Se piden al cargar para que las páginas sigan
+ * siendo estáticas. Con `?tema=nieve` (o cualquier efecto) se ve una vista previa.
+ */
+export function SiteExtras() {
+  const reduceMotion = useReducedMotion();
+  const [state, setState] = useState<SiteState | null>(null);
+  const [effectOff, setEffectOff] = useState(false);
+  const [offerOff, setOfferOff] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/site")
+      .then((response) => (response.ok ? (response.json() as Promise<SiteState>) : null))
+      .then((data: SiteState | null) => {
+        if (cancelled || !data) return;
+        const preview = new URLSearchParams(window.location.search).get("tema");
+        if (preview && preview in EFFECTS) {
+          data.season = { slug: `preview-${preview}`, name: "Vista previa", effect: preview as EffectId };
+        }
+        const seasonKey = data.season?.slug ?? "";
+        setEffectOff(!preview && localStorage.getItem(EFFECT_OFF_KEY) === seasonKey);
+        setOfferOff(sessionStorage.getItem(OFFER_OFF_KEY) === (data.offer?.text ?? ""));
+        setState(data);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  if (!state) return null;
+
+  const { season, discounts } = state;
+  const bestDiscount = discounts ? Math.max(...Object.values(discounts)) : 0;
+  const offer: OfferSetting | null =
+    state.offer ??
+    (bestDiscount > 0
+      ? { enabled: true, text: `Black Friday: hasta −${bestDiscount}% en nuestros packs`, ctaLabel: "Ver precios", href: "/#precios", until: "" }
+      : null);
+
+  const showEffect = season && !effectOff && !reduceMotion;
+
+  return (
+    <>
+      {showEffect && <SeasonEffect effect={season.effect} />}
+
+      <div className="yx-no-print pointer-events-none fixed inset-x-0 bottom-4 z-50 flex flex-col items-center gap-2 px-4">
+        {offer && !offerOff && (
+          <div className="pointer-events-auto flex max-w-xl items-center gap-3 rounded-full bg-brand-ink py-2 pl-5 pr-2 text-sm text-brand-paper shadow-xl shadow-brand-indigo/20 ring-1 ring-white/10">
+            <span className="h-2 w-2 flex-none rounded-full bg-brand-accent" aria-hidden="true" />
+            <span className="text-pretty">{offer.text}</span>
+            {offer.href && (
+              <a
+                href={offer.href}
+                className="flex-none rounded-full bg-brand-accent px-4 py-1.5 font-semibold text-brand-ink transition-colors hover:bg-brand-accent-dark"
+              >
+                {offer.ctaLabel || "Ver"}
+              </a>
+            )}
+            <button
+              type="button"
+              onClick={() => {
+                sessionStorage.setItem(OFFER_OFF_KEY, offer.text);
+                setOfferOff(true);
+              }}
+              className="flex h-8 w-8 flex-none items-center justify-center rounded-full text-brand-paper/60 hover:bg-white/10 hover:text-brand-paper"
+              aria-label="Cerrar oferta"
+            >
+              ✕
+            </button>
+          </div>
+        )}
+      </div>
+
+      {showEffect && (
+        <button
+          type="button"
+          onClick={() => {
+            localStorage.setItem(EFFECT_OFF_KEY, season.slug);
+            setEffectOff(true);
+          }}
+          className="yx-no-print fixed bottom-4 right-4 z-50 hidden rounded-full bg-white/80 px-3 py-1.5 text-xs text-brand-muted shadow ring-1 ring-black/10 backdrop-blur hover:text-brand-ink sm:block"
+        >
+          Quitar efecto
+        </button>
+      )}
+    </>
+  );
+}

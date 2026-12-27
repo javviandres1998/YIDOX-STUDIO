@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import type { Metadata } from "next";
 import { Hero } from "@/components/Hero";
 import { Services } from "@/components/Services";
@@ -7,7 +8,10 @@ import { Pricing } from "@/components/Pricing";
 import { Process } from "@/components/Process";
 import { Contact } from "@/components/Contact";
 import { Team } from "@/components/Team";
+import { connection } from "next/server";
 import { siteConfig } from "@/lib/site-config";
+import { getPublicSiteState } from "@/lib/site-state";
+import type { HomeSectionId } from "@/data/home-sections";
 
 export async function generateMetadata(): Promise<Metadata> {
   const title = siteConfig.title;
@@ -42,17 +46,29 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default function Home() {
+export default async function Home() {
+  // La portada se genera en cada visita: el orden de secciones y los descuentos se cambian desde el CRM.
+  await connection();
+  const { sections, discounts } = await getPublicSiteState();
+
+  const blocks: Record<HomeSectionId, React.ReactNode> = {
+    servicios: <Services />,
+    "como-funciona": <AutomationFlow />,
+    clientes: <ClientCases />,
+    precios: <Pricing discounts={discounts} />,
+    proceso: <Process />,
+    contacto: <Contact />,
+    equipo: <Team />,
+  };
+
   return (
     <>
       <Hero />
-      <Services />
-      <AutomationFlow />
-      <ClientCases />
-      <Pricing />
-      <Process />
-      <Contact />
-      <Team />
+      {sections
+        .filter((section) => section.visible)
+        .map((section) => (
+          <Fragment key={section.id}>{blocks[section.id]}</Fragment>
+        ))}
     </>
   );
 }

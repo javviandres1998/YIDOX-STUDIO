@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { initOpenNextCloudflareForDev } from "@opennextjs/cloudflare";
 
 // Sin nonce a propósito: un nonce por petición exige renderizado dinámico
 // (Next.js no puede inyectar el nonce en páginas generadas de forma estática
@@ -51,6 +52,17 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // www.yidox-studio.cloud → yidox-studio.cloud (una sola dirección para Google).
+  async redirects() {
+    return [
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "www.yidox-studio.cloud" }],
+        destination: "https://yidox-studio.cloud/:path*",
+        permanent: true,
+      },
+    ];
+  },
   async headers() {
     return [
       {
@@ -62,3 +74,6 @@ const nextConfig: NextConfig = {
 };
 
 export default nextConfig;
+
+// En `next dev`, da acceso a la base de datos D1 local (getCloudflareContext).
+initOpenNextCloudflareForDev();

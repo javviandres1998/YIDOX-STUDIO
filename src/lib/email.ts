@@ -48,3 +48,31 @@ export async function sendContactEmail({ name, email, company, interest, message
     throw new Error(`Resend rechazó el envío: ${error.message}`);
   }
 }
+
+/**
+ * Envía el código de acceso al CRM. En local, si no hay RESEND_API_KEY, el
+ * código se muestra en la terminal para poder entrar sin enviar emails.
+ */
+export async function sendLoginCodeEmail(to: string, code: string) {
+  const apiKey = process.env.RESEND_API_KEY;
+  if (!apiKey) {
+    if (process.env.NODE_ENV !== "production") {
+      console.log(`\n[CRM] Código de acceso para ${to}: ${code}\n`);
+      return;
+    }
+    throw new Error("RESEND_API_KEY no está configurada: no se puede enviar el código de acceso.");
+  }
+
+  const resend = new Resend(apiKey);
+  const { error } = await resend.emails.send({
+    from: FROM_EMAIL,
+    to,
+    subject: `Tu código para entrar al CRM de Yidox: ${code}`,
+    text: [
+      `Tu código de acceso al CRM de Yidox Studio es: ${code}`,
+      "",
+      "Caduca en 10 minutos. Si no has intentado entrar, ignora este email.",
+    ].join("\n"),
+  });
+  if (error) throw new Error(`Resend rechazó el envío: ${error.message}`);
+}

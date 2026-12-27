@@ -3,6 +3,7 @@ import { contactFormSchema } from "@/lib/validation";
 import { sendContactEmail } from "@/lib/email";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { siteConfig } from "@/lib/site-config";
+import { getDb } from "@/lib/db";
 
 export async function POST(request: Request) {
   const forwardedFor = request.headers.get("x-forwarded-for");
@@ -37,14 +38,32 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: true });
   }
 
+  const { name, email, company, interest, message } = parsed.data;
+
+  // 1) La solicitud entra en el CRM. 2) Te llega el aviso por email.
+  // Basta con que una de las dos funcione para no perder el contacto.
+  let saved = false;
+  try {
+    const db = await getDb();
+    await db
+      .prepare("INSERT INTO leads (name, email, company, interest, message, source) VALUES (?, ?, ?, ?, ?, 'web')")
+      .bind(name, email, company || null, interest || null, message)
+      .run();
+    saved = true;
+  } catch (error) {
+    console.error("[api/contact] Error guardando la solicitud en el CRM:", error);
+  }
+
   try {
     await sendContactEmail(parsed.data);
   } catch (error) {
     console.error("[api/contact] Error enviando el email:", error);
-    return NextResponse.json(
-      { error: `No hemos podido enviar tu mensaje. Escríbenos directamente a ${siteConfig.contact.email}.` },
-      { status: 502 }
-    );
+    if (!saved) {
+      return NextResponse.json(
+        { error: `No hemos podido enviar tu mensaje. Escríbenos directamente a ${siteConfig.contact.email}.` },
+        { status: 502 }
+      );
+    }
   }
 
   return NextResponse.json({ ok: true });

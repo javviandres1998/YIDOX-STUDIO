@@ -42,3 +42,163 @@ body {
   color: var(--color-brand-ink);
   font-family: var(--font-body), system-ui, sans-serif;
 }
+
+/* ---------------------------------------------------------------------------
+   Efectos de fechas especiales (se activan desde el CRM).
+   Las partículas usan variables CSS: --x, --size, --dur, --delay, --drift, --spin.
+   --------------------------------------------------------------------------- */
+@keyframes yx-fall {
+  from { transform: translate3d(0, -12vh, 0) rotate(0deg); }
+  to { transform: translate3d(var(--drift, 0px), 112vh, 0) rotate(var(--spin, 0deg)); }
+}
+@keyframes yx-rise {
+  0% { transform: translate3d(0, 108vh, 0) scale(0.8); opacity: 0; }
+  10% { opacity: 1; }
+  85% { opacity: 1; }
+  100% { transform: translate3d(var(--drift, 0px), -12vh, 0) scale(1.1); opacity: 0; }
+}
+@keyframes yx-sway {
+  0%, 100% { transform: translateX(-12px); }
+  50% { transform: translateX(12px); }
+}
+@keyframes yx-fly {
+  from { transform: translateX(-12vw); }
+  to { transform: translateX(112vw); }
+}
+@keyframes yx-flap {
+  0%, 100% { transform: translateY(0) scaleX(1); }
+  25% { transform: translateY(-14px) scaleX(0.85); }
+  75% { transform: translateY(10px) scaleX(1); }
+}
+@keyframes yx-caravan {
+  from { transform: translateX(105vw); }
+  to { transform: translateX(-70vw); }
+}
+@keyframes yx-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+@keyframes yx-twinkle {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.6; transform: scale(0.85); }
+}
+.yx-particle {
+  position: absolute;
+  top: 0;
+  left: var(--x);
+  font-size: var(--size);
+  line-height: 1;
+  will-change: transform;
+  animation: yx-fall var(--dur) linear var(--delay) infinite;
+}
+.yx-particle--rise {
+  animation-name: yx-rise;
+  animation-timing-function: ease-out;
+}
+.yx-particle > span {
+  display: block;
+  animation: yx-sway calc(var(--dur) / 3) ease-in-out var(--delay) infinite;
+}
+.yx-bat {
+  position: absolute;
+  left: 0;
+  top: var(--y);
+  font-size: var(--size);
+  animation: yx-fly var(--dur) linear var(--delay) infinite;
+}
+.yx-bat > span {
+  display: block;
+  animation: yx-flap 0.9s ease-in-out infinite;
+}
+.yx-caravan {
+  position: absolute;
+  bottom: 8px;
+  left: 0;
+  display: flex;
+  align-items: flex-end;
+  gap: 18px;
+  animation: yx-caravan 30s linear 0.5s infinite;
+}
+.yx-caravan .yx-bob { animation: yx-bob 0.8s ease-in-out infinite; }
+.yx-caravan .yx-star { animation: yx-twinkle 1.6s ease-in-out infinite; filter: drop-shadow(0 0 8px #fbbf24); }
+
+@media print {
+  .yx-no-print { display: none !important; }
+}
+
+/* ---------------------------------------------------------------------------
+   CRM: piezas reutilizables con los colores de Yidox.
+   --------------------------------------------------------------------------- */
+@layer components {
+  .crm-input {
+    width: 100%;
+    border-radius: 0.75rem;
+    border: 1px solid rgb(0 0 0 / 0.12);
+    background: #fff;
+    padding: 0.6rem 0.85rem;
+    font-size: 0.9rem;
+    color: var(--color-brand-ink);
+    outline: none;
+    transition: border-color 150ms, box-shadow 150ms;
+  }
+  .crm-input:focus {
+    border-color: var(--color-brand-indigo);
+    box-shadow: 0 0 0 3px rgb(99 102 241 / 0.18);
+  }
+  .crm-btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 9999px;
+    background: var(--color-brand-accent);
+    padding: 0.65rem 1.25rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--color-brand-ink);
+    transition: background-color 150ms;
+  }
+  .crm-btn-primary:hover { background: var(--color-brand-accent-dark); }
+  .crm-btn-primary:disabled { opacity: 0.6; cursor: wait; }
+  .crm-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 9999px;
+    border: 1px solid rgb(0 0 0 / 0.15);
+    background: #fff;
+    padding: 0.55rem 1.1rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--color-brand-ink);
+    transition: border-color 150ms, color 150ms;
+  }
+  .crm-btn:hover { border-color: var(--color-brand-indigo-deep); color: var(--color-brand-indigo-deep); }
+  .crm-btn-danger {
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: #b91c1c;
+  }
+  .crm-btn-danger:hover { text-decoration: underline; }
+  .crm-card {
+    border-radius: 1.25rem;
+    border: 1px solid rgb(0 0 0 / 0.08);
+    background: #fff;
+    padding: 1.5rem;
+  }
+  .crm-pill {
+    display: inline-flex;
+    align-items: center;
+    border-radius: 9999px;
+    padding: 0.15rem 0.6rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+}
+
+@media print {
+  @page { size: A4; margin: 16mm 14mm; }
+  body { background: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

@@ -3,6 +3,7 @@ import { RevealOnScroll } from "@/components/RevealOnScroll";
 import { formatEuros, pricingPlans } from "@/data/pricing";
 import { PlanButton } from "@/components/PlanButton";
 import { siteConfig } from "@/lib/site-config";
+import type { BlackFridayDiscounts } from "@/data/home-sections";
 
 function Check({ highlighted }: { highlighted?: boolean }) {
   return (
@@ -21,7 +22,12 @@ function Check({ highlighted }: { highlighted?: boolean }) {
   );
 }
 
-export function Pricing() {
+type PricingProps = {
+  /** Descuentos de Black Friday aprobados en el CRM (en %). */
+  discounts?: BlackFridayDiscounts | null;
+};
+
+export function Pricing({ discounts }: PricingProps = {}) {
   return (
     <section id="precios" className="bg-brand-mist px-6 py-24 sm:py-32">
       <div className="mx-auto max-w-6xl">
@@ -48,6 +54,8 @@ export function Pricing() {
         <div className="mt-16 grid grid-cols-1 items-stretch gap-6 lg:grid-cols-3 lg:gap-5">
           {pricingPlans.map((plan, index) => {
             const featured = plan.highlighted;
+            const discount = discounts?.[plan.id as keyof BlackFridayDiscounts] ?? 0;
+            const finalPrice = discount > 0 ? Math.round(plan.priceFrom * (1 - discount / 100)) : plan.priceFrom;
             return (
               <RevealOnScroll key={plan.id} delay={index * 0.08} className={featured ? "lg:-my-4" : ""}>
                 <article
@@ -70,7 +78,15 @@ export function Pricing() {
 
                   <div className="mt-8">
                     <p className={`text-sm ${featured ? "text-brand-paper/70" : "text-brand-muted"}`}>desde</p>
-                    <p className="font-heading text-5xl font-medium tracking-tight">{formatEuros(plan.priceFrom)}</p>
+                    {discount > 0 && (
+                      <p className="mt-1 flex items-center gap-2 text-sm">
+                        <span className="rounded-full bg-brand-accent px-2.5 py-0.5 text-xs font-bold text-brand-ink">
+                          Black Friday −{discount}%
+                        </span>
+                        <s className={featured ? "text-brand-paper/60" : "text-brand-muted"}>{formatEuros(plan.priceFrom)}</s>
+                      </p>
+                    )}
+                    <p className="font-heading text-5xl font-medium tracking-tight">{formatEuros(finalPrice)}</p>
                     <p className={`mt-2 text-sm ${featured ? "text-brand-paper/80" : "text-brand-muted"}`}>
                       + <span className={`font-semibold ${featured ? "text-brand-paper" : "text-brand-ink"}`}>{plan.monthly} €/mes</span>{" "}
                       de mantenimiento el primer año

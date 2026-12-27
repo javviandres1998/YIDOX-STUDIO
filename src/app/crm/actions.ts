@@ -1,0 +1,412 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { z } from "zod";
+import {
+  changePassword,
+  endSession,
+  loginWithPassword,
+  normalizeEmail,
+  requestLoginCode,
+  requireUser,
+  setPasswordWithCode,
+} from "@/lib/auth";
+import { getDb } from "@/lib/db";
+import { getHomeSections, getOffer, writeSetting } from "@/lib/site-state";
+import { displayToMd } from "@/lib/seasons";
+import { LEAD_STATUSES, QUOTE_STATUSES } from "@/data/crm";
+import { HOME_SECTIONS } from "@/data/home-sections";
+
+/* ----------------------------------------------------------------- Acceso */
+
+export type LoginState = {
+  /** login = email y contraseña · setup-email / setup-code = crear cuenta o recuperar contraseña */
+  mode: "login" | "setup-email" | "setup-code";
+  email: string;
+  error?: string;
+  info?: string;
+};
+
+export async function loginAction(state: LoginState, formData: FormData): Promise<LoginState> {
+  const intent = String(formData.get("intent") ?? "");
+  const email = normalizeEmail(String(formData.get("email") ?? state.email ?? ""));
+  const password = String(formData.get("password") ?? "");
+
+  if (intent === "login") {
+    const result = await loginWithPassword(email, password);
+    if (!result.ok) return { mode: "login", email, error: result.error };
+    redirect("/crm");
+  }
+
+  if (intent === "setup") return { mode: "setup-email", email };
+  if (intent === "back") return { mode: "login", email };
+
+  if (intent === "send-code") {
+    try {
+      const result = await requestLoginCode(email);
+      if (!result.ok) return { mode: "setup-email", email, error: result.error };
+    } catch (error) {
+      console.error("[crm/login] No se pudo enviar el código:", error);
+      return { mode: "setup-email", email, error: "No hemos podido enviar el código. Inténtalo de nuevo." };
+    }
+    return { mode: "setup-code", email, info: `Si ${email} tiene acceso, te hemos enviado un código de 6 cifras. Solo hace falta esta vez.` };
+  }
+
+  if (intent === "set-password") {
+    if (password !== String(formData.get("confirm") ?? "")) {
+      return { mode: "setup-code", email, error: "Las dos contraseñas no coinciden." };
+    }
+    const result = await setPasswordWithCode(email, String(formData.get("code") ?? ""), password);
+    if (!result.ok) return { mode: "setup-code", email, error: result.error };
+    redirect("/crm");
+  }
+
+  return state;
+}
+
+export type PasswordState = { error?: string; saved?: boolean };
+
+export async function changePasswordAction(_state: PasswordState, formData: FormData): Promise<PasswordState> {
+  const user = await requireUser();
+  const next = String(formData.get("next") ?? "");
+  if (next !== String(formData.get("confirm") ?? "")) return { error: "Las dos contraseñas nuevas no coinciden." };
+  const result = await changePassword(user.email, String(formData.get("current") ?? ""), next);
+  return result.ok ? { saved: true } : { error: result.error };
+}
+
+export async function logoutAction() {
+  await endSession();
+  redirect("/crm/login");
+}
+
+/* ----------------------------------------------------------- Solicitudes */
+
+const text = (formData: FormData, key: string, max = 5000) => String(formData.get(key) ?? "").trim().slice(0, max);
+const id = (formData: FormData, key = "id") => {
+  const value = Number(formData.get(key));
+  if (!Number.isInteger(value) || value <= 0) throw new Error(`Identificador no válido: ${key}`);
+  return value;
+};
+
+export async function createLeadAction(formData: FormData) {
+  await requireUser();
+  const name = text(formData, "name", 100);
+  if (name.length < 2) return;
+  const db = await getDb();
+  const result = await db
+    .prepare("INSERT INTO leads (name, email, company, phone, message, source) VALUES (?, ?, ?, ?, ?, ?)")
+    .bind(
+      name,
+      text(formData, "email", 200),
+      text(formData, "company", 150) || null,
+      text(formData, "phone", 40) || null,
+      text(formData, "message") || null,
+      text(formData, "source", 40) || "manual"
+    )
+    .run();
+  redirect(`/crm/solicitudes/${result.meta.last_row_id}`);
+}
+
+export async function updateLeadStatusAction(formData: FormData) {
+  await requireUser();
+  const status = text(formData, "status");
+  if (!LEAD_STATUSES.some((item) => item.id === status)) return;
+  const db = await getDb();
+  await db
+    .prepare("UPDATE leads SET status = ?, updated_at = datetime('now') WHERE id = ?")
+    .bind(status, id(formData))
+    .run();
+  revalidatePath("/crm", "layout");
+}
+
+export async function addLeadNoteAction(formData: FormData) {
+  const user = await requireUser();
+  const body = text(formData, "body");
+  if (!body) return;
+  const db = await getDb();
+  const leadId = id(formData, "leadId");
+  await db.batch([
+    db.prepare("INSERT INTO lead_notes (lead_id, body, author) VALUES (?, ?, ?)").bind(leadId, body, user.email),
+    db.prepare("UPDATE leads SET updated_at = datetime('now') WHERE id = ?").bind(leadId),
+  ]);
+  revalidatePath(`/crm/solicitudes/${leadId}`);
+}
+
+export async function deleteLeadAction(formData: FormData) {
+  await requireUser();
+  const db = await getDb();
+  await db.prepare("DELETE FROM leads WHERE id = ?").bind(id(formData)).run();
+  redirect("/crm/solicitudes");
+}
+
+/* ------------------------------------------------------------------- Web */
+
+export async function moveSectionAction(formData: FormData) {
+  await requireUser();
+  const sectionId = text(formData, "section");
+  const direction = text(formData, "direction") === "up" ? -1 : 1;
+  const sections = await getHomeSections();
+  const index = sections.findIndex((section) => section.id === sectionId);
+  const target = index + direction;
+  if (index < 0 || target < 0 || target >= sections.length) return;
+  [sections[index], sections[target]] = [sections[target], sections[index]];
+  await writeSetting("home_sections", sections);
+  revalidatePath("/crm/web");
+  revalidatePath("/");
+}
+
+export async function toggleSectionAction(formData: FormData) {
+  await requireUser();
+  const sectionId = text(formData, "section");
+  const sections = await getHomeSections();
+  const section = sections.find((item) => item.id === sectionId);
+  if (!section) return;
+  section.visible = !section.visible;
+  await writeSetting("home_sections", sections);
+  revalidatePath("/crm/web");
+  revalidatePath("/");
+}
+
+export async function resetSectionsAction() {
+  await requireUser();
+  await writeSetting(
+    "home_sections",
+    HOME_SECTIONS.map((section) => ({ id: section.id, visible: true }))
+  );
+  revalidatePath("/crm/web");
+  revalidatePath("/");
+}
+
+export async function saveOfferAction(formData: FormData) {
+  await requireUser();
+  const current = await getOffer();
+  const until = text(formData, "until", 10);
+  const href = text(formData, "href", 300);
+  await writeSetting("offer", {
+    ...current,
+    enabled: formData.get("enabled") === "on",
+    text: text(formData, "text", 140),
+    ctaLabel: text(formData, "ctaLabel", 30) || "Lo quiero",
+    // Solo enlaces de la propia web o https, nunca javascript: ni similares.
+    href: href.startsWith("/") || href.startsWith("https://") ? href : "/#contacto",
+    until: /^\d{4}-\d{2}-\d{2}$/.test(until) ? until : "",
+  });
+  revalidatePath("/crm/web");
+}
+
+/* ------------------------------------------------------- Fechas especiales */
+
+export type SeasonFormState = { error?: string; saved?: boolean };
+
+export async function saveSeasonAction(_state: SeasonFormState, formData: FormData): Promise<SeasonFormState> {
+  await requireUser();
+  const slug = text(formData, "slug", 40);
+  const db = await getDb();
+  const enabled = formData.get("enabled") === "on" ? 1 : 0;
+
+  if (slug === "blackfriday") {
+    await db.prepare("UPDATE seasons SET enabled = ? WHERE slug = ?").bind(enabled, slug).run();
+  } else {
+    const start = displayToMd(text(formData, "start", 5));
+    const end = displayToMd(text(formData, "end", 5));
+    if (!start || !end) return { error: "Escribe las fechas como día/mes, por ejemplo 01/12." };
+    await db
+      .prepare("UPDATE seasons SET enabled = ?, start_md = ?, end_md = ? WHERE slug = ?")
+      .bind(enabled, start, end, slug)
+      .run();
+  }
+  revalidatePath("/crm/fechas");
+  return { saved: true };
+}
+
+const discountSchema = z.coerce.number().int().min(0).max(90);
+
+export async function saveBlackFridayAction(formData: FormData) {
+  await requireUser();
+  const year = id(formData, "year");
+  const decision = text(formData, "decision");
+  const discounts = {
+    web: discountSchema.parse(formData.get("web")),
+    "web-crm": discountSchema.parse(formData.get("web-crm")),
+    completo: discountSchema.parse(formData.get("completo")),
+  };
+  const status = decision === "aprobar" ? "aprobado" : decision === "rechazar" ? "rechazado" : "pendiente";
+  const db = await getDb();
+  await db
+    .prepare(
+      `INSERT INTO black_friday (year, discounts, status, decided_at) VALUES (?, ?, ?, CASE WHEN ? = 'pendiente' THEN NULL ELSE datetime('now') END)
+       ON CONFLICT(year) DO UPDATE SET discounts = excluded.discounts, status = excluded.status, decided_at = excluded.decided_at`
+    )
+    .bind(year, JSON.stringify(discounts), status, status)
+    .run();
+  revalidatePath("/crm", "layout");
+  revalidatePath("/");
+}
+
+/* -------------------------------------------------------------- Servicios */
+
+function serviceFields(formData: FormData) {
+  return {
+    name: text(formData, "name", 120),
+    description: text(formData, "description", 300),
+    category: text(formData, "category", 60) || "Servicios",
+    price: Math.max(0, Number(String(formData.get("price") ?? "0").replace(",", ".")) || 0),
+    billing: text(formData, "billing") === "mensual" ? "mensual" : "unico",
+  };
+}
+
+export async function createServiceAction(formData: FormData) {
+  await requireUser();
+  const fields = serviceFields(formData);
+  if (!fields.name) return;
+  const db = await getDb();
+  await db
+    .prepare(
+      "INSERT INTO services (name, description, category, price, billing, sort) VALUES (?, ?, ?, ?, ?, (SELECT COALESCE(MAX(sort), 0) + 1 FROM services))"
+    )
+    .bind(fields.name, fields.description, fields.category, fields.price, fields.billing)
+    .run();
+  revalidatePath("/crm/servicios");
+}
+
+export async function updateServiceAction(formData: FormData) {
+  await requireUser();
+  const fields = serviceFields(formData);
+  if (!fields.name) return;
+  const db = await getDb();
+  await db
+    .prepare("UPDATE services SET name = ?, description = ?, category = ?, price = ?, billing = ?, active = ? WHERE id = ?")
+    .bind(fields.name, fields.description, fields.category, fields.price, fields.billing, formData.get("active") === "on" ? 1 : 0, id(formData))
+    .run();
+  revalidatePath("/crm/servicios");
+}
+
+export async function deleteServiceAction(formData: FormData) {
+  await requireUser();
+  const db = await getDb();
+  await db.prepare("DELETE FROM services WHERE id = ?").bind(id(formData)).run();
+  revalidatePath("/crm/servicios");
+}
+
+/* ----------------------------------------------------------- Presupuestos */
+
+const quoteSchema = z.object({
+  id: z.number().int().positive().nullable(),
+  title: z.string().trim().min(1).max(150),
+  clientName: z.string().trim().max(100),
+  clientCompany: z.string().trim().max(150),
+  leadId: z.number().int().positive().nullable(),
+  lines: z
+    .array(
+      z.object({
+        id: z.string().max(20),
+        name: z.string().trim().min(1).max(150),
+        description: z.string().max(400),
+        qty: z.number().min(0).max(1000),
+        price: z.number().min(0).max(1_000_000),
+        billing: z.enum(["unico", "mensual"]),
+      })
+    )
+    .max(100),
+  discountType: z.enum(["pct", "eur"]),
+  discountValue: z.number().min(0).max(1_000_000),
+  includeVat: z.boolean(),
+  notes: z.string().max(3000),
+});
+
+export type SaveQuoteResult = { ok: true; id: number } | { ok: false; error: string };
+
+export async function saveQuoteAction(input: unknown): Promise<SaveQuoteResult> {
+  await requireUser();
+  const parsed = quoteSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, error: "Revisa el presupuesto: pon un título y un nombre a cada línea." };
+  const quote = parsed.data;
+  const db = await getDb();
+  const values = [
+    quote.leadId,
+    quote.title,
+    quote.clientName || null,
+    quote.clientCompany || null,
+    JSON.stringify(quote.lines),
+    quote.discountType,
+    quote.discountValue,
+    quote.includeVat ? 1 : 0,
+    quote.notes || null,
+  ];
+
+  if (quote.id) {
+    await db
+      .prepare(
+        "UPDATE quotes SET lead_id = ?, title = ?, client_name = ?, client_company = ?, items = ?, discount_type = ?, discount_value = ?, include_vat = ?, notes = ?, updated_at = datetime('now') WHERE id = ?"
+      )
+      .bind(...values, quote.id)
+      .run();
+    revalidatePath("/crm", "layout");
+    return { ok: true, id: quote.id };
+  }
+
+  const result = await db
+    .prepare(
+      "INSERT INTO quotes (lead_id, title, client_name, client_company, items, discount_type, discount_value, include_vat, notes) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)"
+    )
+    .bind(...values)
+    .run();
+  // Al presupuestar a una solicitud nueva o contactada, pasa a "propuesta".
+  if (quote.leadId) {
+    await db
+      .prepare("UPDATE leads SET status = 'propuesta', updated_at = datetime('now') WHERE id = ? AND status IN ('nuevo', 'contactado')")
+      .bind(quote.leadId)
+      .run();
+  }
+  revalidatePath("/crm", "layout");
+  return { ok: true, id: Number(result.meta.last_row_id) };
+}
+
+export async function updateQuoteStatusAction(formData: FormData) {
+  await requireUser();
+  const status = text(formData, "status");
+  if (!QUOTE_STATUSES.some((item) => item.id === status)) return;
+  const db = await getDb();
+  const quoteId = id(formData);
+  await db.prepare("UPDATE quotes SET status = ?, updated_at = datetime('now') WHERE id = ?").bind(status, quoteId).run();
+  if (status === "aceptado") {
+    await db
+      .prepare("UPDATE leads SET status = 'ganado', updated_at = datetime('now') WHERE id = (SELECT lead_id FROM quotes WHERE id = ?)")
+      .bind(quoteId)
+      .run();
+  }
+  revalidatePath("/crm", "layout");
+}
+
+export async function deleteQuoteAction(formData: FormData) {
+  await requireUser();
+  const db = await getDb();
+  await db.prepare("DELETE FROM quotes WHERE id = ?").bind(id(formData)).run();
+  redirect("/crm/presupuestos");
+}
+
+/* ---------------------------------------------------------------- Ajustes */
+
+export async function addUserAction(formData: FormData) {
+  await requireUser();
+  const email = normalizeEmail(text(formData, "email", 200));
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return;
+  const db = await getDb();
+  await db.prepare("INSERT OR IGNORE INTO users (email, name) VALUES (?, ?)").bind(email, text(formData, "name", 80) || null).run();
+  revalidatePath("/crm/ajustes");
+}
+
+export async function removeUserAction(formData: FormData) {
+  const user = await requireUser();
+  const userId = id(formData);
+  if (userId === user.id) return; // No te puedes quitar a ti mismo.
+  const db = await getDb();
+  const target = await db.prepare("SELECT email FROM users WHERE id = ?").bind(userId).first<{ email: string }>();
+  if (!target) return;
+  await db.batch([
+    db.prepare("DELETE FROM sessions WHERE email = ?").bind(target.email),
+    db.prepare("DELETE FROM users WHERE id = ?").bind(userId),
+  ]);
+  revalidatePath("/crm/ajustes");
+}

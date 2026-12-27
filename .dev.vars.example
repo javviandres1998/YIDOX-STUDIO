@@ -1,0 +1,6 @@
+# Copia este archivo como .dev.vars para desarrollo local (no se sube a GitHub).
+NEXTJS_ENV=development
+# Email que puede entrar al CRM la primera vez (después se gestionan en Ajustes).
+CRM_OWNER_EMAIL=yidox.studio@gmail.com
+# Opcional en local: si falta, el código de acceso al CRM se muestra en la terminal.
+RESEND_API_KEY=
