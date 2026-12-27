@@ -36,6 +36,10 @@
   ],
   // Secretos (no van en el código): RESEND_API_KEY, CRM_OWNER_EMAIL y CONTACT_TO_EMAIL,
   // con `npx wrangler secret put NOMBRE`.
+  "vars": {
+    // Remitente de los emails: dominio verificado en Resend.
+    "RESEND_FROM_EMAIL": "Yidox Studio <noreply@yidox-studio.cloud>"
+  },
   "images": {
     "binding": "IMAGES"
   },
