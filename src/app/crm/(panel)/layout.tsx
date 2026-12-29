@@ -2,6 +2,7 @@ import Link from "next/link";
 import { cookies } from "next/headers";
 import { getCurrentUser } from "@/lib/auth";
 import { getDb } from "@/lib/db";
+import { todayInSpain } from "@/lib/seasons";
 import { YidoxLogo } from "@/components/YidoxLogo";
 import { CrmNav } from "@/components/crm/CrmNav";
 import { THEME_COOKIE, type CrmTheme } from "@/lib/crm-theme";
@@ -16,11 +17,18 @@ export default async function PanelLayout({ children }: Readonly<{ children: Rea
   const stored = cookieStore.get(THEME_COOKIE)?.value;
   const theme: CrmTheme = stored === "light" || stored === "dark" ? stored : "system";
 
-  let newLeads = 0;
+  const badges = { embudo: 0, cobros: 0 };
   if (user) {
     const db = await getDb();
-    const row = await db.prepare("SELECT COUNT(*) AS total FROM leads WHERE status = 'nuevo'").first<{ total: number }>();
-    newLeads = row?.total ?? 0;
+    const row = await db
+      .prepare(
+        `SELECT (SELECT COUNT(*) FROM leads WHERE status = 'nuevo') AS nuevos,
+                (SELECT COUNT(*) FROM payments WHERE status = 'pendiente' AND due_date < ?) AS vencidos`
+      )
+      .bind(todayInSpain())
+      .first<{ nuevos: number; vencidos: number }>();
+    badges.embudo = row?.nuevos ?? 0;
+    badges.cobros = row?.vencidos ?? 0;
   }
 
   const logo = (
@@ -47,7 +55,7 @@ export default async function PanelLayout({ children }: Readonly<{ children: Rea
   return (
     <div className="crm-root min-h-dvh bg-crm-bg text-crm-text" data-theme={theme}>
       <aside className="sticky top-0 z-30 flex flex-col gap-4 border-b border-white/5 bg-brand-ink px-4 py-3 lg:fixed lg:inset-y-0 lg:left-0 lg:w-60 lg:gap-7 lg:overflow-y-auto lg:border-b-0 lg:border-r lg:px-4 lg:py-6">
-        <CrmNav badges={{ embudo: newLeads }} logo={logo} footer={footer} theme={theme} />
+        <CrmNav badges={badges} logo={logo} footer={footer} theme={theme} />
       </aside>
       <main className="mx-auto min-w-0 max-w-[1400px] px-5 py-8 sm:px-8 lg:ml-60 lg:px-10 lg:py-10">{children}</main>
     </div>

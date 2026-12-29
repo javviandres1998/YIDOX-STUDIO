@@ -34,6 +34,8 @@
       "migrations_dir": "migrations"
     }
   ],
+  // Archivos del CRM (facturas en PDF, contratos, documentos de clientes).
+  "r2_buckets": [{ "binding": "FILES", "bucket_name": "yidox-crm-files" }],
   // Secretos (no van en el código): RESEND_API_KEY, CRM_OWNER_EMAIL y CONTACT_TO_EMAIL,
   // con `npx wrangler secret put NOMBRE`.
   "vars": {

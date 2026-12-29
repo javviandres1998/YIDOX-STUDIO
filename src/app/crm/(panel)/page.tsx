@@ -7,6 +7,7 @@ import { formatMoney } from "@/lib/quote";
 import { LEAD_STATUSES, OPEN_STATUSES, activityKind } from "@/data/crm";
 import { Avatar, EmptyState, LeadStatusPill, PageHeader, Panel, StatCard, formatDateTime, timeAgo } from "@/components/crm/ui";
 import { getVisitSummary } from "@/lib/visits-db";
+import { ensureSubscriptionPayments, getMoneySummary, getRecurringSummary } from "@/lib/gestion-db";
 
 export const metadata = { title: "Inicio" };
 
@@ -41,7 +42,8 @@ export default async function CrmHome() {
   const year = Number(today.slice(0, 4));
   const open = OPEN_STATUSES.map((status) => `'${status}'`).join(", ");
 
-  const [stages, won, todo, recent, siteState, seasons, visits] = await Promise.all([
+  await ensureSubscriptionPayments(db);
+  const [stages, won, todo, recent, siteState, seasons, visits, money, recurring, lateProjects] = await Promise.all([
     db
       .prepare(`SELECT status, COUNT(*) AS total, COALESCE(SUM(value_once), 0) AS value FROM leads WHERE status IN (${open}) GROUP BY status`)
       .all<{ status: string; total: number; value: number }>(),
@@ -77,7 +79,31 @@ export default async function CrmHome() {
     getPublicSiteState(),
     getSeasons(),
     getVisitSummary(),
+    getMoneySummary(),
+    getRecurringSummary(),
+    db.prepare("SELECT COUNT(*) AS total FROM projects WHERE phase <> 'entregado' AND due_date < ?").bind(today).first<{ total: number }>(),
   ]);
+
+  const alerts = [
+    (money?.overdue ?? 0) > 0 && {
+      href: "/crm/cobros?ver=vencidos",
+      tone: "text-crm-hot",
+      title: `${formatMoney(money!.overdue)} sin cobrar a tiempo`,
+      note: `${money!.overdue_count ?? 0} cobro(s) vencido(s)`,
+    },
+    (recurring?.renewals ?? 0) > 0 && {
+      href: "/crm/cuotas",
+      tone: "text-crm-warn",
+      title: `${recurring!.renewals} cuota(s) por renovar`,
+      note: "Acaban en 30 días o menos",
+    },
+    (lateProjects?.total ?? 0) > 0 && {
+      href: "/crm/proyectos",
+      tone: "text-crm-hot",
+      title: `${lateProjects!.total} proyecto(s) con retraso`,
+      note: "La fecha de entrega ya ha pasado",
+    },
+  ].filter(Boolean) as { href: string; tone: string; title: string; note: string }[];
 
   const openTotal = stages.results.reduce((sum, row) => sum + row.value, 0);
   const openCount = stages.results.reduce((sum, row) => sum + row.total, 0);
@@ -130,6 +156,26 @@ export default async function CrmHome() {
           </span>
           <span className="crm-btn-primary flex-none">Revisar</span>
         </Link>
+      )}
+
+      {alerts.length > 0 && (
+        <div className="mb-6 grid gap-3 sm:grid-cols-3">
+          {alerts.map((alert) => (
+            <Link
+              key={alert.href}
+              href={alert.href}
+              className="flex items-center gap-3 rounded-2xl border border-crm-line bg-crm-surface px-4 py-3 transition-colors hover:border-crm-link/40"
+            >
+              <span className={`text-lg ${alert.tone}`} aria-hidden="true">
+                ●
+              </span>
+              <span className="min-w-0">
+                <span className={`block truncate text-sm font-semibold ${alert.tone}`}>{alert.title}</span>
+                <span className="block truncate text-xs text-crm-muted">{alert.note}</span>
+              </span>
+            </Link>
+          ))}
+        </div>
       )}
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">

@@ -155,3 +155,33 @@ export function Avatar({ name, size = "md" }: { name: string; size?: "sm" | "md"
 export function EmptyState({ children }: { children: React.ReactNode }) {
   return <div className="rounded-2xl border border-dashed border-crm-line px-6 py-12 text-center text-sm text-crm-muted">{children}</div>;
 }
+
+/** Etiqueta de estado genérica (fases de proyecto, cuotas, cobros). */
+export function Pill({ label, className, dot }: { label: string; className: string; dot?: string }) {
+  return (
+    <span className={`crm-pill ring-1 ring-inset ${className}`}>
+      {dot && <span className={`h-1.5 w-1.5 rounded-full ${dot}`} aria-hidden="true" />}
+      {label}
+    </span>
+  );
+}
+
+/** Barra de progreso fina (tareas hechas de un proyecto). */
+export function Progress({ done, total }: { done: number; total: number }) {
+  const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+  return (
+    <div className="flex items-center gap-2">
+      <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-crm-text/[0.07]">
+        <span className="block h-full rounded-full bg-brand-teal" style={{ width: `${pct}%` }} />
+      </span>
+      <span className="text-[11px] tabular-nums text-crm-muted">
+        {done}/{total}
+      </span>
+    </div>
+  );
+}
+
+/** "2026-12-29" → "29 dic". */
+export function shortDate(value: string) {
+  return new Intl.DateTimeFormat("es-ES", { day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(`${value.slice(0, 10)}T12:00:00Z`));
+}

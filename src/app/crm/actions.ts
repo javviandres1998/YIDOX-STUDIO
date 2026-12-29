@@ -12,11 +12,14 @@ import {
   requireUser,
   setPasswordWithCode,
 } from "@/lib/auth";
-import { getDb } from "@/lib/db";
+import { getDb, getEnv } from "@/lib/db";
 import { getHomeSections, getOffer, writeSetting } from "@/lib/site-state";
 import { displayToMd } from "@/lib/seasons";
 import { ACTIVITY_KINDS, LEAD_STATUSES, QUOTE_STATUSES, leadStatus, quoteStatus } from "@/data/crm";
 import { createOpportunity, logActivity } from "@/lib/sales-db";
+import { createProject, ensureSubscriptionPayments, onOpportunityWon, onProjectDelivered } from "@/lib/gestion-db";
+import { PAYMENT_KINDS, PROJECT_PHASES, addMonths, projectPhase } from "@/data/gestion";
+import { todayInSpain } from "@/lib/seasons";
 import { computeTotals } from "@/lib/quote";
 import { HOME_SECTIONS } from "@/data/home-sections";
 
@@ -111,6 +114,8 @@ async function changeStage(db: Awaited<ReturnType<typeof getDb>>, leadId: number
     .run();
   const body = `Pasa de ${leadStatus(lead.status).label} a ${leadStatus(status).label}${status === "perdido" && lostReason ? `: ${lostReason}` : ""}`;
   await logActivity(db, lead.client_id, leadId, "sistema", body, author);
+  // Venta ganada: proyecto, cobros y cuota se crean solos.
+  if (status === "ganado") await onOpportunityWon(db, leadId, author);
 }
 
 /* --------------------------------------------------------------- Clientes */
@@ -176,8 +181,15 @@ export async function deleteClientAction(formData: FormData) {
   await requireUser();
   const db = await getDb();
   const clientId = id(formData);
+  // Sus archivos se borran también de R2.
+  const { results: files } = await db.prepare("SELECT storage_key FROM files WHERE client_id = ?").bind(clientId).all<{ storage_key: string }>();
+  if (files.length) await (await getEnv()).FILES.delete(files.map((file) => file.storage_key));
   // Los presupuestos se conservan, solo pierden el enlace con la oportunidad.
   await db.batch([
+    db.prepare("DELETE FROM files WHERE client_id = ?").bind(clientId),
+    db.prepare("DELETE FROM payments WHERE client_id = ?").bind(clientId),
+    db.prepare("DELETE FROM subscriptions WHERE client_id = ?").bind(clientId),
+    db.prepare("DELETE FROM projects WHERE client_id = ?").bind(clientId),
     db.prepare("UPDATE quotes SET lead_id = NULL WHERE lead_id IN (SELECT id FROM leads WHERE client_id = ?)").bind(clientId),
     db.prepare("DELETE FROM activities WHERE client_id = ?").bind(clientId),
     db.prepare("DELETE FROM lead_notes WHERE lead_id IN (SELECT id FROM leads WHERE client_id = ?)").bind(clientId),
@@ -264,6 +276,238 @@ export async function deleteLeadAction(formData: FormData) {
     db.prepare("DELETE FROM leads WHERE id = ?").bind(leadId),
   ]);
   redirect(lead ? `/crm/clientes/${lead.client_id}` : "/crm/embudo");
+}
+
+/* -------------------------------------------------------------- Proyectos */
+
+export async function createProjectAction(formData: FormData) {
+  const user = await requireUser();
+  const db = await getDb();
+  const clientId = id(formData, "clientId");
+  const name = text(formData, "name", 150);
+  if (!name) return;
+  const pack = text(formData, "pack", 20);
+  const projectId = await createProject(db, { clientId, name, pack: pack || "otro", dueDate: optionalDate(formData, "due_date") });
+  await logActivity(db, clientId, null, "sistema", `Proyecto creado: ${name}`, user.email);
+  redirect(`/crm/proyectos/${projectId}`);
+}
+
+export async function setProjectPhaseAction(formData: FormData) {
+  const user = await requireUser();
+  const phase = text(formData, "phase", 20);
+  if (!PROJECT_PHASES.some((item) => item.id === phase)) return;
+  const db = await getDb();
+  const projectId = id(formData);
+  const project = await db.prepare("SELECT client_id, lead_id, phase, name FROM projects WHERE id = ?").bind(projectId).first<{
+    client_id: number;
+    lead_id: number | null;
+    phase: string;
+    name: string;
+  }>();
+  if (!project || project.phase === phase) return;
+  await db.prepare("UPDATE projects SET phase = ?, updated_at = datetime('now') WHERE id = ?").bind(phase, projectId).run();
+  if (phase === "entregado") {
+    await onProjectDelivered(db, projectId, user.email);
+  } else {
+    if (project.phase === "entregado") await db.prepare("UPDATE projects SET delivered_at = NULL WHERE id = ?").bind(projectId).run();
+    await logActivity(db, project.client_id, project.lead_id, "sistema", `${project.name}: pasa a ${projectPhase(phase).label}`, user.email);
+  }
+  revalidatePath("/crm", "layout");
+}
+
+export async function updateProjectAction(formData: FormData) {
+  await requireUser();
+  const name = text(formData, "name", 150);
+  if (!name) return;
+  const db = await getDb();
+  await db
+    .prepare("UPDATE projects SET name = ?, due_date = ?, notes = ?, updated_at = datetime('now') WHERE id = ?")
+    .bind(name, optionalDate(formData, "due_date"), text(formData, "notes", 3000) || null, id(formData))
+    .run();
+  revalidatePath("/crm", "layout");
+}
+
+export async function deleteProjectAction(formData: FormData) {
+  await requireUser();
+  const db = await getDb();
+  const projectId = id(formData);
+  const project = await db.prepare("SELECT client_id FROM projects WHERE id = ?").bind(projectId).first<{ client_id: number }>();
+  await db.prepare("DELETE FROM projects WHERE id = ?").bind(projectId).run();
+  redirect(project ? `/crm/clientes/${project.client_id}` : "/crm/proyectos");
+}
+
+export async function addTaskAction(formData: FormData) {
+  await requireUser();
+  const title = text(formData, "title", 200);
+  if (!title) return;
+  const db = await getDb();
+  const projectId = id(formData, "projectId");
+  await db
+    .prepare("INSERT INTO project_tasks (project_id, title, sort) VALUES (?, ?, (SELECT COALESCE(MAX(sort), 0) + 1 FROM project_tasks WHERE project_id = ?))")
+    .bind(projectId, title, projectId)
+    .run();
+  revalidatePath(`/crm/proyectos/${projectId}`);
+}
+
+export async function toggleTaskAction(formData: FormData) {
+  await requireUser();
+  const db = await getDb();
+  await db
+    .prepare("UPDATE project_tasks SET done = 1 - done, done_at = CASE WHEN done = 0 THEN datetime('now') ELSE NULL END WHERE id = ?")
+    .bind(id(formData))
+    .run();
+  revalidatePath("/crm", "layout");
+}
+
+export async function deleteTaskAction(formData: FormData) {
+  await requireUser();
+  const db = await getDb();
+  await db.prepare("DELETE FROM project_tasks WHERE id = ?").bind(id(formData)).run();
+  revalidatePath("/crm", "layout");
+}
+
+/* ----------------------------------------------------------------- Cuotas */
+
+export async function createSubscriptionAction(formData: FormData) {
+  const user = await requireUser();
+  const name = text(formData, "name", 150);
+  const amount = money(formData, "amount");
+  if (!name || amount <= 0) return;
+  const db = await getDb();
+  const clientId = id(formData, "clientId");
+  const start = optionalDate(formData, "start_date");
+  await db
+    .prepare("INSERT INTO subscriptions (client_id, name, amount, status, start_date, renewal_date) VALUES (?, ?, ?, ?, ?, ?)")
+    .bind(clientId, name, amount, start ? "activa" : "pendiente", start, start ? addMonths(start, 12) : null)
+    .run();
+  await logActivity(db, clientId, null, "sistema", `Cuota creada: ${name} (${amount} €/mes)`, user.email);
+  if (start) await ensureSubscriptionPayments(db);
+  revalidatePath("/crm", "layout");
+}
+
+/** Activar (con fecha de inicio), pausar, reanudar, cancelar o renovar 12 meses más. */
+export async function subscriptionAction(formData: FormData) {
+  const user = await requireUser();
+  const db = await getDb();
+  const subscriptionId = id(formData);
+  const op = text(formData, "op", 20);
+  const sub = await db
+    .prepare("SELECT client_id, lead_id, name, status, start_date, renewal_date FROM subscriptions WHERE id = ?")
+    .bind(subscriptionId)
+    .first<{ client_id: number; lead_id: number | null; name: string; status: string; start_date: string | null; renewal_date: string | null }>();
+  if (!sub) return;
+  const today = todayInSpain();
+  let note = "";
+  if (op === "activar") {
+    const start = optionalDate(formData, "start_date") ?? today;
+    await db
+      .prepare("UPDATE subscriptions SET status = 'activa', start_date = ?, renewal_date = ?, updated_at = datetime('now') WHERE id = ?")
+      .bind(start, addMonths(start, 12), subscriptionId)
+      .run();
+    note = `activada desde el ${start}`;
+  } else if (op === "pausar" || op === "reanudar" || op === "cancelar") {
+    const status = op === "pausar" ? "pausada" : op === "cancelar" ? "cancelada" : "activa";
+    await db.prepare("UPDATE subscriptions SET status = ?, updated_at = datetime('now') WHERE id = ?").bind(status, subscriptionId).run();
+    note = op === "pausar" ? "pausada" : op === "cancelar" ? "cancelada" : "reanudada";
+  } else if (op === "renovar") {
+    const next = addMonths(sub.renewal_date ?? today, 12);
+    await db.prepare("UPDATE subscriptions SET renewal_date = ?, status = 'activa', updated_at = datetime('now') WHERE id = ?").bind(next, subscriptionId).run();
+    note = `renovada hasta el ${next}`;
+  } else if (op === "importe") {
+    const amount = money(formData, "amount");
+    if (amount <= 0) return;
+    await db.prepare("UPDATE subscriptions SET amount = ?, updated_at = datetime('now') WHERE id = ?").bind(amount, subscriptionId).run();
+    note = `nuevo importe: ${amount} €/mes`;
+  } else if (op === "borrar") {
+    await db.prepare("DELETE FROM subscriptions WHERE id = ?").bind(subscriptionId).run();
+    note = "borrada";
+  } else return;
+  await logActivity(db, sub.client_id, sub.lead_id, "sistema", `Cuota «${sub.name}» ${note}`, user.email);
+  await ensureSubscriptionPayments(db);
+  revalidatePath("/crm", "layout");
+}
+
+/* ----------------------------------------------------------------- Cobros */
+
+export async function createPaymentAction(formData: FormData) {
+  const user = await requireUser();
+  const concept = text(formData, "concept", 200);
+  const amount = money(formData, "amount");
+  if (!concept || amount <= 0) return;
+  const db = await getDb();
+  const clientId = id(formData, "clientId");
+  const projectValue = Number(formData.get("projectId"));
+  const kind = text(formData, "kind", 20);
+  await db
+    .prepare("INSERT INTO payments (client_id, project_id, kind, concept, amount, due_date) VALUES (?, ?, ?, ?, ?, ?)")
+    .bind(
+      clientId,
+      Number.isInteger(projectValue) && projectValue > 0 ? projectValue : null,
+      PAYMENT_KINDS.some((item) => item.id === kind) ? kind : "otro",
+      concept,
+      amount,
+      optionalDate(formData, "due_date") ?? todayInSpain()
+    )
+    .run();
+  await logActivity(db, clientId, null, "sistema", `Cobro previsto: ${concept} (${amount} €)`, user.email);
+  revalidatePath("/crm", "layout");
+}
+
+export async function markPaymentAction(formData: FormData) {
+  const user = await requireUser();
+  const db = await getDb();
+  const paymentId = id(formData);
+  const payment = await db.prepare("SELECT client_id, lead_id, concept, amount FROM payments WHERE id = ?").bind(paymentId).first<{
+    client_id: number;
+    lead_id: number | null;
+    concept: string;
+    amount: number;
+  }>();
+  if (!payment) return;
+  if (text(formData, "op", 20) === "deshacer") {
+    await db.prepare("UPDATE payments SET status = 'pendiente', paid_at = NULL, method = NULL, updated_at = datetime('now') WHERE id = ?").bind(paymentId).run();
+  } else {
+    await db
+      .prepare("UPDATE payments SET status = 'cobrado', paid_at = ?, method = ?, invoice_number = COALESCE(?, invoice_number), updated_at = datetime('now') WHERE id = ?")
+      .bind(optionalDate(formData, "paid_at") ?? todayInSpain(), text(formData, "method", 40) || null, text(formData, "invoice_number", 40) || null, paymentId)
+      .run();
+    await logActivity(db, payment.client_id, payment.lead_id, "sistema", `Cobrado: ${payment.concept} (${payment.amount} €)`, user.email);
+  }
+  revalidatePath("/crm", "layout");
+}
+
+export async function updatePaymentAction(formData: FormData) {
+  await requireUser();
+  const concept = text(formData, "concept", 200);
+  const amount = money(formData, "amount");
+  if (!concept || amount <= 0) return;
+  const db = await getDb();
+  await db
+    .prepare("UPDATE payments SET concept = ?, amount = ?, due_date = COALESCE(?, due_date), invoice_number = ?, updated_at = datetime('now') WHERE id = ?")
+    .bind(concept, amount, optionalDate(formData, "due_date"), text(formData, "invoice_number", 40) || null, id(formData))
+    .run();
+  revalidatePath("/crm", "layout");
+}
+
+export async function deletePaymentAction(formData: FormData) {
+  await requireUser();
+  const db = await getDb();
+  await db.prepare("DELETE FROM payments WHERE id = ?").bind(id(formData)).run();
+  revalidatePath("/crm", "layout");
+}
+
+/* --------------------------------------------------------------- Archivos */
+
+export async function deleteFileAction(formData: FormData) {
+  await requireUser();
+  const db = await getDb();
+  const fileId = id(formData);
+  const file = await db.prepare("SELECT storage_key FROM files WHERE id = ?").bind(fileId).first<{ storage_key: string }>();
+  if (!file) return;
+  const env = await getEnv();
+  await env.FILES.delete(file.storage_key);
+  await db.prepare("DELETE FROM files WHERE id = ?").bind(fileId).run();
+  revalidatePath("/crm", "layout");
 }
 
 /* -------------------------------------------------------------- Historial */

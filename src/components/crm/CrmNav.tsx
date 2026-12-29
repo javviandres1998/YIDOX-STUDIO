@@ -11,6 +11,9 @@ const ICONS: Record<string, React.ReactNode> = {
   embudo: <path d="M3 4h18l-7 8.5V19l-4 2v-8.5z" />,
   clientes: <path d="M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 18.5V20M10 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM20 20v-1.5a3.5 3.5 0 0 0-2.5-3.35M15.5 4.15a3.5 3.5 0 0 1 0 6.7" />,
   presupuestos: <path d="M7 3h10v18l-2.5-1.5L12 21l-2.5-1.5L7 21zM10 8h4M10 12h4M10 16h2" />,
+  proyectos: <path d="M4 7h16v12H4zM9 7V5h6v2M4 12h16" />,
+  cuotas: <path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3M18 3v4h-4M6 21v-4h4" />,
+  cobros: <path d="M3 7h18v10H3zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 10v.01M18 14v.01" />,
   visitas: <path d="M4 20V10M10 20V4M16 20v-8M22 20H2" />,
   web: <path d="M3 5h18v14H3zM3 9h18M7 7h.01M10 7h.01" />,
   fechas: <path d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5M9 15l2 2 4-4" />,
@@ -28,6 +31,14 @@ export const CRM_GROUPS: { label?: string; links: NavLink[] }[] = [
       { href: "/crm/embudo", label: "Embudo", icon: "embudo" },
       { href: "/crm/clientes", label: "Clientes", icon: "clientes" },
       { href: "/crm/presupuestos", label: "Presupuestos", icon: "presupuestos" },
+    ],
+  },
+  {
+    label: "Gestión",
+    links: [
+      { href: "/crm/proyectos", label: "Proyectos", icon: "proyectos" },
+      { href: "/crm/cuotas", label: "Cuotas", icon: "cuotas" },
+      { href: "/crm/cobros", label: "Cobros", icon: "cobros" },
     ],
   },
   {
