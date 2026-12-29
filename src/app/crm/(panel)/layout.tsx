@@ -17,18 +17,20 @@ export default async function PanelLayout({ children }: Readonly<{ children: Rea
   const stored = cookieStore.get(THEME_COOKIE)?.value;
   const theme: CrmTheme = stored === "light" || stored === "dark" ? stored : "system";
 
-  const badges = { embudo: 0, cobros: 0 };
+  const badges = { embudo: 0, cobros: 0, opiniones: 0 };
   if (user) {
     const db = await getDb();
     const row = await db
       .prepare(
         `SELECT (SELECT COUNT(*) FROM leads WHERE status = 'nuevo') AS nuevos,
-                (SELECT COUNT(*) FROM payments WHERE status = 'pendiente' AND due_date < ?) AS vencidos`
+                (SELECT COUNT(*) FROM payments WHERE status = 'pendiente' AND due_date < ?) AS vencidos,
+                (SELECT COUNT(*) FROM testimonials WHERE status = 'pendiente') AS opiniones`
       )
       .bind(todayInSpain())
-      .first<{ nuevos: number; vencidos: number }>();
+      .first<{ nuevos: number; vencidos: number; opiniones: number }>();
     badges.embudo = row?.nuevos ?? 0;
     badges.cobros = row?.vencidos ?? 0;
+    badges.opiniones = row?.opiniones ?? 0;
   }
 
   const logo = (

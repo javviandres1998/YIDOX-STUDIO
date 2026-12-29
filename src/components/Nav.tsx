@@ -83,7 +83,7 @@ export function Nav() {
   return (
     <header
       className={`fixed inset-x-0 top-0 z-50 border-b transition-colors duration-300 ${
-        solid ? "border-black/10 bg-brand-paper/85 backdrop-blur-md" : "border-transparent bg-transparent"
+        solid ? "border-black/10 bg-brand-paper/85 backdrop-blur-md" : "border-transparent bg-transparent backdrop-blur-[0px]"
       }`}
     >
       <nav className="mx-auto flex h-20 max-w-6xl items-center justify-between gap-6 px-6">
@@ -93,8 +93,10 @@ export function Nav() {
           aria-label="Yidox Studio, inicio"
           aria-hidden={!showLogo}
           tabIndex={showLogo ? 0 : -1}
-          className={`flex items-center transition-opacity duration-300 ${
-            showLogo ? "opacity-100" : "pointer-events-none opacity-0"
+          // Al ocultarse queda también invisible (visibility): Safari en iPhone dejaba
+          // pintado un recuadro blanco al volver arriba si solo se bajaba la opacidad.
+          className={`flex items-center transition-[opacity,visibility] duration-300 ${
+            showLogo ? "visible opacity-100" : "pointer-events-none invisible opacity-0"
           }`}
         >
           <YidoxLogo variant="light" tagline={false} className="h-9 w-auto" />

@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { CommandPalette } from "@/components/crm/CommandPalette";
 import { ThemeToggle } from "@/components/crm/ThemeToggle";
 import type { CrmTheme } from "@/lib/crm-theme";
 
@@ -16,6 +17,8 @@ const ICONS: Record<string, React.ReactNode> = {
   cobros: <path d="M3 7h18v10H3zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 10v.01M18 14v.01" />,
   visitas: <path d="M4 20V10M10 20V4M16 20v-8M22 20H2" />,
   web: <path d="M3 5h18v14H3zM3 9h18M7 7h.01M10 7h.01" />,
+  opiniones: <path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z" />,
+  buscar: <path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4" />,
   fechas: <path d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5M9 15l2 2 4-4" />,
   servicios: <path d="M4 6h16M4 12h16M4 18h10" />,
   ajustes: <path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.6 2 3.4 2.4-1c.6.5 1.3.9 2 1.2L10 21h4l.5-2.6c.7-.3 1.4-.7 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z" />,
@@ -46,6 +49,7 @@ export const CRM_GROUPS: { label?: string; links: NavLink[] }[] = [
     links: [
       { href: "/crm/visitas", label: "Visitas", icon: "visitas" },
       { href: "/crm/web", label: "Ofertas y secciones", icon: "web" },
+      { href: "/crm/opiniones", label: "Opiniones", icon: "opiniones" },
       { href: "/crm/fechas", label: "Fechas especiales", icon: "fechas" },
     ],
   },
@@ -88,14 +92,39 @@ export function CrmNav({
 }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const [searching, setSearching] = useState(false);
   const isActive = (href: string) => (href === "/crm" ? pathname === "/crm" : pathname.startsWith(href));
+
+  // ⌘K / Ctrl+K abre el buscador desde cualquier pantalla del CRM.
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        setSearching((value) => !value);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  const pages = CRM_GROUPS.flatMap((group) => group.links.map((link) => ({ href: link.href, label: link.label })));
 
   return (
     <>
+      <CommandPalette open={searching} onClose={() => setSearching(false)} pages={pages} />
+
       {/* Barra superior en móvil */}
       <div className="flex items-center justify-between gap-4 lg:hidden">
         {logo}
         <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setSearching(true)}
+            className="inline-flex h-10 w-10 items-center justify-center rounded-xl text-white/80 ring-1 ring-white/15 hover:bg-white/10"
+          >
+            <span className="sr-only">Buscar</span>
+            <Icon name="buscar" className="!h-5 !w-5" />
+          </button>
           <ThemeToggle initial={theme} compact />
           <button
             type="button"
@@ -113,6 +142,16 @@ export function CrmNav({
       </div>
 
       <div className="hidden lg:block">{logo}</div>
+
+      <button
+        type="button"
+        onClick={() => setSearching(true)}
+        className="hidden items-center gap-3 rounded-lg px-3 py-2 text-sm text-white/50 ring-1 ring-white/10 transition-colors hover:bg-white/5 hover:text-white lg:flex"
+      >
+        <Icon name="buscar" />
+        <span className="flex-1 text-left">Buscar…</span>
+        <kbd className="rounded border border-white/15 px-1.5 text-[11px] text-white/40">⌘K</kbd>
+      </button>
 
       <nav id="crm-nav" aria-label="CRM" className={`${open ? "flex" : "hidden"} flex-col gap-5 pb-2 lg:flex lg:pb-0`}>
         {CRM_GROUPS.map((group, index) => (

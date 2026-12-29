@@ -16,6 +16,8 @@ import {
   updateProjectAction,
 } from "@/app/crm/actions";
 import { PageHeader, Panel, Pill, Progress, formatDate } from "@/components/crm/ui";
+import { RequestReview } from "@/components/crm/RequestReview";
+import { getLastReviewRequest } from "@/lib/reviews";
 import { PaymentList, SubscriptionList } from "@/components/crm/Payments";
 import { FileUpload } from "@/components/crm/FileUpload";
 import { ConfirmButton } from "@/components/crm/ConfirmButton";
@@ -31,7 +33,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
   if (!project) notFound();
 
   const db = await getDb();
-  const [tasks, payments, subscriptions, files] = await Promise.all([
+  const [tasks, payments, subscriptions, files, contact, lastReview] = await Promise.all([
     getProjectTasks(projectId),
     getPaymentsFor("project_id", projectId),
     getSubscriptionsFor("project_id", projectId),
@@ -39,6 +41,8 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
       .prepare("SELECT id, name, kind, size, created_at, payment_id FROM files WHERE project_id = ? AND payment_id IS NULL ORDER BY created_at DESC")
       .bind(projectId)
       .all<StoredFile>(),
+    db.prepare("SELECT email, phone FROM clients WHERE id = ?").bind(project.client_id).first<{ email: string | null; phone: string | null }>(),
+    getLastReviewRequest(project.client_id),
   ]);
 
   const today = todayInSpain();
@@ -162,6 +166,19 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
         </div>
 
         <aside className="flex flex-col gap-6">
+          {delivered && (
+            <Panel title="Opinión del cliente">
+              {!lastReview && <p className="mb-3 text-sm text-crm-muted">Proyecto entregado: es el mejor momento para pedirle su opinión.</p>}
+              <RequestReview
+                clientId={project.client_id}
+                projectId={project.id}
+                hasEmail={Boolean(contact?.email)}
+                hasPhone={Boolean(contact?.phone)}
+                last={lastReview}
+              />
+            </Panel>
+          )}
+
           <Panel title="Datos">
             <form action={updateProjectAction} className="flex flex-col gap-4">
               <input type="hidden" name="id" value={project.id} />

@@ -76,3 +76,31 @@ export async function sendLoginCodeEmail(to: string, code: string) {
   });
   if (error) throw new Error(`Resend rechazó el envío: ${error.message}`);
 }
+
+/**
+ * Pide al cliente su opinión con el enlace personal /opinion/<token>.
+ * Texto plano, con respuesta al email de Yidox para que pueda contestar directamente.
+ */
+export async function sendReviewRequestEmail(to: string, contactName: string | null, link: string) {
+  const apiKey = process.env.RESEND_API_KEY;
+  if (!apiKey) throw new Error("RESEND_API_KEY no está configurada: no se puede enviar el email.");
+  const resend = new Resend(apiKey);
+  const hello = contactName ? `Hola, ${contactName.split(" ")[0]}:` : "Hola:";
+  const { error } = await resend.emails.send({
+    from: FROM_EMAIL,
+    to,
+    replyTo: siteConfig.contact.email,
+    subject: "¿Nos cuentas qué tal ha ido? (1 minuto)",
+    text: [
+      hello,
+      "",
+      "Gracias por confiar en Yidox Studio. Nos ayudaría mucho saber qué te ha parecido el proyecto: es un minuto y nos sirve para mejorar y para que otros negocios nos conozcan.",
+      "",
+      `Déjanos tu opinión aquí: ${link}`,
+      "",
+      "Un abrazo,",
+      "Javier · Yidox Studio",
+    ].join("\n"),
+  });
+  if (error) throw new Error(`Resend rechazó el envío: ${error.message}`);
+}

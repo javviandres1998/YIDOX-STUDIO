@@ -25,6 +25,8 @@ import { HOME_SECTIONS } from "@/data/home-sections";
 import { ACCESS_KINDS, type AccessKind } from "@/data/accesos";
 import { decryptSecret, encryptSecret } from "@/lib/vault";
 import { notify } from "@/lib/push";
+import { createReviewRequest, getReviewRequest, getReviewSettings, reviewLink } from "@/lib/reviews";
+import { sendReviewRequestEmail } from "@/lib/email";
 
 /* ----------------------------------------------------------------- Acceso */
 
@@ -948,4 +950,241 @@ export async function testPushAction(): Promise<{ sent: number; failed: number }
   const result = await notify({ title: "Avisos activados", body: "Así te llegarán las solicitudes nuevas y el resumen de cada mañana.", url: "/crm", tag: "prueba" }, user.id);
   revalidatePath("/crm/ajustes");
   return { sent: result.sent, failed: result.failed + result.removed };
+}
+
+/* ---------------------------------------------------- Opiniones y reseñas */
+
+export type ReviewRequestResult =
+  | { ok: true; url: string; whatsapp: string | null; emailed: boolean; googleReviewUrl: string }
+  | { ok: false; error: string };
+
+/** Crea el enlace personal de opinión y, si se pide, lo envía por email al cliente. */
+export async function requestReviewAction(input: { clientId: number; projectId?: number | null; via: "enlace" | "whatsapp" | "email" }): Promise<ReviewRequestResult> {
+  const user = await requireUser();
+  const db = await getDb();
+  const client = await db.prepare("SELECT id, name, contact_name, email, phone FROM clients WHERE id = ?").bind(input.clientId).first<{
+    id: number;
+    name: string;
+    contact_name: string | null;
+    email: string | null;
+    phone: string | null;
+  }>();
+  if (!client) return { ok: false, error: "Ese cliente ya no existe." };
+  if (input.via === "email" && !client.email) return { ok: false, error: "Este cliente no tiene email. Añádelo en Datos o envíalo por WhatsApp." };
+  if (input.via === "whatsapp" && !client.phone) return { ok: false, error: "Este cliente no tiene teléfono. Añádelo en Datos o copia el enlace." };
+
+  const token = await createReviewRequest(client.id, input.projectId ?? null, input.via);
+  const url = reviewLink(token);
+  const first = (client.contact_name || "").split(" ")[0];
+  const text = `Hola${first ? ` ${first}` : ""}, soy Javier de Yidox Studio. ¿Nos cuentas en un minuto qué te ha parecido el proyecto? Nos ayuda muchísimo: ${url}`;
+  const phone = client.phone ? client.phone.replace(/\D/g, "").replace(/^(?!34)(\d{9})$/, "34$1") : null;
+
+  let emailed = false;
+  if (input.via === "email") {
+    try {
+      await sendReviewRequestEmail(client.email!, client.contact_name, url);
+      emailed = true;
+    } catch (error) {
+      console.error("[opiniones] Error enviando el email:", error);
+      return { ok: false, error: "No se ha podido enviar el email. Prueba por WhatsApp o copia el enlace." };
+    }
+  }
+  const via = { enlace: "con enlace", whatsapp: "por WhatsApp", email: "por email" }[input.via];
+  await logActivity(db, client.id, null, input.via === "email" ? "email" : input.via === "whatsapp" ? "whatsapp" : "sistema", `Opinión pedida ${via}`, user.name || user.email);
+  revalidatePath(`/crm/clientes/${client.id}`);
+  const { googleReviewUrl } = await getReviewSettings();
+  return { ok: true, url, whatsapp: phone ? `https://wa.me/${phone}?text=${encodeURIComponent(text)}` : null, emailed, googleReviewUrl };
+}
+
+const reviewSchema = z.object({
+  token: z.string().min(20).max(40),
+  rating: z.coerce.number().int().min(1).max(5),
+  quote: z.string().trim().min(10, "Escribe al menos una frase.").max(1200),
+  author: z.string().trim().min(2, "Pon tu nombre.").max(80),
+  role: z.string().trim().max(80),
+  consent: z.boolean(),
+  website: z.string().max(0).optional(),
+});
+
+export type ReviewFormState = { status: "idle" | "error" | "done"; error?: string; googleReviewUrl?: string };
+
+/** Formulario público /opinion/<token>: cada enlace sirve para una sola opinión. */
+export async function submitReviewAction(_prev: ReviewFormState, formData: FormData): Promise<ReviewFormState> {
+  const parsed = reviewSchema.safeParse({
+    token: formData.get("token"),
+    rating: formData.get("rating"),
+    quote: formData.get("quote") ?? "",
+    author: formData.get("author") ?? "",
+    role: formData.get("role") ?? "",
+    consent: formData.get("consent") === "on",
+    website: formData.get("website") ?? "",
+  });
+  if (!parsed.success) return { status: "error", error: parsed.error.issues[0]?.message ?? "Revisa el formulario." };
+  const request = await getReviewRequest(parsed.data.token);
+  if (!request) return { status: "error", error: "Este enlace no es válido." };
+  const { googleReviewUrl } = await getReviewSettings();
+  if (request.answered_at) return { status: "done", googleReviewUrl };
+
+  const data = parsed.data;
+  const db = await getDb();
+  await db.batch([
+    db
+      .prepare("INSERT INTO testimonials (client_id, project_id, author, role, company, quote, rating, consent, source) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'cliente')")
+      .bind(request.client_id, request.project_id, data.author, data.role || null, request.client_name, data.quote, data.rating, data.consent ? 1 : 0),
+    db.prepare("UPDATE review_requests SET answered_at = datetime('now') WHERE id = ? AND answered_at IS NULL").bind(request.id),
+  ]);
+  await logActivity(db, request.client_id, null, "sistema", `Ha dejado su opinión: ${"★".repeat(data.rating)}${"☆".repeat(5 - data.rating)} «${data.quote.slice(0, 140)}»`);
+  try {
+    await notify({
+      title: `Nueva opinión de ${request.client_name} ${"★".repeat(data.rating)}`,
+      body: data.quote.slice(0, 160),
+      url: "/crm/opiniones",
+      tag: `opinion-${request.id}`,
+    });
+  } catch (error) {
+    console.error("[opiniones] Error enviando el aviso:", error);
+  }
+  revalidatePath("/crm/opiniones");
+  return { status: "done", googleReviewUrl };
+}
+
+export async function setTestimonialStatusAction(formData: FormData) {
+  await requireUser();
+  const status = text(formData, "status", 20);
+  if (!["publicado", "oculto", "pendiente"].includes(status)) return;
+  const db = await getDb();
+  // Solo se publica lo que el cliente autorizó (o lo que añades tú a mano).
+  await db
+    .prepare(`UPDATE testimonials SET status = ? WHERE id = ? ${status === "publicado" ? "AND consent = 1" : ""}`)
+    .bind(status, id(formData))
+    .run();
+  revalidatePath("/crm/opiniones");
+  revalidatePath("/");
+}
+
+export async function moveTestimonialAction(formData: FormData) {
+  await requireUser();
+  const db = await getDb();
+  const { results } = await db.prepare("SELECT id FROM testimonials WHERE status = 'publicado' ORDER BY position, created_at DESC").all<{ id: number }>();
+  const ids = results.map((row) => row.id);
+  const index = ids.indexOf(id(formData));
+  const target = index + (text(formData, "dir", 4) === "up" ? -1 : 1);
+  if (index < 0 || target < 0 || target >= ids.length) return;
+  [ids[index], ids[target]] = [ids[target], ids[index]];
+  await db.batch(ids.map((testimonialId, position) => db.prepare("UPDATE testimonials SET position = ? WHERE id = ?").bind(position, testimonialId)));
+  revalidatePath("/crm/opiniones");
+  revalidatePath("/");
+}
+
+export async function updateTestimonialAction(formData: FormData) {
+  await requireUser();
+  const quote = text(formData, "quote", 1200);
+  const author = text(formData, "author", 80);
+  if (!quote || !author) return;
+  const rating = Math.min(5, Math.max(1, Number(formData.get("rating")) || 5));
+  const db = await getDb();
+  await db
+    .prepare("UPDATE testimonials SET author = ?, role = ?, company = ?, quote = ?, rating = ? WHERE id = ?")
+    .bind(author, text(formData, "role", 80) || null, text(formData, "company", 80) || null, quote, rating, id(formData))
+    .run();
+  revalidatePath("/crm/opiniones");
+  revalidatePath("/");
+}
+
+export async function createTestimonialAction(formData: FormData) {
+  await requireUser();
+  const quote = text(formData, "quote", 1200);
+  const author = text(formData, "author", 80);
+  if (!quote || !author) return;
+  const rating = Math.min(5, Math.max(1, Number(formData.get("rating")) || 5));
+  const db = await getDb();
+  await db
+    .prepare("INSERT INTO testimonials (author, role, company, quote, rating, status, consent, source, position) VALUES (?, ?, ?, ?, ?, 'publicado', 1, 'manual', 999)")
+    .bind(author, text(formData, "role", 80) || null, text(formData, "company", 80) || null, quote, rating)
+    .run();
+  revalidatePath("/crm/opiniones");
+  revalidatePath("/");
+}
+
+export async function deleteTestimonialAction(formData: FormData) {
+  await requireUser();
+  const db = await getDb();
+  await db.prepare("DELETE FROM testimonials WHERE id = ?").bind(id(formData)).run();
+  revalidatePath("/crm/opiniones");
+  revalidatePath("/");
+}
+
+export async function saveReviewSettingsAction(formData: FormData) {
+  await requireUser();
+  const url = text(formData, "googleReviewUrl", 500);
+  if (url && !/^https:\/\/(g\.page|search\.google\.com|www\.google\.[a-z.]+|maps\.app\.goo\.gl|goo\.gl|maps\.google\.[a-z.]+)\//i.test(url)) return;
+  await writeSetting("reviews", { googleReviewUrl: url });
+  revalidatePath("/crm/opiniones");
+}
+
+/* ---------------------------------------------------------- Buscador ⌘K */
+
+export type SearchResult = { group: string; href: string; title: string; detail: string };
+
+/** Busca en clientes, oportunidades, presupuestos y proyectos (máx. 5 por grupo). */
+export async function searchCrmAction(query: string): Promise<SearchResult[]> {
+  await requireUser();
+  const q = query.trim().slice(0, 80);
+  if (q.length < 2) return [];
+  const like = `%${q.replace(/[\\%_]/g, (char) => `\\${char}`)}%`;
+  const db = await getDb();
+  const [clients, leads, quotes, projects] = await db.batch<Record<string, string | number | null>>([
+    db
+      .prepare(
+        `SELECT id, name, contact_name, email, phone, city FROM clients
+         WHERE name LIKE ?1 ESCAPE '\\' OR contact_name LIKE ?1 ESCAPE '\\' OR email LIKE ?1 ESCAPE '\\' OR phone LIKE ?1 ESCAPE '\\' OR city LIKE ?1 ESCAPE '\\'
+         ORDER BY updated_at DESC LIMIT 5`
+      )
+      .bind(like),
+    db
+      .prepare(
+        `SELECT l.id, l.title, l.status, c.name AS client FROM leads l JOIN clients c ON c.id = l.client_id
+         WHERE l.title LIKE ?1 ESCAPE '\\' OR l.message LIKE ?1 ESCAPE '\\' OR c.name LIKE ?1 ESCAPE '\\'
+         ORDER BY l.created_at DESC LIMIT 5`
+      )
+      .bind(like),
+    db
+      .prepare(
+        `SELECT q.id, q.title, q.status, c.name AS client FROM quotes q LEFT JOIN leads l ON l.id = q.lead_id LEFT JOIN clients c ON c.id = l.client_id
+         WHERE q.title LIKE ?1 ESCAPE '\\' OR c.name LIKE ?1 ESCAPE '\\' ORDER BY q.updated_at DESC LIMIT 5`
+      )
+      .bind(like),
+    db
+      .prepare(
+        `SELECT p.id, p.name, p.phase, c.name AS client FROM projects p JOIN clients c ON c.id = p.client_id
+         WHERE p.name LIKE ?1 ESCAPE '\\' OR c.name LIKE ?1 ESCAPE '\\' ORDER BY p.created_at DESC LIMIT 5`
+      )
+      .bind(like),
+  ]);
+  return [
+    ...clients.results.map((row) => ({
+      group: "Clientes",
+      href: `/crm/clientes/${row.id}`,
+      title: String(row.name),
+      detail: [row.contact_name !== row.name ? row.contact_name : null, row.email, row.city].filter(Boolean).join(" · "),
+    })),
+    ...leads.results.map((row) => ({
+      group: "Oportunidades",
+      href: `/crm/embudo/${row.id}`,
+      title: String(row.title || "Sin título"),
+      detail: `${row.client} · ${leadStatus(String(row.status)).label}`,
+    })),
+    ...quotes.results.map((row) => ({
+      group: "Presupuestos",
+      href: `/crm/presupuestos/${row.id}`,
+      title: String(row.title),
+      detail: [row.client, quoteStatus(String(row.status)).label].filter(Boolean).join(" · "),
+    })),
+    ...projects.results.map((row) => ({
+      group: "Proyectos",
+      href: `/crm/proyectos/${row.id}`,
+      title: String(row.name),
+      detail: `${row.client} · ${projectPhase(String(row.phase)).label}`,
+    })),
+  ];
 }

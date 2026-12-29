@@ -3,6 +3,7 @@ export const HOME_SECTIONS = [
   { id: "servicios", label: "Qué hacemos" },
   { id: "como-funciona", label: "Cómo funciona (flujo n8n)" },
   { id: "clientes", label: "Clientes y sectores" },
+  { id: "opiniones", label: "Opiniones de clientes" },
   { id: "precios", label: "Precios" },
   { id: "proceso", label: "Cómo trabajamos" },
   { id: "contacto", label: "Contacto" },
@@ -27,9 +28,12 @@ export function normalizeHomeSections(saved: unknown): HomeSectionSetting[] {
       result.push({ id: entry.id, visible: entry.visible !== false });
     }
   }
-  for (const section of HOME_SECTIONS) {
-    if (!result.some((item) => item.id === section.id)) result.push({ id: section.id, visible: true });
-  }
+  // Las secciones nuevas entran justo detrás de la que tienen delante en el orden por defecto.
+  HOME_SECTIONS.forEach((section, index) => {
+    if (result.some((item) => item.id === section.id)) return;
+    const previous = index > 0 ? result.findIndex((item) => item.id === HOME_SECTIONS[index - 1].id) : -1;
+    result.splice(previous + 1, 0, { id: section.id, visible: true });
+  });
   return result;
 }
 

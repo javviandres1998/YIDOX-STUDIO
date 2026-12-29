@@ -20,6 +20,8 @@ import { todayInSpain } from "@/lib/seasons";
 import { PaymentList, SubscriptionList } from "@/components/crm/Payments";
 import { FileUpload } from "@/components/crm/FileUpload";
 import { ClientAccess, type AccessRow } from "@/components/crm/ClientAccess";
+import { RequestReview } from "@/components/crm/RequestReview";
+import { getLastReviewRequest } from "@/lib/reviews";
 import { Avatar, LeadStatusPill, PageHeader, Panel, Pill, Progress, QuoteStatusPill, StatCard, formatDate, shortDate } from "@/components/crm/ui";
 import { ActivityFeed, ActivityForm } from "@/components/crm/Activity";
 import { ClientFields } from "@/components/crm/ClientFields";
@@ -36,7 +38,7 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
   const client = await getClient(clientId);
   if (!client) notFound();
   const db = await getDb();
-  const [opportunities, activities, quotes, projects, subscriptions, payments, files, access] = await Promise.all([
+  const [opportunities, activities, quotes, projects, subscriptions, payments, files, access, lastReview] = await Promise.all([
     getClientOpportunities(clientId),
     getActivities(clientId),
     db
@@ -56,6 +58,7 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
       )
       .bind(clientId)
       .all<AccessRow>(),
+    getLastReviewRequest(clientId),
   ]);
 
   const open = opportunities.filter((item) => (OPEN_STATUSES as readonly string[]).includes(item.status));
@@ -303,6 +306,12 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
               </ul>
             )}
           </Panel>
+
+          {(projects.some((project) => project.phase === "entregado") || lastReview) && (
+            <Panel title="Opinión">
+              <RequestReview clientId={client.id} hasEmail={Boolean(client.email)} hasPhone={Boolean(client.phone)} last={lastReview} />
+            </Panel>
+          )}
 
           <Panel title="Accesos">
             <ClientAccess clientId={client.id} items={access.results} />
