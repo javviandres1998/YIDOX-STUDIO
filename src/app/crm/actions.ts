@@ -22,6 +22,9 @@ import { PAYMENT_KINDS, PROJECT_PHASES, addMonths, projectPhase } from "@/data/g
 import { todayInSpain } from "@/lib/seasons";
 import { computeTotals } from "@/lib/quote";
 import { HOME_SECTIONS } from "@/data/home-sections";
+import { ACCESS_KINDS, type AccessKind } from "@/data/accesos";
+import { decryptSecret, encryptSecret } from "@/lib/vault";
+import { notify } from "@/lib/push";
 
 /* ----------------------------------------------------------------- Acceso */
 
@@ -187,6 +190,7 @@ export async function deleteClientAction(formData: FormData) {
   // Los presupuestos se conservan, solo pierden el enlace con la oportunidad.
   await db.batch([
     db.prepare("DELETE FROM files WHERE client_id = ?").bind(clientId),
+    db.prepare("DELETE FROM client_access WHERE client_id = ?").bind(clientId),
     db.prepare("DELETE FROM payments WHERE client_id = ?").bind(clientId),
     db.prepare("DELETE FROM subscriptions WHERE client_id = ?").bind(clientId),
     db.prepare("DELETE FROM projects WHERE client_id = ?").bind(clientId),
@@ -820,4 +824,128 @@ export async function removeUserAction(formData: FormData) {
     db.prepare("DELETE FROM users WHERE id = ?").bind(userId),
   ]);
   revalidatePath("/crm/ajustes");
+}
+
+/* --------------------------------------------------- Accesos de clientes */
+
+const accessSchema = z.object({
+  kind: z.enum(ACCESS_KINDS.map((kind) => kind.id) as [AccessKind, ...AccessKind[]]).catch("otro"),
+  label: z.string().trim().min(1).max(120),
+  url: z.string().trim().max(500),
+  username: z.string().trim().max(200),
+  password: z.string().max(500),
+  notes: z.string().trim().max(2000),
+});
+
+function readAccess(formData: FormData) {
+  return accessSchema.safeParse({
+    kind: formData.get("kind"),
+    label: formData.get("label") ?? "",
+    url: formData.get("url") ?? "",
+    username: formData.get("username") ?? "",
+    password: formData.get("password") ?? "",
+    notes: formData.get("notes") ?? "",
+  });
+}
+
+export async function createAccessAction(formData: FormData) {
+  await requireUser();
+  const clientId = id(formData, "clientId");
+  const parsed = readAccess(formData);
+  if (!parsed.success) return;
+  const data = parsed.data;
+  const db = await getDb();
+  await db
+    .prepare("INSERT INTO client_access (client_id, kind, label, url, username, secret_enc, notes) VALUES (?, ?, ?, ?, ?, ?, ?)")
+    .bind(clientId, data.kind, data.label, data.url || null, data.username || null, data.password ? await encryptSecret(data.password) : null, data.notes || null)
+    .run();
+  revalidatePath(`/crm/clientes/${clientId}`);
+}
+
+/** Edita un acceso. La contraseña solo cambia si se escribe una nueva (o se marca «quitar»). */
+export async function updateAccessAction(formData: FormData) {
+  await requireUser();
+  const accessId = id(formData);
+  const parsed = readAccess(formData);
+  if (!parsed.success) return;
+  const data = parsed.data;
+  const db = await getDb();
+  const row = await db.prepare("SELECT client_id, secret_enc FROM client_access WHERE id = ?").bind(accessId).first<{ client_id: number; secret_enc: string | null }>();
+  if (!row) return;
+  const secret = formData.get("clearPassword") ? null : data.password ? await encryptSecret(data.password) : row.secret_enc;
+  await db
+    .prepare("UPDATE client_access SET kind = ?, label = ?, url = ?, username = ?, secret_enc = ?, notes = ?, updated_at = datetime('now') WHERE id = ?")
+    .bind(data.kind, data.label, data.url || null, data.username || null, secret, data.notes || null, accessId)
+    .run();
+  revalidatePath(`/crm/clientes/${row.client_id}`);
+}
+
+export async function deleteAccessAction(formData: FormData) {
+  await requireUser();
+  const accessId = id(formData);
+  const db = await getDb();
+  const row = await db.prepare("SELECT client_id FROM client_access WHERE id = ?").bind(accessId).first<{ client_id: number }>();
+  if (!row) return;
+  await db.prepare("DELETE FROM client_access WHERE id = ?").bind(accessId).run();
+  revalidatePath(`/crm/clientes/${row.client_id}`);
+}
+
+/** Descifra una contraseña para verla o copiarla (solo con sesión iniciada). */
+export async function revealAccessAction(accessId: number): Promise<{ ok: true; value: string } | { ok: false; error: string }> {
+  await requireUser();
+  if (!Number.isInteger(accessId)) return { ok: false, error: "Acceso no válido." };
+  const db = await getDb();
+  const row = await db.prepare("SELECT secret_enc FROM client_access WHERE id = ?").bind(accessId).first<{ secret_enc: string | null }>();
+  if (!row?.secret_enc) return { ok: false, error: "No hay contraseña guardada." };
+  try {
+    return { ok: true, value: await decryptSecret(row.secret_enc) };
+  } catch (error) {
+    console.error("[accesos] No se ha podido descifrar:", error);
+    return { ok: false, error: "No se ha podido descifrar la contraseña." };
+  }
+}
+
+/* ------------------------------------------------------- Avisos al móvil */
+
+const pushSchema = z.object({
+  endpoint: z.url().max(1000),
+  keys: z.object({ p256dh: z.string().min(20).max(200), auth: z.string().min(8).max(100) }),
+});
+
+export async function savePushSubscriptionAction(subscription: unknown, device: string) {
+  const user = await requireUser();
+  const parsed = pushSchema.safeParse(subscription);
+  if (!parsed.success || !parsed.data.endpoint.startsWith("https://")) return { ok: false as const };
+  const { endpoint, keys } = parsed.data;
+  const db = await getDb();
+  await db
+    .prepare(
+      `INSERT INTO push_subscriptions (user_id, endpoint, p256dh, auth, device) VALUES (?, ?, ?, ?, ?)
+       ON CONFLICT(endpoint) DO UPDATE SET user_id = excluded.user_id, p256dh = excluded.p256dh, auth = excluded.auth, device = excluded.device`
+    )
+    .bind(user.id, endpoint, keys.p256dh, keys.auth, device.slice(0, 80) || null)
+    .run();
+  revalidatePath("/crm/ajustes");
+  return { ok: true as const };
+}
+
+export async function removePushSubscriptionAction(endpoint: string) {
+  const user = await requireUser();
+  const db = await getDb();
+  await db.prepare("DELETE FROM push_subscriptions WHERE endpoint = ? AND user_id = ?").bind(endpoint, user.id).run();
+  revalidatePath("/crm/ajustes");
+}
+
+export async function deletePushDeviceAction(formData: FormData) {
+  const user = await requireUser();
+  const db = await getDb();
+  await db.prepare("DELETE FROM push_subscriptions WHERE id = ? AND user_id = ?").bind(id(formData), user.id).run();
+  revalidatePath("/crm/ajustes");
+}
+
+export async function testPushAction(): Promise<{ sent: number; failed: number }> {
+  const user = await requireUser();
+  const result = await notify({ title: "Avisos activados", body: "Así te llegarán las solicitudes nuevas y el resumen de cada mañana.", url: "/crm", tag: "prueba" }, user.id);
+  revalidatePath("/crm/ajustes");
+  return { sent: result.sent, failed: result.failed + result.removed };
 }

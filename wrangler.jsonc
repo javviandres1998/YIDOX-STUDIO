@@ -3,7 +3,8 @@
   "name": "yidox-studio-web",
   // Cuenta de Cloudflare de Javier (hay otra cuenta compartida en el mismo login: no usarla).
   "account_id": "b0a2d7a1010931306c4341b720ea6365",
-  "main": ".open-next/worker.js",
+  // worker.ts envuelve el worker de OpenNext y añade el cron diario.
+  "main": "worker.ts",
   "compatibility_date": "2026-12-01",
   // Dominio propio: Cloudflare crea los registros DNS y el certificado al publicar.
   // Mantener también la dirección de pruebas *.workers.dev.
@@ -36,8 +37,10 @@
   ],
   // Archivos del CRM (facturas en PDF, contratos, documentos de clientes).
   "r2_buckets": [{ "binding": "FILES", "bucket_name": "yidox-crm-files" }],
-  // Secretos (no van en el código): RESEND_API_KEY, CRM_OWNER_EMAIL y CONTACT_TO_EMAIL,
-  // con `npx wrangler secret put NOMBRE`.
+  // Resumen diario al móvil: 7:00 UTC = 8:00 en invierno y 9:00 en verano (hora de Madrid).
+  "triggers": { "crons": ["0 7 * * *"] },
+  // Secretos (no van en el código): RESEND_API_KEY, CRM_OWNER_EMAIL, CONTACT_TO_EMAIL,
+  // VAULT_KEY, VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY y CRON_SECRET, con `npx wrangler secret put NOMBRE`.
   "vars": {
     // Remitente de los emails: dominio verificado en Resend.
     "RESEND_FROM_EMAIL": "Yidox Studio <noreply@yidox-studio.cloud>"

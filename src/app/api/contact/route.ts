@@ -5,6 +5,9 @@ import { checkRateLimit } from "@/lib/rate-limit";
 import { siteConfig } from "@/lib/site-config";
 import { getDb } from "@/lib/db";
 import { createOpportunity, findOrCreateClient } from "@/lib/sales-db";
+import { notify } from "@/lib/push";
+import { INTEREST_OPTIONS } from "@/data/pricing";
+import { getCloudflareContext } from "@opennextjs/cloudflare";
 
 export async function POST(request: Request) {
   const forwardedFor = request.headers.get("x-forwarded-for");
@@ -48,8 +51,18 @@ export async function POST(request: Request) {
     const db = await getDb();
     // Si ya era cliente (mismo email), la oportunidad nueva va a su ficha.
     const clientId = await findOrCreateClient(db, { name, company, email });
-    await createOpportunity(db, { clientId, interest: interest || null, message, source: "web" });
+    const leadId = await createOpportunity(db, { clientId, interest: interest || null, message, source: "web" });
     saved = true;
+    // Aviso al móvil (si está activado) sin hacer esperar a quien envía el formulario.
+    const { ctx } = await getCloudflareContext({ async: true });
+    ctx.waitUntil(
+      notify({
+        title: `Nueva solicitud: ${company || name}`,
+        body: [company ? name : null, interest ? INTEREST_OPTIONS.find((option) => option.value === interest)?.label : null, message.slice(0, 120)].filter(Boolean).join(" · "),
+        url: `/crm/embudo/${leadId}`,
+        tag: `lead-${leadId}`,
+      }).catch((error) => console.error("[api/contact] Error enviando el aviso:", error))
+    );
   } catch (error) {
     console.error("[api/contact] Error guardando la solicitud en el CRM:", error);
   }

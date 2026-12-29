@@ -19,6 +19,7 @@ import { projectPhase } from "@/data/gestion";
 import { todayInSpain } from "@/lib/seasons";
 import { PaymentList, SubscriptionList } from "@/components/crm/Payments";
 import { FileUpload } from "@/components/crm/FileUpload";
+import { ClientAccess, type AccessRow } from "@/components/crm/ClientAccess";
 import { Avatar, LeadStatusPill, PageHeader, Panel, Pill, Progress, QuoteStatusPill, StatCard, formatDate, shortDate } from "@/components/crm/ui";
 import { ActivityFeed, ActivityForm } from "@/components/crm/Activity";
 import { ClientFields } from "@/components/crm/ClientFields";
@@ -35,7 +36,7 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
   const client = await getClient(clientId);
   if (!client) notFound();
   const db = await getDb();
-  const [opportunities, activities, quotes, projects, subscriptions, payments, files] = await Promise.all([
+  const [opportunities, activities, quotes, projects, subscriptions, payments, files, access] = await Promise.all([
     getClientOpportunities(clientId),
     getActivities(clientId),
     db
@@ -49,6 +50,12 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
     getSubscriptionsFor("client_id", clientId),
     getPaymentsFor("client_id", clientId),
     getClientFiles(clientId),
+    db
+      .prepare(
+        "SELECT id, kind, label, url, username, secret_enc IS NOT NULL AS has_secret, notes FROM client_access WHERE client_id = ? ORDER BY kind, label"
+      )
+      .bind(clientId)
+      .all<AccessRow>(),
   ]);
 
   const open = opportunities.filter((item) => (OPEN_STATUSES as readonly string[]).includes(item.status));
@@ -297,9 +304,21 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
             )}
           </Panel>
 
-          <Panel title="Documentos" action={<FileUpload clientId={client.id} kind="documento" label="Subir" compact />}>
+          <Panel title="Accesos">
+            <ClientAccess clientId={client.id} items={access.results} />
+          </Panel>
+
+          <Panel
+            title="Documentos"
+            action={
+              <span className="flex items-center gap-3">
+                <FileUpload clientId={client.id} kind="contrato" label="Contrato" compact />
+                <FileUpload clientId={client.id} kind="documento" label="Documento" compact />
+              </span>
+            }
+          >
             {documents.length === 0 ? (
-              <p className="text-sm text-crm-muted">Contratos, briefings, logos… en PDF o imagen. Las facturas van en cada cobro.</p>
+              <p className="text-sm text-crm-muted">Contrato firmado, briefing, logos… en PDF o imagen (máx. 10 MB). Las facturas van en cada cobro.</p>
             ) : (
               <ul className="flex flex-col gap-2 text-sm">
                 {documents.map((file) => (
@@ -307,6 +326,7 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
                     <a href={`/crm/archivos/${file.id}`} target="_blank" rel="noopener" className="min-w-0 flex-1 truncate text-crm-link hover:underline">
                       {file.name}
                     </a>
+                    {file.kind === "contrato" && <Pill label="Contrato" className="bg-crm-sunken text-crm-link ring-crm-line" />}
                     <span className="text-xs text-crm-muted">{shortDate(file.created_at)}</span>
                     <form action={deleteFileAction}>
                       <input type="hidden" name="id" value={file.id} />

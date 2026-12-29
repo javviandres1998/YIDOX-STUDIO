@@ -4,3 +4,10 @@ NEXTJS_ENV=development
 CRM_OWNER_EMAIL=yidox.studio@gmail.com
 # Opcional en local: si falta, el código de acceso al CRM se muestra en la terminal.
 RESEND_API_KEY=
+# Clave para cifrar las contraseñas de los clientes (32 bytes en base64). Si se pierde, no se pueden recuperar.
+VAULT_KEY=
+# Avisos al móvil (Web Push): par de claves VAPID P-256. Pública en base64url; privada como JWK.
+VAPID_PUBLIC_KEY=
+VAPID_PRIVATE_KEY=
+# Protege /crm/cron (resumen diario que lanza el cron de Cloudflare).
+CRON_SECRET=

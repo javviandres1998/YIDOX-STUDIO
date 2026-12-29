@@ -53,7 +53,7 @@ export const CRM_GROUPS: { label?: string; links: NavLink[] }[] = [
     label: "Configuración",
     links: [
       { href: "/crm/servicios", label: "Servicios y precios", icon: "servicios" },
-      { href: "/crm/ajustes", label: "Cuenta y accesos", icon: "ajustes" },
+      { href: "/crm/ajustes", label: "Cuenta y avisos", icon: "ajustes" },
     ],
   },
 ];
