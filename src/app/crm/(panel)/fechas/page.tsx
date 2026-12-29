@@ -50,7 +50,7 @@ export default async function SeasonsPage() {
           const isActive = state.season?.slug === season.slug;
           return (
             <li key={season.slug} className={`crm-card flex flex-wrap items-center gap-x-6 gap-y-4 ${isActive ? "ring-2 ring-brand-accent" : ""}`}>
-              <span className="flex h-12 w-12 flex-none items-center justify-center rounded-2xl bg-brand-mist text-2xl font-heading text-brand-indigo-deep" aria-hidden="true">
+              <span className="flex h-12 w-12 flex-none items-center justify-center rounded-2xl bg-crm-sunken text-2xl font-heading text-crm-link" aria-hidden="true">
                 {EMOJI[season.effect]}
               </span>
               <div className="min-w-48 flex-1">
@@ -58,7 +58,7 @@ export default async function SeasonsPage() {
                   {season.name}
                   {isActive && <span className="ml-2 align-middle crm-pill bg-brand-accent text-brand-ink">Activa hoy</span>}
                 </p>
-                <p className="text-sm text-brand-muted">
+                <p className="text-sm text-crm-muted">
                   {EFFECTS[season.effect]}
                   {range && ` · ${isActive ? "hasta el" : "próxima:"} ${isActive ? formatIsoDate(range.end) : `${formatIsoDate(range.start)} – ${formatIsoDate(range.end)}`}`}
                 </p>
@@ -70,7 +70,7 @@ export default async function SeasonsPage() {
                 end={mdToDisplay(season.endMd)}
                 computed={season.slug === "blackfriday" ? "Cambia cada año: lunes antes del Black Friday → Cyber Monday" : undefined}
               />
-              <a href={`/?tema=${season.effect}`} target="_blank" rel="noopener" className="text-sm font-medium text-brand-indigo-deep hover:underline">
+              <a href={`/?tema=${season.effect}`} target="_blank" rel="noopener" className="text-sm font-medium text-crm-link hover:underline">
                 Vista previa ↗
               </a>
             </li>
@@ -78,7 +78,7 @@ export default async function SeasonsPage() {
         })}
       </ul>
 
-      <section id="black-friday" className="mt-10 overflow-hidden rounded-3xl bg-brand-ink text-brand-paper">
+      <section id="black-friday" className="mt-10 overflow-hidden rounded-3xl bg-brand-ink text-brand-paper ring-1 ring-white/10">
         <div className="p-6 sm:p-8">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
@@ -112,7 +112,7 @@ export default async function SeasonsPage() {
                         min={0}
                         max={90}
                         defaultValue={value}
-                        className="w-20 rounded-lg bg-white px-2 py-1.5 text-center font-heading text-xl text-brand-ink"
+                        className="w-20 rounded-lg bg-crm-surface px-2 py-1.5 text-center font-heading text-xl text-crm-text"
                       />
                       <span className="font-heading text-xl">%</span>
                     </span>

@@ -37,12 +37,12 @@ export default async function WebPage() {
       <div className="grid gap-6 xl:grid-cols-2">
         <section className="crm-card">
           <h2 className="font-heading text-lg font-medium">Orden de la portada</h2>
-          <p className="mt-1 text-sm text-brand-muted">
+          <p className="mt-1 text-sm text-crm-muted">
             Sube, baja u oculta secciones. La cabecera con el chat va siempre arriba.
           </p>
 
           <ol className="mt-5 flex flex-col gap-2">
-            <li className="flex items-center gap-3 rounded-xl bg-brand-paper px-4 py-3 text-sm text-brand-muted">
+            <li className="flex items-center gap-3 rounded-xl bg-crm-sunken px-4 py-3 text-sm text-crm-muted">
               <span className="w-5 text-center font-heading">·</span>
               Cabecera (titular y chat) — fija
             </li>
@@ -50,11 +50,11 @@ export default async function WebPage() {
               <li
                 key={section.id}
                 className={`flex items-center gap-3 rounded-xl px-4 py-2.5 ring-1 ring-inset ${
-                  section.visible ? "bg-white ring-black/10" : "bg-brand-paper ring-black/5"
+                  section.visible ? "bg-crm-surface ring-crm-line" : "bg-crm-sunken ring-crm-line opacity-70"
                 }`}
               >
-                <span className="w-5 text-center font-heading text-brand-muted">{index + 1}</span>
-                <span className={`flex-1 text-sm font-medium ${section.visible ? "" : "text-brand-muted line-through"}`}>
+                <span className="w-5 text-center font-heading text-crm-muted">{index + 1}</span>
+                <span className={`flex-1 text-sm font-medium ${section.visible ? "" : "text-crm-muted line-through"}`}>
                   {labelOf(section.id)}
                 </span>
                 <form action={toggleSectionAction}>
@@ -62,8 +62,8 @@ export default async function WebPage() {
                   <button
                     className={`rounded-full px-3 py-1 text-xs font-semibold ring-1 ring-inset ${
                       section.visible
-                        ? "bg-brand-teal/15 text-brand-teal-deep ring-brand-teal/40"
-                        : "bg-black/5 text-brand-muted ring-black/10"
+                        ? "bg-brand-teal/15 text-crm-positive ring-brand-teal/40"
+                        : "bg-crm-text/5 text-crm-muted ring-crm-line"
                     }`}
                     aria-label={`${section.visible ? "Ocultar" : "Mostrar"} ${labelOf(section.id)}`}
                   >
@@ -76,7 +76,7 @@ export default async function WebPage() {
                     name="direction"
                     value="up"
                     disabled={index === 0}
-                    className="rounded-lg p-1.5 text-brand-muted hover:bg-black/5 hover:text-brand-ink disabled:opacity-25"
+                    className="rounded-lg p-1.5 text-crm-muted hover:bg-crm-text/5 hover:text-crm-text disabled:opacity-25"
                     aria-label={`Subir ${labelOf(section.id)}`}
                   >
                     <Arrow up />
@@ -85,7 +85,7 @@ export default async function WebPage() {
                     name="direction"
                     value="down"
                     disabled={index === sections.length - 1}
-                    className="rounded-lg p-1.5 text-brand-muted hover:bg-black/5 hover:text-brand-ink disabled:opacity-25"
+                    className="rounded-lg p-1.5 text-crm-muted hover:bg-crm-text/5 hover:text-crm-text disabled:opacity-25"
                     aria-label={`Bajar ${labelOf(section.id)}`}
                   >
                     <Arrow />
@@ -95,7 +95,7 @@ export default async function WebPage() {
             ))}
           </ol>
           <form action={resetSectionsAction} className="mt-4">
-            <button className="text-sm text-brand-muted hover:text-brand-ink">Volver al orden original</button>
+            <button className="text-sm text-crm-muted hover:text-crm-text">Volver al orden original</button>
           </form>
         </section>
 
@@ -104,13 +104,13 @@ export default async function WebPage() {
             <h2 className="font-heading text-lg font-medium">Oferta destacada</h2>
             <span
               className={`crm-pill ring-1 ring-inset ${
-                offerLive ? "bg-brand-teal/15 text-brand-teal-deep ring-brand-teal/40" : "bg-black/5 text-brand-muted ring-black/10"
+                offerLive ? "bg-brand-teal/15 text-crm-positive ring-brand-teal/40" : "bg-crm-text/5 text-crm-muted ring-crm-line"
               }`}
             >
               {offerLive ? "Publicada" : "No se ve"}
             </span>
           </div>
-          <p className="mt-1 text-sm text-brand-muted">
+          <p className="mt-1 text-sm text-crm-muted">
             Sale como una barra flotante abajo, en todas las páginas de la web. El visitante la puede cerrar.
           </p>
 
@@ -143,7 +143,7 @@ export default async function WebPage() {
             <label className="flex flex-col gap-1.5 text-sm font-medium">
               Se ve hasta el día (incluido)
               <input name="until" type="date" defaultValue={offer.until} className="crm-input sm:w-56" />
-              <span className="text-xs font-normal text-brand-muted">Déjalo vacío para que no caduque.</span>
+              <span className="text-xs font-normal text-crm-muted">Déjalo vacío para que no caduque.</span>
             </label>
             <label className="flex items-center gap-3 text-sm font-medium">
               <input name="enabled" type="checkbox" defaultChecked={offer.enabled} className="h-5 w-5 accent-[#ff6b4a]" />

@@ -24,7 +24,7 @@ export default async function QuotesPage() {
       {quotes.length === 0 ? (
         <EmptyState>
           Aún no hay presupuestos.{" "}
-          <Link href="/crm/presupuestos/nuevo" className="font-medium text-brand-indigo-deep hover:underline">
+          <Link href="/crm/presupuestos/nuevo" className="font-medium text-crm-link hover:underline">
             Crea el primero
           </Link>
           .
@@ -40,15 +40,15 @@ export default async function QuotesPage() {
                     <p className="font-heading text-lg font-medium leading-snug">{quote.title}</p>
                     <QuoteStatusPill status={quote.status} />
                   </div>
-                  <p className="mt-1 text-sm text-brand-muted">
+                  <p className="mt-1 text-sm text-crm-muted">
                     {[quote.clientName, quote.clientCompany].filter(Boolean).join(" · ") || "Sin cliente"}
                   </p>
                   <div className="mt-auto flex items-end justify-between pt-6">
                     <p>
                       <span className="font-heading text-2xl">{formatMoney(totals.oneTimeTotal)}</span>
-                      {totals.monthlyTotal > 0 && <span className="ml-2 text-sm text-brand-muted">+ {formatMoney(totals.monthlyTotal)}/mes</span>}
+                      {totals.monthlyTotal > 0 && <span className="ml-2 text-sm text-crm-muted">+ {formatMoney(totals.monthlyTotal)}/mes</span>}
                     </p>
-                    <p className="text-xs text-brand-muted">{formatDateTime(quote.updatedAt)}</p>
+                    <p className="text-xs text-crm-muted">{formatDateTime(quote.updatedAt)}</p>
                   </div>
                 </Link>
               </li>

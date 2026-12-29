@@ -67,10 +67,19 @@ export async function getCatalog(): Promise<CatalogService[]> {
   return results;
 }
 
-export type LeadOption = { id: number; name: string; company: string | null };
+/** Oportunidades a las que se puede vincular un presupuesto: "Cliente · título". */
+export type LeadOption = { id: number; name: string; company: string | null; label: string };
 
 export async function getLeadOptions(): Promise<LeadOption[]> {
   const db = await getDb();
-  const { results } = await db.prepare("SELECT id, name, company FROM leads ORDER BY created_at DESC LIMIT 300").all<LeadOption>();
+  const { results } = await db
+    .prepare(
+      `SELECT l.id, COALESCE(c.contact_name, l.name) AS name, c.name AS company,
+              c.name || ' · ' || COALESCE(l.title, 'Oportunidad #' || l.id) AS label
+       FROM leads l JOIN clients c ON c.id = l.client_id
+       ORDER BY CASE WHEN l.status IN ('nuevo', 'contactado', 'reunion', 'propuesta') THEN 0 ELSE 1 END, l.created_at DESC
+       LIMIT 300`
+    )
+    .all<LeadOption>();
   return results;
 }

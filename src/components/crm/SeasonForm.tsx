@@ -19,14 +19,14 @@ export function SeasonForm({ slug, enabled, start, end, computed }: Props) {
     <form action={formAction} className="flex flex-wrap items-center gap-3">
       <input type="hidden" name="slug" value={slug} />
       {computed ? (
-        <p className="text-sm text-brand-muted">{computed}</p>
+        <p className="text-sm text-crm-muted">{computed}</p>
       ) : (
         <div className="flex items-center gap-2 text-sm">
           <label className="sr-only" htmlFor={`${slug}-start`}>
             Desde (día/mes)
           </label>
           <input id={`${slug}-start`} name="start" defaultValue={start} placeholder="01/12" className="crm-input w-20 text-center" />
-          <span className="text-brand-muted">al</span>
+          <span className="text-crm-muted">al</span>
           <label className="sr-only" htmlFor={`${slug}-end`}>
             Hasta (día/mes)
           </label>
@@ -40,8 +40,8 @@ export function SeasonForm({ slug, enabled, start, end, computed }: Props) {
       <button disabled={pending} className="crm-btn !py-1.5">
         {pending ? "Guardando…" : "Guardar"}
       </button>
-      {state.error && <p className="w-full text-sm text-[#c2410c]">{state.error}</p>}
-      {state.saved && !pending && <p className="text-sm text-brand-teal-deep">Guardado ✓</p>}
+      {state.error && <p className="w-full text-sm text-crm-hot">{state.error}</p>}
+      {state.saved && !pending && <p className="text-sm text-crm-positive">Guardado ✓</p>}
     </form>
   );
 }

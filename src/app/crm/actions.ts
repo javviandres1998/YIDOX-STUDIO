@@ -15,7 +15,9 @@ import {
 import { getDb } from "@/lib/db";
 import { getHomeSections, getOffer, writeSetting } from "@/lib/site-state";
 import { displayToMd } from "@/lib/seasons";
-import { LEAD_STATUSES, QUOTE_STATUSES } from "@/data/crm";
+import { ACTIVITY_KINDS, LEAD_STATUSES, QUOTE_STATUSES, leadStatus, quoteStatus } from "@/data/crm";
+import { createOpportunity, logActivity } from "@/lib/sales-db";
+import { computeTotals } from "@/lib/quote";
 import { HOME_SECTIONS } from "@/data/home-sections";
 
 /* ----------------------------------------------------------------- Acceso */
@@ -80,7 +82,7 @@ export async function logoutAction() {
   redirect("/crm/login");
 }
 
-/* ----------------------------------------------------------- Solicitudes */
+/* ------------------------------------------------------------- Utilidades */
 
 const text = (formData: FormData, key: string, max = 5000) => String(formData.get(key) ?? "").trim().slice(0, max);
 const id = (formData: FormData, key = "id") => {
@@ -89,55 +91,208 @@ const id = (formData: FormData, key = "id") => {
   return value;
 };
 
-export async function createLeadAction(formData: FormData) {
-  await requireUser();
-  const name = text(formData, "name", 100);
-  if (name.length < 2) return;
-  const db = await getDb();
-  const result = await db
-    .prepare("INSERT INTO leads (name, email, company, phone, message, source) VALUES (?, ?, ?, ?, ?, ?)")
-    .bind(
-      name,
-      text(formData, "email", 200),
-      text(formData, "company", 150) || null,
-      text(formData, "phone", 40) || null,
-      text(formData, "message") || null,
-      text(formData, "source", 40) || "manual"
+const money = (formData: FormData, key: string) =>
+  Math.min(10_000_000, Math.max(0, Number(String(formData.get(key) ?? "0").replace(",", ".")) || 0));
+const optionalDate = (formData: FormData, key: string) => {
+  const value = text(formData, key, 10);
+  return /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : null;
+};
+
+/** Cambia la fase de una oportunidad y lo apunta en el historial del cliente. */
+async function changeStage(db: Awaited<ReturnType<typeof getDb>>, leadId: number, status: string, author: string, lostReason?: string) {
+  if (!LEAD_STATUSES.some((item) => item.id === status)) return;
+  const lead = await db.prepare("SELECT client_id, status FROM leads WHERE id = ?").bind(leadId).first<{ client_id: number; status: string }>();
+  if (!lead || lead.status === status) return;
+  await db
+    .prepare(
+      "UPDATE leads SET status = ?, lost_reason = ?, stage_changed_at = datetime('now'), updated_at = datetime('now') WHERE id = ?"
     )
+    .bind(status, status === "perdido" ? lostReason || null : null, leadId)
     .run();
-  redirect(`/crm/solicitudes/${result.meta.last_row_id}`);
+  const body = `Pasa de ${leadStatus(lead.status).label} a ${leadStatus(status).label}${status === "perdido" && lostReason ? `: ${lostReason}` : ""}`;
+  await logActivity(db, lead.client_id, leadId, "sistema", body, author);
 }
 
-export async function updateLeadStatusAction(formData: FormData) {
-  await requireUser();
-  const status = text(formData, "status");
-  if (!LEAD_STATUSES.some((item) => item.id === status)) return;
+/* --------------------------------------------------------------- Clientes */
+
+function clientFields(formData: FormData) {
+  return {
+    name: text(formData, "name", 150),
+    contactName: text(formData, "contact_name", 100) || null,
+    email: text(formData, "email", 200) || null,
+    phone: text(formData, "phone", 40) || null,
+    sector: text(formData, "sector", 60) || null,
+    city: text(formData, "city", 80) || null,
+    website: text(formData, "website", 200) || null,
+    notes: text(formData, "notes", 3000) || null,
+  };
+}
+
+export async function createClientAction(formData: FormData) {
+  const user = await requireUser();
+  const fields = clientFields(formData);
+  if (fields.name.length < 2) return;
   const db = await getDb();
+  const result = await db
+    .prepare("INSERT INTO clients (name, contact_name, email, phone, sector, city, website, notes) VALUES (?, ?, ?, ?, ?, ?, ?, ?)")
+    .bind(fields.name, fields.contactName, fields.email, fields.phone, fields.sector, fields.city, fields.website, fields.notes)
+    .run();
+  const clientId = Number(result.meta.last_row_id);
+
+  // Si apuntas qué necesita, se abre ya la oportunidad en el embudo.
+  const need = text(formData, "need", 2000);
+  if (need || money(formData, "value_once") > 0) {
+    await createOpportunity(db, {
+      clientId,
+      title: text(formData, "title", 150) || (need ? need.split(/[.\n]/)[0]!.slice(0, 60) : null),
+      message: need || null,
+      source: text(formData, "source", 40) || "manual",
+      valueOnce: money(formData, "value_once"),
+      valueMonthly: money(formData, "value_monthly"),
+      author: user.email,
+    });
+  } else {
+    await logActivity(db, clientId, null, "sistema", "Cliente creado", user.email);
+  }
+  redirect(`/crm/clientes/${clientId}`);
+}
+
+export async function updateClientAction(formData: FormData) {
+  await requireUser();
+  const fields = clientFields(formData);
+  if (fields.name.length < 2) return;
+  const db = await getDb();
+  const clientId = id(formData);
   await db
-    .prepare("UPDATE leads SET status = ?, updated_at = datetime('now') WHERE id = ?")
-    .bind(status, id(formData))
+    .prepare(
+      "UPDATE clients SET name = ?, contact_name = ?, email = ?, phone = ?, sector = ?, city = ?, website = ?, notes = ?, updated_at = datetime('now') WHERE id = ?"
+    )
+    .bind(fields.name, fields.contactName, fields.email, fields.phone, fields.sector, fields.city, fields.website, fields.notes, clientId)
     .run();
   revalidatePath("/crm", "layout");
 }
 
-export async function addLeadNoteAction(formData: FormData) {
-  const user = await requireUser();
-  const body = text(formData, "body");
-  if (!body) return;
+export async function deleteClientAction(formData: FormData) {
+  await requireUser();
   const db = await getDb();
-  const leadId = id(formData, "leadId");
+  const clientId = id(formData);
+  // Los presupuestos se conservan, solo pierden el enlace con la oportunidad.
   await db.batch([
-    db.prepare("INSERT INTO lead_notes (lead_id, body, author) VALUES (?, ?, ?)").bind(leadId, body, user.email),
-    db.prepare("UPDATE leads SET updated_at = datetime('now') WHERE id = ?").bind(leadId),
+    db.prepare("UPDATE quotes SET lead_id = NULL WHERE lead_id IN (SELECT id FROM leads WHERE client_id = ?)").bind(clientId),
+    db.prepare("DELETE FROM activities WHERE client_id = ?").bind(clientId),
+    db.prepare("DELETE FROM lead_notes WHERE lead_id IN (SELECT id FROM leads WHERE client_id = ?)").bind(clientId),
+    db.prepare("DELETE FROM leads WHERE client_id = ?").bind(clientId),
+    db.prepare("DELETE FROM clients WHERE id = ?").bind(clientId),
   ]);
-  revalidatePath(`/crm/solicitudes/${leadId}`);
+  redirect("/crm/clientes");
+}
+
+/* ---------------------------------------------------------- Oportunidades */
+
+export async function createOpportunityAction(formData: FormData) {
+  const user = await requireUser();
+  const db = await getDb();
+  const clientId = id(formData, "clientId");
+  const leadId = await createOpportunity(db, {
+    clientId,
+    title: text(formData, "title", 150) || null,
+    message: text(formData, "message", 3000) || null,
+    source: text(formData, "source", 40) || "manual",
+    valueOnce: money(formData, "value_once"),
+    valueMonthly: money(formData, "value_monthly"),
+    author: user.email,
+  });
+  const expected = optionalDate(formData, "expected_close");
+  if (expected) await db.prepare("UPDATE leads SET expected_close = ? WHERE id = ?").bind(expected, leadId).run();
+  redirect(`/crm/embudo/${leadId}`);
+}
+
+export async function updateOpportunityAction(formData: FormData) {
+  await requireUser();
+  const db = await getDb();
+  await db
+    .prepare(
+      "UPDATE leads SET title = ?, value_once = ?, value_monthly = ?, expected_close = ?, source = ?, updated_at = datetime('now') WHERE id = ?"
+    )
+    .bind(
+      text(formData, "title", 150) || null,
+      money(formData, "value_once"),
+      money(formData, "value_monthly"),
+      optionalDate(formData, "expected_close"),
+      text(formData, "source", 40) || "manual",
+      id(formData)
+    )
+    .run();
+  revalidatePath("/crm", "layout");
+}
+
+export async function updateLeadStatusAction(formData: FormData) {
+  const user = await requireUser();
+  const db = await getDb();
+  await changeStage(db, id(formData), text(formData, "status", 20), user.email, text(formData, "lost_reason", 200));
+  revalidatePath("/crm", "layout");
+}
+
+/** Arrastrar en el embudo: nueva fase y nuevo orden de la columna de destino. */
+export async function moveLeadAction(input: { id: number; status: string; orderedIds: number[]; lostReason?: string }) {
+  const user = await requireUser();
+  const parsed = z
+    .object({
+      id: z.number().int().positive(),
+      status: z.string().max(20),
+      orderedIds: z.array(z.number().int().positive()).max(500),
+      lostReason: z.string().trim().max(200).optional(),
+    })
+    .safeParse(input);
+  if (!parsed.success) return;
+  const db = await getDb();
+  await changeStage(db, parsed.data.id, parsed.data.status, user.email, parsed.data.lostReason);
+  if (parsed.data.orderedIds.length) {
+    await db.batch(parsed.data.orderedIds.map((leadId, index) => db.prepare("UPDATE leads SET position = ? WHERE id = ?").bind(index, leadId)));
+  }
+  revalidatePath("/crm", "layout");
 }
 
 export async function deleteLeadAction(formData: FormData) {
   await requireUser();
   const db = await getDb();
-  await db.prepare("DELETE FROM leads WHERE id = ?").bind(id(formData)).run();
-  redirect("/crm/solicitudes");
+  const leadId = id(formData);
+  const lead = await db.prepare("SELECT client_id FROM leads WHERE id = ?").bind(leadId).first<{ client_id: number }>();
+  await db.batch([
+    db.prepare("UPDATE quotes SET lead_id = NULL WHERE lead_id = ?").bind(leadId),
+    db.prepare("DELETE FROM lead_notes WHERE lead_id = ?").bind(leadId),
+    db.prepare("DELETE FROM leads WHERE id = ?").bind(leadId),
+  ]);
+  redirect(lead ? `/crm/clientes/${lead.client_id}` : "/crm/embudo");
+}
+
+/* -------------------------------------------------------------- Historial */
+
+export async function addActivityAction(formData: FormData) {
+  const user = await requireUser();
+  const body = text(formData, "body");
+  if (!body) return;
+  const kind = text(formData, "kind", 20);
+  const leadValue = Number(formData.get("leadId"));
+  const db = await getDb();
+  const clientId = id(formData, "clientId");
+  await logActivity(
+    db,
+    clientId,
+    Number.isInteger(leadValue) && leadValue > 0 ? leadValue : null,
+    ACTIVITY_KINDS.some((item) => item.id === kind && item.id !== "sistema") ? kind : "nota",
+    body,
+    user.email
+  );
+  await db.prepare("UPDATE clients SET updated_at = datetime('now') WHERE id = ?").bind(clientId).run();
+  revalidatePath("/crm", "layout");
+}
+
+export async function deleteActivityAction(formData: FormData) {
+  await requireUser();
+  const db = await getDb();
+  await db.prepare("DELETE FROM activities WHERE id = ? AND kind <> 'sistema'").bind(id(formData)).run();
+  revalidatePath("/crm", "layout");
 }
 
 /* ------------------------------------------------------------------- Web */
@@ -318,7 +473,7 @@ const quoteSchema = z.object({
 export type SaveQuoteResult = { ok: true; id: number } | { ok: false; error: string };
 
 export async function saveQuoteAction(input: unknown): Promise<SaveQuoteResult> {
-  await requireUser();
+  const user = await requireUser();
   const parsed = quoteSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: "Revisa el presupuesto: pon un título y un nombre a cada línea." };
   const quote = parsed.data;
@@ -335,6 +490,23 @@ export async function saveQuoteAction(input: unknown): Promise<SaveQuoteResult> 
     quote.notes || null,
   ];
 
+  // El valor de la oportunidad pasa a ser el del último presupuesto guardado (sin IVA).
+  const syncOpportunity = async (quoteId: number, isNew: boolean) => {
+    if (!quote.leadId) return;
+    const totals = computeTotals({ ...quote, includeVat: false });
+    await db
+      .prepare("UPDATE leads SET value_once = ?, value_monthly = ?, updated_at = datetime('now') WHERE id = ?")
+      .bind(Math.round(totals.oneTimeNet * 100) / 100, Math.round(totals.monthlySubtotal * 100) / 100, quote.leadId)
+      .run();
+    if (isNew) {
+      const lead = await db.prepare("SELECT client_id FROM leads WHERE id = ?").bind(quote.leadId).first<{ client_id: number }>();
+      if (lead) await logActivity(db, lead.client_id, quote.leadId, "sistema", `Presupuesto creado: ${quote.title} (#${quoteId})`, user.email);
+      // Al presupuestar algo que aún no estaba en propuesta, pasa a "Propuesta".
+      const current = await db.prepare("SELECT status FROM leads WHERE id = ?").bind(quote.leadId).first<{ status: string }>();
+      if (current && ["nuevo", "contactado", "reunion"].includes(current.status)) await changeStage(db, quote.leadId, "propuesta", user.email);
+    }
+  };
+
   if (quote.id) {
     await db
       .prepare(
@@ -342,6 +514,7 @@ export async function saveQuoteAction(input: unknown): Promise<SaveQuoteResult> 
       )
       .bind(...values, quote.id)
       .run();
+    await syncOpportunity(quote.id, false);
     revalidatePath("/crm", "layout");
     return { ok: true, id: quote.id };
   }
@@ -352,29 +525,23 @@ export async function saveQuoteAction(input: unknown): Promise<SaveQuoteResult> 
     )
     .bind(...values)
     .run();
-  // Al presupuestar a una solicitud nueva o contactada, pasa a "propuesta".
-  if (quote.leadId) {
-    await db
-      .prepare("UPDATE leads SET status = 'propuesta', updated_at = datetime('now') WHERE id = ? AND status IN ('nuevo', 'contactado')")
-      .bind(quote.leadId)
-      .run();
-  }
+  const newId = Number(result.meta.last_row_id);
+  await syncOpportunity(newId, true);
   revalidatePath("/crm", "layout");
-  return { ok: true, id: Number(result.meta.last_row_id) };
+  return { ok: true, id: newId };
 }
 
 export async function updateQuoteStatusAction(formData: FormData) {
-  await requireUser();
+  const user = await requireUser();
   const status = text(formData, "status");
   if (!QUOTE_STATUSES.some((item) => item.id === status)) return;
   const db = await getDb();
   const quoteId = id(formData);
   await db.prepare("UPDATE quotes SET status = ?, updated_at = datetime('now') WHERE id = ?").bind(status, quoteId).run();
-  if (status === "aceptado") {
-    await db
-      .prepare("UPDATE leads SET status = 'ganado', updated_at = datetime('now') WHERE id = (SELECT lead_id FROM quotes WHERE id = ?)")
-      .bind(quoteId)
-      .run();
+  const linked = await db.prepare("SELECT q.lead_id, q.title, l.client_id FROM quotes q JOIN leads l ON l.id = q.lead_id WHERE q.id = ?").bind(quoteId).first<{ lead_id: number; title: string; client_id: number }>();
+  if (linked) {
+    await logActivity(db, linked.client_id, linked.lead_id, "sistema", `Presupuesto «${linked.title}»: ${quoteStatus(status).label.toLowerCase()}`, user.email);
+    if (status === "aceptado") await changeStage(db, linked.lead_id, "ganado", user.email);
   }
   revalidatePath("/crm", "layout");
 }

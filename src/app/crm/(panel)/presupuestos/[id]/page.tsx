@@ -20,21 +20,21 @@ export default async function QuotePage({ params }: { params: Promise<{ id: stri
 
   return (
     <>
-      <Link href={data.leadId ? `/crm/solicitudes/${data.leadId}` : "/crm/presupuestos"} className="text-sm text-brand-muted hover:text-brand-ink">
+      <Link href={data.leadId ? `/crm/solicitudes/${data.leadId}` : "/crm/presupuestos"} className="text-sm text-crm-muted hover:text-crm-text">
         ← {data.leadId ? "Ficha del cliente" : "Presupuestos"}
       </Link>
       <div className="mt-3">
         <PageHeader
           title={`Presupuesto nº ${quoteId}`}
           actions={
-            <form action={updateQuoteStatusAction} className="flex flex-wrap gap-1 rounded-full bg-white p-1 ring-1 ring-black/10">
+            <form action={updateQuoteStatusAction} className="flex flex-wrap gap-1 rounded-full bg-crm-surface p-1 ring-1 ring-crm-line">
               <input type="hidden" name="id" value={quoteId} />
               {QUOTE_STATUSES.map((item) => (
                 <button
                   key={item.id}
                   name="status"
                   value={item.id}
-                  className={`rounded-full px-3 py-1.5 text-xs font-semibold ${status === item.id ? `${item.className} ring-1 ring-inset` : "text-brand-muted hover:text-brand-ink"}`}
+                  className={`rounded-full px-3 py-1.5 text-xs font-semibold ${status === item.id ? `${item.className} ring-1 ring-inset` : "text-crm-muted hover:text-crm-text"}`}
                 >
                   {item.label}
                 </button>

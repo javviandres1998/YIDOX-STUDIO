@@ -4,6 +4,7 @@ import { sendContactEmail } from "@/lib/email";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { siteConfig } from "@/lib/site-config";
 import { getDb } from "@/lib/db";
+import { createOpportunity, findOrCreateClient } from "@/lib/sales-db";
 
 export async function POST(request: Request) {
   const forwardedFor = request.headers.get("x-forwarded-for");
@@ -45,10 +46,9 @@ export async function POST(request: Request) {
   let saved = false;
   try {
     const db = await getDb();
-    await db
-      .prepare("INSERT INTO leads (name, email, company, interest, message, source) VALUES (?, ?, ?, ?, ?, 'web')")
-      .bind(name, email, company || null, interest || null, message)
-      .run();
+    // Si ya era cliente (mismo email), la oportunidad nueva va a su ficha.
+    const clientId = await findOrCreateClient(db, { name, company, email });
+    await createOpportunity(db, { clientId, interest: interest || null, message, source: "web" });
     saved = true;
   } catch (error) {
     console.error("[api/contact] Error guardando la solicitud en el CRM:", error);

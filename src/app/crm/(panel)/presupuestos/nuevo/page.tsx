@@ -31,7 +31,7 @@ export default async function NewQuotePage({ searchParams }: { searchParams: Pro
 
   return (
     <>
-      <Link href="/crm/presupuestos" className="text-sm text-brand-muted hover:text-brand-ink">
+      <Link href="/crm/presupuestos" className="text-sm text-crm-muted hover:text-crm-text">
         ← Presupuestos
       </Link>
       <div className="mt-3">

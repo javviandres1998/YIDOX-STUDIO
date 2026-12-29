@@ -61,6 +61,9 @@ const nextConfig: NextConfig = {
         destination: "https://yidox-studio.cloud/:path*",
         permanent: true,
       },
+      // Las antiguas "Solicitudes" del CRM ahora son oportunidades del embudo.
+      { source: "/crm/solicitudes", destination: "/crm/embudo", permanent: false },
+      { source: "/crm/solicitudes/:id", destination: "/crm/embudo/:id", permanent: false },
     ];
   },
   async headers() {

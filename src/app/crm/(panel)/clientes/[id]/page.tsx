@@ -1,0 +1,229 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { requireUser } from "@/lib/auth";
+import { getDb } from "@/lib/db";
+import { getActivities, getClient, getClientOpportunities } from "@/lib/sales-db";
+import { LEAD_SOURCES, OPEN_STATUSES } from "@/data/crm";
+import { computeTotals, formatMoney, type QuoteLine } from "@/lib/quote";
+import { createOpportunityAction, deleteClientAction, updateClientAction } from "@/app/crm/actions";
+import { Avatar, LeadStatusPill, PageHeader, Panel, QuoteStatusPill, StatCard, formatDate } from "@/components/crm/ui";
+import { ActivityFeed, ActivityForm } from "@/components/crm/Activity";
+import { ClientFields } from "@/components/crm/ClientFields";
+import { ConfirmButton } from "@/components/crm/ConfirmButton";
+
+export const metadata = { title: "Cliente" };
+
+export default async function ClientPage({ params }: { params: Promise<{ id: string }> }) {
+  await requireUser();
+  const { id } = await params;
+  const clientId = Number(id);
+  if (!Number.isInteger(clientId)) notFound();
+
+  const client = await getClient(clientId);
+  if (!client) notFound();
+  const db = await getDb();
+  const [opportunities, activities, quotes] = await Promise.all([
+    getClientOpportunities(clientId),
+    getActivities(clientId),
+    db
+      .prepare(
+        `SELECT q.id, q.title, q.status, q.items, q.discount_type, q.discount_value, q.updated_at
+         FROM quotes q JOIN leads l ON l.id = q.lead_id WHERE l.client_id = ? ORDER BY q.updated_at DESC`
+      )
+      .bind(clientId)
+      .all<{ id: number; title: string; status: string; items: string; discount_type: "pct" | "eur"; discount_value: number; updated_at: string }>(),
+  ]);
+
+  const open = opportunities.filter((item) => (OPEN_STATUSES as readonly string[]).includes(item.status));
+  const won = opportunities.filter((item) => item.status === "ganado");
+  const wonOnce = won.reduce((sum, item) => sum + item.value_once, 0);
+  const wonMonthly = won.reduce((sum, item) => sum + item.value_monthly, 0);
+  const openValue = open.reduce((sum, item) => sum + item.value_once, 0);
+  const whatsapp = client.phone ? `https://wa.me/${client.phone.replace(/\D/g, "").replace(/^(?!34)(\d{9})$/, "34$1")}` : null;
+  const website = client.website ? (client.website.startsWith("http") ? client.website : `https://${client.website}`) : null;
+
+  return (
+    <>
+      <PageHeader
+        back={{ href: "/crm/clientes", label: "Clientes" }}
+        title={
+          <span className="flex items-center gap-4">
+            <Avatar name={client.name} size="lg" />
+            <span className="min-w-0">
+              <span className="block truncate">{client.name}</span>
+              <span className="mt-1 block text-sm font-normal text-crm-muted">
+                {[client.contact_name !== client.name ? client.contact_name : null, client.sector, client.city].filter(Boolean).join(" · ") ||
+                  `Desde ${formatDate(client.created_at)}`}
+              </span>
+            </span>
+          </span>
+        }
+        actions={
+          <>
+            {client.phone && (
+              <a href={`tel:${client.phone}`} className="crm-btn">
+                Llamar
+              </a>
+            )}
+            {whatsapp && (
+              <a href={whatsapp} target="_blank" rel="noopener noreferrer" className="crm-btn">
+                WhatsApp
+              </a>
+            )}
+            {client.email && (
+              <a href={`mailto:${client.email}`} className="crm-btn">
+                Email
+              </a>
+            )}
+            <Link href={open[0] ? `/crm/presupuestos/nuevo?lead=${open[0].id}` : "#nueva-oportunidad"} className="crm-btn-primary">
+              {open[0] ? "Hacer presupuesto" : "+ Oportunidad"}
+            </Link>
+          </>
+        }
+      />
+
+      <div className="mb-8 grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <StatCard label="Comprado" value={formatMoney(wonOnce)} note={`${won.length} proyecto(s) ganado(s)`} tone="text-crm-positive" />
+        <StatCard label="Cuotas" value={`${formatMoney(wonMonthly)}/mes`} note="De lo ya ganado" />
+        <StatCard label="En juego" value={formatMoney(openValue)} note={`${open.length} oportunidad(es) abierta(s)`} />
+        <StatCard label="Presupuestos" value={quotes.results.length} note={quotes.results.some((quote) => quote.status === "enviado") ? "Alguno pendiente de respuesta" : " "} />
+      </div>
+
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3 [&>*]:min-w-0">
+        <div className="flex flex-col gap-6 lg:col-span-2">
+          {client.notes && (
+            <div className="rounded-2xl border border-amber-400/40 bg-amber-400/10 px-5 py-4 text-sm leading-relaxed text-crm-text">
+              <p className="crm-eyebrow mb-1 !text-crm-warn">A tener en cuenta</p>
+              <p className="whitespace-pre-line">{client.notes}</p>
+            </div>
+          )}
+          <Panel title="Historial">
+            <ActivityForm clientId={client.id} leadId={open[0]?.id} />
+            <div className="mt-8">
+              <ActivityFeed items={activities} showLead />
+            </div>
+          </Panel>
+        </div>
+
+        <aside className="flex flex-col gap-6">
+          <Panel title="Oportunidades" flush>
+            {opportunities.length === 0 ? (
+              <p className="px-6 py-4 text-sm text-crm-muted">Ninguna todavía.</p>
+            ) : (
+              <ul className="divide-y divide-crm-line">
+                {opportunities.map((item) => (
+                  <li key={item.id}>
+                    <Link href={`/crm/embudo/${item.id}`} className="block px-6 py-3.5 transition-colors hover:bg-crm-sunken">
+                      <div className="flex items-center justify-between gap-3">
+                        <span className="truncate text-sm font-medium">{item.title || "Sin título"}</span>
+                        <LeadStatusPill status={item.status} />
+                      </div>
+                      <p className="mt-1 text-xs tabular-nums text-crm-muted">
+                        {item.value_once > 0 ? formatMoney(item.value_once) : "Sin valor"}
+                        {item.value_monthly > 0 && ` + ${formatMoney(item.value_monthly)}/mes`} · {formatDate(item.created_at)}
+                      </p>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <details id="nueva-oportunidad" className="border-t border-crm-line px-6 py-4">
+              <summary className="cursor-pointer text-sm font-medium text-crm-link">+ Nueva oportunidad</summary>
+              <form action={createOpportunityAction} className="mt-4 flex flex-col gap-3">
+                <input type="hidden" name="clientId" value={client.id} />
+                <input name="title" required placeholder="Título, ej.: Agente de WhatsApp" className="crm-input" />
+                <textarea name="message" rows={2} placeholder="Qué necesita" className="crm-input" />
+                <div className="grid grid-cols-2 gap-3">
+                  <input name="value_once" type="number" min="0" step="0.01" placeholder="Pago único €" className="crm-input" aria-label="Pago único en euros" />
+                  <input name="value_monthly" type="number" min="0" step="0.01" placeholder="€/mes" className="crm-input" aria-label="Cuota mensual en euros" />
+                </div>
+                <select name="source" defaultValue="recomendacion" className="crm-input" aria-label="Cómo llegó">
+                  {LEAD_SOURCES.map((source) => (
+                    <option key={source.id} value={source.id}>
+                      {source.label}
+                    </option>
+                  ))}
+                </select>
+                <div>
+                  <button className="crm-btn">Crear</button>
+                </div>
+              </form>
+            </details>
+          </Panel>
+
+          <Panel title="Presupuestos" flush>
+            {quotes.results.length === 0 ? (
+              <p className="px-6 py-4 text-sm text-crm-muted">Ninguno todavía.</p>
+            ) : (
+              <ul className="divide-y divide-crm-line">
+                {quotes.results.map((quote) => {
+                  const totals = computeTotals({
+                    lines: JSON.parse(quote.items) as QuoteLine[],
+                    discountType: quote.discount_type,
+                    discountValue: quote.discount_value,
+                    includeVat: false,
+                  });
+                  return (
+                    <li key={quote.id}>
+                      <Link href={`/crm/presupuestos/${quote.id}`} className="flex items-center gap-3 px-6 py-3 text-sm transition-colors hover:bg-crm-sunken">
+                        <span className="min-w-0 flex-1 truncate font-medium">{quote.title}</span>
+                        <span className="tabular-nums">{formatMoney(totals.oneTimeNet)}</span>
+                        <QuoteStatusPill status={quote.status} />
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </Panel>
+
+          <Panel title="Datos">
+            <dl className="flex flex-col gap-3 text-sm">
+              {[
+                ["Contacto", client.contact_name],
+                ["Email", client.email],
+                ["Teléfono", client.phone],
+                ["Población", client.city],
+                ["Sector", client.sector],
+              ].map(([label, value]) =>
+                value ? (
+                  <div key={label} className="flex justify-between gap-4">
+                    <dt className="text-crm-muted">{label}</dt>
+                    <dd className="truncate text-right">{value}</dd>
+                  </div>
+                ) : null
+              )}
+              {website && (
+                <div className="flex justify-between gap-4">
+                  <dt className="text-crm-muted">Web</dt>
+                  <dd className="truncate text-right">
+                    <a href={website} target="_blank" rel="noopener noreferrer" className="text-crm-link hover:underline">
+                      {client.website}
+                    </a>
+                  </dd>
+                </div>
+              )}
+            </dl>
+            <details className="mt-5 border-t border-crm-line pt-4">
+              <summary className="cursor-pointer text-sm font-medium text-crm-link">Editar datos</summary>
+              <form action={updateClientAction} className="mt-4 flex flex-col gap-4">
+                <input type="hidden" name="id" value={client.id} />
+                <ClientFields client={client} />
+                <div>
+                  <button className="crm-btn">Guardar cambios</button>
+                </div>
+              </form>
+            </details>
+          </Panel>
+
+          <form action={deleteClientAction} className="px-1">
+            <input type="hidden" name="id" value={client.id} />
+            <ConfirmButton message="¿Borrar este cliente, sus oportunidades y su historial? Los presupuestos se conservan. No se puede deshacer.">
+              Borrar cliente
+            </ConfirmButton>
+          </form>
+        </aside>
+      </div>
+    </>
+  );
+}

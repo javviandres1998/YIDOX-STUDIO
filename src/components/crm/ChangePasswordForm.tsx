@@ -15,8 +15,8 @@ export function ChangePasswordForm({ email }: { email: string }) {
         <button disabled={pending} className="crm-btn">
           {pending ? "Guardando…" : "Cambiar contraseña"}
         </button>
-        {state.saved && <span className="text-sm text-brand-teal-deep">Contraseña cambiada ✓</span>}
-        {state.error && <span className="text-sm text-[#c2410c]">{state.error}</span>}
+        {state.saved && <span className="text-sm text-crm-positive">Contraseña cambiada ✓</span>}
+        {state.error && <span className="text-sm text-crm-hot">{state.error}</span>}
       </div>
     </form>
   );

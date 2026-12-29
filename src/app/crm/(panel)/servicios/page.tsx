@@ -60,7 +60,7 @@ export default async function ServicesPage() {
 
       {categories.map((category) => (
         <section key={category} className="mb-8">
-          <h2 className="mb-3 text-xs font-semibold uppercase tracking-wider text-brand-muted">{category}</h2>
+          <h2 className="mb-3 text-xs font-semibold uppercase tracking-wider text-crm-muted">{category}</h2>
           <ul className="flex flex-col gap-3">
             {results
               .filter((service) => service.category === category)
