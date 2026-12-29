@@ -28,6 +28,8 @@ export const LEAD_SOURCES = [
   { id: "linkedin", label: "LinkedIn" },
   { id: "recomendacion", label: "Recomendación" },
   { id: "prospeccion", label: "Prospección (en frío)" },
+  { id: "email", label: "Correo" },
+  { id: "n8n", label: "Automatización (n8n)" },
   { id: "manual", label: "Otro" },
 ] as const;
 

@@ -8,6 +8,7 @@ import { createOpportunity, findOrCreateClient } from "@/lib/sales-db";
 import { notify } from "@/lib/push";
 import { INTEREST_OPTIONS } from "@/data/pricing";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
+import { sendNewLeadToN8n } from "@/lib/n8n";
 
 export async function POST(request: Request) {
   const forwardedFor = request.headers.get("x-forwarded-for");
@@ -62,6 +63,9 @@ export async function POST(request: Request) {
         url: `/crm/embudo/${leadId}`,
         tag: `lead-${leadId}`,
       }).catch((error) => console.error("[api/contact] Error enviando el aviso:", error))
+    );
+    ctx.waitUntil(
+      sendNewLeadToN8n({ leadId, nombre: name, email, telefono: null, empresa: company || null, interes: interest || null, mensaje: message, origen: "web" })
     );
   } catch (error) {
     console.error("[api/contact] Error guardando la solicitud en el CRM:", error);

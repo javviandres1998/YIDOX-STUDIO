@@ -11,3 +11,7 @@ VAPID_PUBLIC_KEY=
 VAPID_PRIVATE_KEY=
 # Protege /crm/cron (resumen diario que lanza el cron de Cloudflare).
 CRON_SECRET=
+# Conexión con n8n: clave compartida (n8n -> CRM con Bearer; también CRM -> n8n).
+N8N_SECRET=
+# Webhook de n8n que recibe cada solicitud nueva (opcional).
+N8N_LEAD_WEBHOOK_URL=

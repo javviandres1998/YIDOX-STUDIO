@@ -40,7 +40,8 @@
   // Resumen diario al móvil: 7:00 UTC = 8:00 en invierno y 9:00 en verano (hora de Madrid).
   "triggers": { "crons": ["0 7 * * *"] },
   // Secretos (no van en el código): RESEND_API_KEY, CRM_OWNER_EMAIL, CONTACT_TO_EMAIL,
-  // VAULT_KEY, VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY y CRON_SECRET, con `npx wrangler secret put NOMBRE`.
+  // VAULT_KEY, VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, CRON_SECRET, N8N_SECRET y N8N_LEAD_WEBHOOK_URL,
+  // con `npx wrangler secret put NOMBRE`.
   "vars": {
     // Remitente de los emails: dominio verificado en Resend.
     "RESEND_FROM_EMAIL": "Yidox Studio <noreply@yidox-studio.cloud>"

@@ -127,7 +127,13 @@ export async function createOpportunity(
     input.clientId,
     leadId,
     "sistema",
-    input.source === "web" ? "Solicitud recibida desde la web" : "Oportunidad creada",
+    input.source === "web"
+      ? "Solicitud recibida desde la web"
+      : input.source === "email"
+        ? "Solicitud recibida por correo (n8n)"
+        : input.author === "n8n"
+          ? "Solicitud creada por n8n"
+          : "Oportunidad creada",
     input.author ?? null
   );
   return leadId;
