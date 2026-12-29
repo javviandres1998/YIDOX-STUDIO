@@ -5,6 +5,7 @@ import { addDays } from "@/data/gestion";
 import { formatMoney } from "@/lib/quote";
 import { ensureSubscriptionPayments } from "@/lib/gestion-db";
 import { notify, type PushMessage } from "@/lib/push";
+import { closeUnanswered } from "@/lib/prospects-db";
 
 /**
  * Tarea diaria (la lanza el cron de Cloudflare cada mañana):
@@ -14,6 +15,7 @@ import { notify, type PushMessage } from "@/lib/push";
 export async function runDailyTasks() {
   const db = await getDb();
   await ensureSubscriptionPayments(db);
+  await closeUnanswered(db);
 
   const today = todayInSpain();
   const row = await db
@@ -25,9 +27,10 @@ export async function runDailyTasks() {
          (SELECT COUNT(*) FROM subscriptions WHERE status = 'activa' AND renewal_date IN (?, ?, ?)) AS renewals,
          (SELECT COUNT(*) FROM projects WHERE phase <> 'entregado' AND due_date = ?) AS projects_today,
          (SELECT COUNT(*) FROM projects WHERE phase <> 'entregado' AND due_date < ?) AS projects_late,
-         (SELECT COUNT(*) FROM leads WHERE status = 'nuevo') AS new_leads`
+         (SELECT COUNT(*) FROM leads WHERE status = 'nuevo') AS new_leads,
+         (SELECT COUNT(*) FROM prospects WHERE next_action_date IS NOT NULL AND next_action_date <= ? AND status NOT IN ('descartado', 'interesado')) AS follow_ups`
     )
-    .bind(today, today, today, addDays(today, 30), addDays(today, 7), today, today, today)
+    .bind(today, today, today, addDays(today, 30), addDays(today, 7), today, today, today, today)
     .first<{
       overdue_count: number;
       overdue: number;
@@ -36,6 +39,7 @@ export async function runDailyTasks() {
       projects_today: number;
       projects_late: number;
       new_leads: number;
+      follow_ups: number;
     }>();
   if (!row) return { sent: 0, lines: [] as string[] };
 
@@ -47,6 +51,7 @@ export async function runDailyTasks() {
     row.projects_today > 0 && `${plural(row.projects_today, "entrega", "entregas")} prevista(s) hoy`,
     row.projects_late > 0 && `${plural(row.projects_late, "proyecto con retraso", "proyectos con retraso")}`,
     row.new_leads > 0 && `${plural(row.new_leads, "solicitud sin atender", "solicitudes sin atender")}`,
+    row.follow_ups > 0 && `${plural(row.follow_ups, "seguimiento de prospección", "seguimientos de prospección")}`,
   ].filter(Boolean) as string[];
   if (lines.length === 0) return { sent: 0, lines };
 
@@ -57,7 +62,9 @@ export async function runDailyTasks() {
         ? "/crm/proyectos"
         : row.renewals > 0
           ? "/crm/cuotas"
-          : "/crm/embudo";
+          : row.new_leads > 0
+            ? "/crm/embudo"
+            : "/crm/prospeccion?ver=hoy";
   const message: PushMessage = { title: "Tu día en Yidox", body: lines.join(" · "), url, tag: "resumen-diario" };
   const result = await notify(message);
   return { ...result, lines };

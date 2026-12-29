@@ -27,6 +27,7 @@ export const LEAD_SOURCES = [
   { id: "instagram", label: "Instagram" },
   { id: "linkedin", label: "LinkedIn" },
   { id: "recomendacion", label: "Recomendación" },
+  { id: "prospeccion", label: "Prospección (en frío)" },
   { id: "manual", label: "Otro" },
 ] as const;
 

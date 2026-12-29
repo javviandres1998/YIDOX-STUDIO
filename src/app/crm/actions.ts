@@ -16,7 +16,7 @@ import { getDb, getEnv } from "@/lib/db";
 import { getHomeSections, getOffer, writeSetting } from "@/lib/site-state";
 import { displayToMd } from "@/lib/seasons";
 import { ACTIVITY_KINDS, LEAD_STATUSES, QUOTE_STATUSES, leadStatus, quoteStatus } from "@/data/crm";
-import { createOpportunity, logActivity } from "@/lib/sales-db";
+import { createOpportunity, findOrCreateClient, logActivity } from "@/lib/sales-db";
 import { createProject, ensureSubscriptionPayments, onOpportunityWon, onProjectDelivered } from "@/lib/gestion-db";
 import { PAYMENT_KINDS, PROJECT_PHASES, addMonths, projectPhase } from "@/data/gestion";
 import { todayInSpain } from "@/lib/seasons";
@@ -27,6 +27,8 @@ import { decryptSecret, encryptSecret } from "@/lib/vault";
 import { notify } from "@/lib/push";
 import { createReviewRequest, getReviewRequest, getReviewSettings, reviewLink } from "@/lib/reviews";
 import { sendReviewRequestEmail } from "@/lib/email";
+import { getProspect, importProspects, logProspectEvent, registerContact } from "@/lib/prospects-db";
+import { DEFAULT_TEMPLATES, PROSPECT_STATUSES, prospectStatus, scoreProspect } from "@/data/prospeccion";
 
 /* ----------------------------------------------------------------- Acceso */
 
@@ -1135,7 +1137,7 @@ export async function searchCrmAction(query: string): Promise<SearchResult[]> {
   if (q.length < 2) return [];
   const like = `%${q.replace(/[\\%_]/g, (char) => `\\${char}`)}%`;
   const db = await getDb();
-  const [clients, leads, quotes, projects] = await db.batch<Record<string, string | number | null>>([
+  const [clients, leads, quotes, projects, prospects] = await db.batch<Record<string, string | number | null>>([
     db
       .prepare(
         `SELECT id, name, contact_name, email, phone, city FROM clients
@@ -1160,6 +1162,13 @@ export async function searchCrmAction(query: string): Promise<SearchResult[]> {
       .prepare(
         `SELECT p.id, p.name, p.phase, c.name AS client FROM projects p JOIN clients c ON c.id = p.client_id
          WHERE p.name LIKE ?1 ESCAPE '\\' OR c.name LIKE ?1 ESCAPE '\\' ORDER BY p.created_at DESC LIMIT 5`
+      )
+      .bind(like),
+    db
+      .prepare(
+        `SELECT id, name, city, status FROM prospects
+         WHERE name LIKE ?1 ESCAPE '\\' OR contact_name LIKE ?1 ESCAPE '\\' OR phone LIKE ?1 ESCAPE '\\' OR email LIKE ?1 ESCAPE '\\'
+         ORDER BY COALESCE(score_manual, score) DESC LIMIT 5`
       )
       .bind(like),
   ]);
@@ -1188,5 +1197,204 @@ export async function searchCrmAction(query: string): Promise<SearchResult[]> {
       title: String(row.name),
       detail: `${row.client} · ${projectPhase(String(row.phase)).label}`,
     })),
+    ...prospects.results.map((row) => ({
+      group: "Prospección",
+      href: `/crm/prospeccion/${row.id}`,
+      title: String(row.name),
+      detail: [row.city, prospectStatus(String(row.status)).label].filter(Boolean).join(" · "),
+    })),
   ];
+}
+
+/* ------------------------------------------------------------ Prospección */
+
+const importRowSchema = z.object({
+  name: z.string().max(400),
+  category: z.string().max(400).nullish(),
+  website: z.string().max(600).nullish(),
+  phone: z.string().max(100).nullish(),
+  email: z.string().max(300).nullish(),
+  city: z.string().max(300).nullish(),
+  address: z.string().max(600).nullish(),
+  google_rating: z.number().nullish(),
+  google_reviews: z.number().nullish(),
+  employees: z.number().nullish(),
+  contact_name: z.string().max(300).nullish(),
+  notes: z.string().max(4000).nullish(),
+});
+
+/** Importa un bloque de filas (el navegador envía el archivo en trozos de 250). */
+export async function importProspectsAction(input: { filename: string; importId?: number | null; rows: unknown[] }) {
+  await requireUser();
+  const parsed = z.array(importRowSchema).max(300).safeParse(input.rows);
+  if (!parsed.success) return { ok: false as const, error: "Hay filas con un formato que no se entiende." };
+  const db = await getDb();
+  let importId = input.importId ?? null;
+  if (!importId) {
+    const created = await db.prepare("INSERT INTO prospect_imports (filename) VALUES (?)").bind(input.filename.slice(0, 160)).run();
+    importId = Number(created.meta.last_row_id);
+  }
+  const result = await importProspects(db, importId, parsed.data);
+  revalidatePath("/crm/prospeccion");
+  return { ok: true as const, importId, ...result };
+}
+
+/** Deshace una importación: borra las empresas de ese archivo que aún no has tocado. */
+export async function deleteImportAction(formData: FormData) {
+  await requireUser();
+  const db = await getDb();
+  await db.prepare("DELETE FROM prospects WHERE import_id = ? AND status = 'por_contactar' AND attempts = 0").bind(id(formData)).run();
+  revalidatePath("/crm/prospeccion");
+}
+
+/** Se llama al pulsar WhatsApp o Email (el mensaje se abre en otra pestaña). */
+export async function contactProspectAction(prospectId: number, channel: "whatsapp" | "email") {
+  await requireUser();
+  if (!Number.isInteger(prospectId) || !["whatsapp", "email"].includes(channel)) return;
+  const prospect = await getProspect(prospectId);
+  if (!prospect) return;
+  const db = await getDb();
+  await registerContact(db, prospect, channel);
+  revalidatePath("/crm/prospeccion");
+  revalidatePath(`/crm/prospeccion/${prospectId}`);
+}
+
+export async function setProspectStatusAction(formData: FormData) {
+  await requireUser();
+  const prospectId = id(formData);
+  const status = text(formData, "status", 20);
+  if (!PROSPECT_STATUSES.some((item) => item.id === status)) return;
+  const reason = text(formData, "reason", 300);
+  const db = await getDb();
+  const keepFollowUp = status === "contactado" || status === "por_contactar";
+  await db
+    .prepare(
+      `UPDATE prospects SET status = ?, discard_reason = ?, next_action_date = CASE WHEN ? THEN next_action_date ELSE NULL END,
+         updated_at = datetime('now') WHERE id = ?`
+    )
+    .bind(status, status === "descartado" ? reason || null : null, keepFollowUp ? 1 : 0, prospectId)
+    .run();
+  await logProspectEvent(db, prospectId, "estado", `Estado: ${prospectStatus(status).label}${status === "descartado" && reason ? ` (${reason})` : ""}`);
+  revalidatePath("/crm/prospeccion");
+  revalidatePath(`/crm/prospeccion/${prospectId}`);
+}
+
+/** Cambia la fecha del próximo seguimiento (vacío = sin seguimiento). */
+export async function setProspectFollowUpAction(formData: FormData) {
+  await requireUser();
+  const prospectId = id(formData);
+  const date = optionalDate(formData, "date");
+  const db = await getDb();
+  await db.prepare("UPDATE prospects SET next_action_date = ?, updated_at = datetime('now') WHERE id = ?").bind(date, prospectId).run();
+  revalidatePath("/crm/prospeccion");
+  revalidatePath(`/crm/prospeccion/${prospectId}`);
+}
+
+export async function updateProspectAction(formData: FormData) {
+  await requireUser();
+  const prospectId = id(formData);
+  const name = text(formData, "name", 160);
+  if (!name) return;
+  const num = (key: string) => {
+    const value = String(formData.get(key) ?? "").trim().replace(",", ".");
+    return value === "" || !Number.isFinite(Number(value)) ? null : Number(value);
+  };
+  const data = {
+    name,
+    sector: text(formData, "sector", 60) || null,
+    city: text(formData, "city", 120) || null,
+    address: text(formData, "address", 300) || null,
+    website: text(formData, "website", 300) || null,
+    phone: text(formData, "phone", 40) || null,
+    email: text(formData, "email", 160).toLowerCase() || null,
+    contact_name: text(formData, "contact_name", 120) || null,
+    google_rating: num("google_rating"),
+    google_reviews: num("google_reviews"),
+    employees: num("employees"),
+    notes: text(formData, "notes", 2000) || null,
+  };
+  const manual = num("score_manual");
+  const score = scoreProspect(data).total;
+  const db = await getDb();
+  await db
+    .prepare(
+      `UPDATE prospects SET name = ?, sector = ?, city = ?, address = ?, website = ?, phone = ?, email = ?, contact_name = ?,
+         google_rating = ?, google_reviews = ?, employees = ?, notes = ?, score = ?, score_manual = ?, updated_at = datetime('now')
+       WHERE id = ?`
+    )
+    .bind(
+      data.name, data.sector, data.city, data.address, data.website, data.phone, data.email, data.contact_name,
+      data.google_rating, data.google_reviews, data.employees, data.notes, score,
+      manual === null ? null : Math.max(0, Math.min(100, Math.round(manual))), prospectId
+    )
+    .run();
+  revalidatePath("/crm/prospeccion");
+  revalidatePath(`/crm/prospeccion/${prospectId}`);
+}
+
+export async function addProspectNoteAction(formData: FormData) {
+  await requireUser();
+  const body = text(formData, "body", 2000);
+  if (!body) return;
+  const prospectId = id(formData);
+  const db = await getDb();
+  await logProspectEvent(db, prospectId, "nota", body);
+  revalidatePath(`/crm/prospeccion/${prospectId}`);
+}
+
+export async function deleteProspectAction(formData: FormData) {
+  await requireUser();
+  const db = await getDb();
+  await db.prepare("DELETE FROM prospects WHERE id = ?").bind(id(formData)).run();
+  revalidatePath("/crm/prospeccion");
+  redirect("/crm/prospeccion");
+}
+
+/** Interesado: crea el cliente (o usa el que ya existe) y una oportunidad en «Nuevo» del embudo. */
+export async function convertProspectAction(formData: FormData) {
+  const user = await requireUser();
+  const prospect = await getProspect(id(formData));
+  if (!prospect) return;
+  const db = await getDb();
+  let leadId = prospect.lead_id;
+  if (!leadId) {
+    const clientId = await findOrCreateClient(db, {
+      name: prospect.contact_name || prospect.name,
+      company: prospect.name,
+      email: prospect.email,
+      phone: prospect.phone,
+    });
+    await db
+      .prepare(
+        `UPDATE clients SET sector = COALESCE(sector, ?), city = COALESCE(city, ?), website = COALESCE(website, ?),
+           phone = COALESCE(phone, ?), updated_at = datetime('now') WHERE id = ?`
+      )
+      .bind(prospect.sector, prospect.city, prospect.website, prospect.phone, clientId)
+      .run();
+    leadId = await createOpportunity(db, {
+      clientId,
+      title: `Prospección: ${prospect.name}`,
+      message: prospect.notes,
+      source: "prospeccion",
+      author: user.name || user.email,
+    });
+    await db
+      .prepare("UPDATE prospects SET status = 'interesado', client_id = ?, lead_id = ?, next_action_date = NULL, updated_at = datetime('now') WHERE id = ?")
+      .bind(clientId, leadId, prospect.id)
+      .run();
+    await logProspectEvent(db, prospect.id, "sistema", "Pasa a cliente con una oportunidad en el embudo");
+    await logActivity(db, clientId, leadId, "sistema", "Viene de prospección (contacto en frío)");
+  }
+  revalidatePath("/crm", "layout");
+  redirect(`/crm/embudo/${leadId}`);
+}
+
+export async function saveProspectTemplatesAction(formData: FormData) {
+  await requireUser();
+  await writeSetting("prospect_templates", {
+    whatsapp: text(formData, "whatsapp", 1500) || DEFAULT_TEMPLATES.whatsapp,
+    emailSubject: text(formData, "emailSubject", 200) || DEFAULT_TEMPLATES.emailSubject,
+    emailBody: text(formData, "emailBody", 4000) || DEFAULT_TEMPLATES.emailBody,
+  });
+  revalidatePath("/crm/prospeccion", "layout");
 }

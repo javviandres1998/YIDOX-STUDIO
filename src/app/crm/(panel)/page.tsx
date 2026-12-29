@@ -43,7 +43,7 @@ export default async function CrmHome() {
   const open = OPEN_STATUSES.map((status) => `'${status}'`).join(", ");
 
   await ensureSubscriptionPayments(db);
-  const [stages, won, todo, recent, siteState, seasons, visits, money, recurring, lateProjects] = await Promise.all([
+  const [stages, won, todo, recent, siteState, seasons, visits, money, recurring, lateProjects, followUps] = await Promise.all([
     db
       .prepare(`SELECT status, COUNT(*) AS total, COALESCE(SUM(value_once), 0) AS value FROM leads WHERE status IN (${open}) GROUP BY status`)
       .all<{ status: string; total: number; value: number }>(),
@@ -82,6 +82,10 @@ export default async function CrmHome() {
     getMoneySummary(),
     getRecurringSummary(),
     db.prepare("SELECT COUNT(*) AS total FROM projects WHERE phase <> 'entregado' AND due_date < ?").bind(today).first<{ total: number }>(),
+    db
+      .prepare("SELECT COUNT(*) AS total FROM prospects WHERE next_action_date IS NOT NULL AND next_action_date <= ? AND status NOT IN ('descartado', 'interesado')")
+      .bind(today)
+      .first<{ total: number }>(),
   ]);
 
   const alerts = [
@@ -102,6 +106,12 @@ export default async function CrmHome() {
       tone: "text-crm-hot",
       title: `${lateProjects!.total} proyecto(s) con retraso`,
       note: "La fecha de entrega ya ha pasado",
+    },
+    (followUps?.total ?? 0) > 0 && {
+      href: "/crm/prospeccion?ver=hoy",
+      tone: "text-crm-warn",
+      title: `${followUps!.total} seguimiento(s) de prospección`,
+      note: "Empresas a las que toca volver a escribir hoy",
     },
   ].filter(Boolean) as { href: string; tone: string; title: string; note: string }[];
 

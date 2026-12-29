@@ -17,6 +17,7 @@ const ICONS: Record<string, React.ReactNode> = {
   cobros: <path d="M3 7h18v10H3zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 10v.01M18 14v.01" />,
   visitas: <path d="M4 20V10M10 20V4M16 20v-8M22 20H2" />,
   web: <path d="M3 5h18v14H3zM3 9h18M7 7h.01M10 7h.01" />,
+  prospeccion: <path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 12h.01" />,
   opiniones: <path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z" />,
   buscar: <path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4" />,
   fechas: <path d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5M9 15l2 2 4-4" />,
@@ -31,6 +32,7 @@ export const CRM_GROUPS: { label?: string; links: NavLink[] }[] = [
   {
     label: "Ventas",
     links: [
+      { href: "/crm/prospeccion", label: "Prospección", icon: "prospeccion" },
       { href: "/crm/embudo", label: "Embudo", icon: "embudo" },
       { href: "/crm/clientes", label: "Clientes", icon: "clientes" },
       { href: "/crm/presupuestos", label: "Presupuestos", icon: "presupuestos" },
