@@ -153,19 +153,32 @@ export default async function ReviewsPage() {
               <input
                 id="googleReviewUrl"
                 name="googleReviewUrl"
-                type="url"
                 defaultValue={settings.googleReviewUrl}
-                placeholder="https://g.page/r/…/review"
+                placeholder="Enlace de Google o Place ID (ChIJ…)"
                 className="crm-input"
               />
               <div>
                 <button className="crm-btn">Guardar</button>
               </div>
             </form>
-            <p className="mt-4 text-xs leading-relaxed text-crm-muted">
-              Dónde sacarlo: busca «Yidox Studio» en Google con tu cuenta, pulsa <strong>Pedir reseñas</strong> en tu Perfil de Empresa y copia el
-              enlace. Al terminar su opinión, a todos los clientes se les ofrece dejarla también en Google.
-            </p>
+            <div className="mt-4 flex flex-col gap-2 text-xs leading-relaxed text-crm-muted">
+              <p>
+                <strong className="text-crm-text">Opción fácil:</strong> abre el{" "}
+                <a href="https://developers.google.com/maps/documentation/places/web-service/place-id" target="_blank" rel="noopener noreferrer" className="text-crm-link hover:underline">
+                  buscador de Place ID de Google
+                </a>
+                , escribe «Yidox Studio», copia el código que empieza por <code>ChIJ</code> y pégalo aquí: el CRM crea el enlace.
+              </p>
+              <p>
+                <strong className="text-crm-text">O desde Google:</strong> con tu cuenta, busca «mi negocio» y pulsa <strong>Pedir reseñas</strong> (o
+                «Recibir más reseñas» en la app de Google Maps → tu perfil de empresa) y copia el enlace.
+              </p>
+              {settings.googleReviewUrl && (
+                <a href={settings.googleReviewUrl} target="_blank" rel="noopener noreferrer" className="text-crm-link hover:underline">
+                  Probar el enlace guardado ↗
+                </a>
+              )}
+            </div>
           </Panel>
 
           <Panel title="Añadir a mano">

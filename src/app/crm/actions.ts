@@ -1116,7 +1116,9 @@ export async function deleteTestimonialAction(formData: FormData) {
 
 export async function saveReviewSettingsAction(formData: FormData) {
   await requireUser();
-  const url = text(formData, "googleReviewUrl", 500);
+  let url = text(formData, "googleReviewUrl", 500);
+  // También vale el identificador del negocio en Google (Place ID): se convierte en el enlace para escribir reseña.
+  if (/^ChIJ[\w-]{10,}$/.test(url)) url = `https://search.google.com/local/writereview?placeid=${url}`;
   if (url && !/^https:\/\/(g\.page|search\.google\.com|www\.google\.[a-z.]+|maps\.app\.goo\.gl|goo\.gl|maps\.google\.[a-z.]+)\//i.test(url)) return;
   await writeSetting("reviews", { googleReviewUrl: url });
   revalidatePath("/crm/opiniones");

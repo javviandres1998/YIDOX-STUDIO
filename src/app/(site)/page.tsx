@@ -20,7 +20,8 @@ export async function generateMetadata(): Promise<Metadata> {
   const description = siteConfig.description;
 
   return {
-    title,
+    // absolute: el título ya lleva la marca; sin esto la plantilla la repetía al final.
+    title: { absolute: title },
     description,
     alternates: { canonical: siteConfig.domain },
     keywords: [
