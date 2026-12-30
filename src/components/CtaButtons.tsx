@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { siteConfig } from "@/lib/site-config";
 import { localePath, type Locale } from "@/i18n/config";
 
 type CtaButtonsProps = {
@@ -23,9 +22,7 @@ export function CtaButtons({ lang, labels, variant = "light", align = "center", 
   return (
     <div className={`flex flex-col gap-4 sm:flex-row ${align === "start" ? "items-start" : "items-center"} ${className ?? ""}`}>
       <a
-        href={siteConfig.booking.url}
-        target="_blank"
-        rel="noopener noreferrer"
+        href={localePath(lang, "/reservar")}
         className="inline-flex items-center justify-center rounded-full bg-brand-accent px-8 py-3 text-sm font-semibold text-brand-ink transition-colors duration-200 hover:bg-brand-accent-dark"
       >
         {labels.talkToUs}

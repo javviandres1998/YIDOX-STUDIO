@@ -5,8 +5,7 @@ import { useReducedMotion } from "framer-motion";
 import { SeasonEffect } from "@/components/site/SeasonEffect";
 import { EFFECTS, type ActiveSeason, type EffectId } from "@/lib/seasons";
 import type { BlackFridayDiscounts, OfferSetting } from "@/data/home-sections";
-import { WhatsappIcon } from "@/components/site/WhatsappIcon";
-import { trackWhatsappClick, whatsappUrl } from "@/lib/whatsapp";
+import { ContactHub, type ContactHubText } from "@/components/site/ContactHub";
 import { fmt, localePath, type Locale } from "@/i18n/config";
 import type { UiText } from "@/i18n/ui";
 
@@ -22,11 +21,11 @@ const EFFECT_OFF_KEY = "yx-effect-off";
 const OFFER_OFF_KEY = "yx-offer-off";
 
 /**
- * Extras de la web: el botón de WhatsApp y, controlados desde el CRM, la oferta
+ * Extras de la web: el botón de contacto (asistente, WhatsApp y reservar llamada) y, controlados desde el CRM, la oferta
  * del momento y el efecto de la fecha especial. Se piden al cargar para que las páginas sigan
  * siendo estáticas. Con `?tema=nieve` (o cualquier efecto) se ve una vista previa.
  */
-export function SiteExtras({ lang, t }: { lang: Locale; t: ExtrasText }) {
+export function SiteExtras({ lang, t, hub }: { lang: Locale; t: ExtrasText; hub: ContactHubText }) {
   const reduceMotion = useReducedMotion();
   const [state, setState] = useState<SiteState | null>(null);
   const [effectOff, setEffectOff] = useState(false);
@@ -53,21 +52,7 @@ export function SiteExtras({ lang, t }: { lang: Locale; t: ExtrasText }) {
     };
   }, [lang]);
 
-  const whatsappButton = (raised: boolean) => (
-    <a
-      href={whatsappUrl(t.whatsappMessage)}
-      target="_blank"
-      rel="noopener noreferrer"
-      onClick={trackWhatsappClick}
-      aria-label={t.whatsappLabel}
-      title={t.whatsappLabel}
-      className={`yx-no-print fixed right-4 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-lg shadow-black/20 ring-1 ring-black/5 transition-[transform,bottom] duration-200 hover:scale-105 sm:right-6 ${
-        raised ? "bottom-20 lg:bottom-6" : "bottom-4 sm:bottom-6"
-      }`}
-    >
-      <WhatsappIcon className="h-7 w-7" />
-    </a>
-  );
+  const whatsappButton = (raised: boolean) => <ContactHub lang={lang} t={hub} raised={raised} />;
 
   if (!state) return whatsappButton(false);
 

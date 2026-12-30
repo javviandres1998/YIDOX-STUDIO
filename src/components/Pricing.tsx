@@ -4,7 +4,6 @@ import { RevealOnScroll } from "@/components/RevealOnScroll";
 import { fmt, formatMonthly, formatPrice, localePath, type Locale } from "@/i18n/config";
 import type { Content } from "@/i18n/content";
 import { PlanButton } from "@/components/PlanButton";
-import { siteConfig } from "@/lib/site-config";
 import type { BlackFridayDiscounts } from "@/data/home-sections";
 
 function Check({ highlighted }: { highlighted?: boolean }) {
@@ -45,9 +44,7 @@ export function Pricing({ lang, t, discounts }: PricingProps) {
           <p className="mx-auto mt-6 max-w-2xl text-pretty text-base leading-relaxed text-brand-muted sm:text-lg">
             {p.lead}{" "}
             <a
-              href={siteConfig.booking.url}
-              target="_blank"
-              rel="noopener noreferrer"
+              href={localePath(lang, "/reservar")}
               className="font-medium text-brand-ink underline decoration-brand-coral decoration-2 underline-offset-4 hover:text-brand-indigo-deep"
             >
               {p.bookFree}

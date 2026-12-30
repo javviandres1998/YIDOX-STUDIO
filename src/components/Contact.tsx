@@ -6,7 +6,7 @@ import { RevealOnScroll } from "@/components/RevealOnScroll";
 import { siteConfig } from "@/lib/site-config";
 import { INTEREST_VALUES, SELECT_PLAN_EVENT, type Interest, type PricingPlan } from "@/data/pricing";
 import { contactFormDefaultValues, contactFormSchema, type ContactFormValues } from "@/lib/validation";
-import { fmt, formatPrice, type Locale } from "@/i18n/config";
+import { fmt, formatPrice, localePath, type Locale } from "@/i18n/config";
 import type { UiText } from "@/i18n/ui";
 
 type ContactProps = {
@@ -150,9 +150,7 @@ export function Contact({ lang, t, common, plans }: ContactProps) {
           </dl>
 
           <a
-            href={siteConfig.booking.url}
-            target="_blank"
-            rel="noopener noreferrer"
+            href={localePath(lang, "/reservar")}
             className="mt-8 inline-flex items-center justify-center rounded-full border border-black/20 px-6 py-3 text-sm font-semibold text-brand-ink transition-colors duration-200 hover:border-brand-indigo-deep hover:text-brand-indigo-deep"
           >
             {common.bookCall}

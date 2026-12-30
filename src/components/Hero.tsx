@@ -5,7 +5,6 @@ import { motion, useReducedMotion } from "framer-motion";
 import { YidoxLogo, yidoxLogoDuration } from "@/components/YidoxLogo";
 import { HeroChatDemo } from "@/components/HeroChatDemo";
 import type { PricingPlan } from "@/data/pricing";
-import { siteConfig } from "@/lib/site-config";
 import { formatPrice, localePath, type Locale } from "@/i18n/config";
 import type { UiText } from "@/i18n/ui";
 
@@ -71,9 +70,7 @@ export function Hero({ lang, t, talkToUs, chat, plans }: HeroProps) {
 
             <div className="mt-9 flex w-full flex-col items-center gap-3 sm:w-auto sm:flex-row sm:gap-4">
               <a
-                href={siteConfig.booking.url}
-                target="_blank"
-                rel="noopener noreferrer"
+                href={localePath(lang, "/reservar")}
                 className="inline-flex w-full items-center justify-center rounded-full bg-brand-accent px-8 py-3.5 text-sm font-semibold text-brand-ink shadow-lg shadow-brand-coral/25 transition-colors duration-200 hover:bg-brand-accent-dark sm:w-auto"
               >
                 {talkToUs}

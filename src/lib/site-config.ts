@@ -31,8 +31,8 @@ export const siteConfig = {
     address: "C/ Montserrat, 7, 08760 Martorell (Barcelona), España",
   },
   booking: {
-    // Enlace de Calendly conectado a la cuenta de Yidox Studio para agendar llamadas.
-    url: "https://calendly.com/javviandres1998",
+    // Página propia para reservar llamadas (los huecos se eligen en el CRM, apartado «Llamadas»).
+    url: "https://yidox-studio.cloud/reservar",
   },
 } as const;
 

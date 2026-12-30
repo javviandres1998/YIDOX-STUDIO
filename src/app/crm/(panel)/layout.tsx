@@ -17,7 +17,7 @@ export default async function PanelLayout({ children }: Readonly<{ children: Rea
   const stored = cookieStore.get(THEME_COOKIE)?.value;
   const theme: CrmTheme = stored === "light" || stored === "dark" ? stored : "system";
 
-  const badges = { embudo: 0, cobros: 0, opiniones: 0, prospeccion: 0, blog: 0 };
+  const badges = { embudo: 0, llamadas: 0, cobros: 0, opiniones: 0, prospeccion: 0, blog: 0 };
   if (user) {
     const db = await getDb();
     const row = await db
@@ -26,15 +26,17 @@ export default async function PanelLayout({ children }: Readonly<{ children: Rea
                 (SELECT COUNT(*) FROM payments WHERE status = 'pendiente' AND due_date < ?1) AS vencidos,
                 (SELECT COUNT(*) FROM testimonials WHERE status = 'pendiente') AS opiniones,
                 (SELECT COUNT(*) FROM prospects WHERE next_action_date IS NOT NULL AND next_action_date <= ?1 AND status NOT IN ('descartado', 'interesado')) AS seguimientos,
-                (SELECT COUNT(*) FROM posts WHERE status = 'borrador') AS borradores`
+                (SELECT COUNT(*) FROM posts WHERE status = 'borrador') AS borradores,
+                (SELECT COUNT(*) FROM bookings WHERE status = 'confirmada' AND date = ?1) AS llamadas`
       )
       .bind(todayInSpain())
-      .first<{ nuevos: number; vencidos: number; opiniones: number; seguimientos: number; borradores: number }>();
+      .first<{ nuevos: number; vencidos: number; opiniones: number; seguimientos: number; borradores: number; llamadas: number }>();
     badges.embudo = row?.nuevos ?? 0;
     badges.cobros = row?.vencidos ?? 0;
     badges.opiniones = row?.opiniones ?? 0;
     badges.prospeccion = row?.seguimientos ?? 0;
     badges.blog = row?.borradores ?? 0;
+    badges.llamadas = row?.llamadas ?? 0;
   }
 
   const logo = (

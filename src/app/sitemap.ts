@@ -59,6 +59,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...sectors.flatMap((sector) => localized(`/sectores/${sector.slug}`, page("monthly", 0.9))),
     ...clientCases.flatMap((item) => localized(`/casos/${item.slug}`, page("monthly", 0.8))),
     ...localized("/que-necesito", page("monthly", 0.8)),
+    ...localized("/reservar", page("monthly", 0.8)),
     ...localized("/guia-automatizacion", page("monthly", 0.8)),
     ...localized("/blog", {
       lastModified: posts[0] ? toDate(posts[0].published_at) : now,

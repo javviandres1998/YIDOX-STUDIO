@@ -28,9 +28,10 @@ export async function runDailyTasks() {
          (SELECT COUNT(*) FROM projects WHERE phase <> 'entregado' AND due_date = ?) AS projects_today,
          (SELECT COUNT(*) FROM projects WHERE phase <> 'entregado' AND due_date < ?) AS projects_late,
          (SELECT COUNT(*) FROM leads WHERE status = 'nuevo') AS new_leads,
-         (SELECT COUNT(*) FROM prospects WHERE next_action_date IS NOT NULL AND next_action_date <= ? AND status NOT IN ('descartado', 'interesado')) AS follow_ups`
+         (SELECT COUNT(*) FROM prospects WHERE next_action_date IS NOT NULL AND next_action_date <= ? AND status NOT IN ('descartado', 'interesado')) AS follow_ups,
+         (SELECT COUNT(*) FROM bookings WHERE status = 'confirmada' AND date = ?) AS calls_today`
     )
-    .bind(today, today, today, addDays(today, 30), addDays(today, 7), today, today, today, today)
+    .bind(today, today, today, addDays(today, 30), addDays(today, 7), today, today, today, today, today)
     .first<{
       overdue_count: number;
       overdue: number;
@@ -40,11 +41,13 @@ export async function runDailyTasks() {
       projects_late: number;
       new_leads: number;
       follow_ups: number;
+      calls_today: number;
     }>();
   if (!row) return { sent: 0, lines: [] as string[] };
 
   const plural = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`;
   const lines = [
+    row.calls_today > 0 && `${plural(row.calls_today, "llamada reservada", "llamadas reservadas")} hoy`,
     row.overdue_count > 0 && `${plural(row.overdue_count, "cobro vencido", "cobros vencidos")} (${formatMoney(row.overdue)})`,
     row.due_today > 0 && `${plural(row.due_today, "cobro vence", "cobros vencen")} hoy`,
     row.renewals > 0 && `${plural(row.renewals, "cuota por renovar", "cuotas por renovar")}`,
@@ -56,7 +59,9 @@ export async function runDailyTasks() {
   if (lines.length === 0) return { sent: 0, lines };
 
   const url =
-    row.overdue_count > 0 || row.due_today > 0
+    row.calls_today > 0
+      ? "/crm/llamadas"
+      : row.overdue_count > 0 || row.due_today > 0
       ? "/crm/cobros?ver=vencidos"
       : row.projects_today > 0 || row.projects_late > 0
         ? "/crm/proyectos"

@@ -23,6 +23,7 @@ export const TEXT_GROUPS: { id: string; label: string; prefixes: string[] }[] = 
   { id: "automatizaciones", label: "Automatizaciones", prefixes: ["ui.automationsPage", "automations"] },
   { id: "test", label: "Test «¿Qué necesito?»", prefixes: ["ui.quizPage", "ui.quiz", "quiz"] },
   { id: "guia", label: "Guía gratuita y su email", prefixes: ["ui.guide", "ui.emails"] },
+  { id: "reservas", label: "Reservas y asistente", prefixes: ["ui.booking", "ui.chat"] },
   { id: "blog", label: "Blog", prefixes: ["ui.blog"] },
   { id: "legal", label: "Páginas legales", prefixes: ["ui.legal"] },
 ];

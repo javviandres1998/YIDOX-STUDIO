@@ -18,6 +18,7 @@ interface __BaseEnv_CloudflareEnv {
 	N8N_SECRET?: string;
 	N8N_LEAD_WEBHOOK_URL?: string;
 	N8N_BLOG_WEBHOOK_URL?: string;
+	ANTHROPIC_API_KEY?: string;
 	WORKER_SELF_REFERENCE: Service<typeof import("./worker").default>;
 }
 declare namespace Cloudflare {
@@ -31,7 +32,7 @@ type StringifyValues<EnvType extends Record<string, unknown>> = {
 	[Binding in keyof EnvType]: EnvType[Binding] extends string ? EnvType[Binding] : string;
 };
 declare namespace NodeJS {
-	interface ProcessEnv extends StringifyValues<Pick<Cloudflare.Env, "RESEND_FROM_EMAIL" | "NEXTJS_ENV" | "CRM_OWNER_EMAIL" | "RESEND_API_KEY" | "VAULT_KEY" | "VAPID_PUBLIC_KEY" | "VAPID_PRIVATE_KEY" | "CRON_SECRET" | "N8N_SECRET" | "N8N_LEAD_WEBHOOK_URL" | "N8N_BLOG_WEBHOOK_URL">> {}
+	interface ProcessEnv extends StringifyValues<Pick<Cloudflare.Env, "RESEND_FROM_EMAIL" | "NEXTJS_ENV" | "CRM_OWNER_EMAIL" | "RESEND_API_KEY" | "VAULT_KEY" | "VAPID_PUBLIC_KEY" | "VAPID_PRIVATE_KEY" | "CRON_SECRET" | "N8N_SECRET" | "N8N_LEAD_WEBHOOK_URL" | "N8N_BLOG_WEBHOOK_URL" | "ANTHROPIC_API_KEY">> {}
 }
 declare module "*.txt" {
 	const value: string;

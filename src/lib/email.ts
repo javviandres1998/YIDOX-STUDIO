@@ -162,7 +162,7 @@ export async function sendGuideEmail(input: {
     unsubscribeUrl: input.unsubscribeUrl,
     siteUrl: siteConfig.domain,
     whatsappUrl: `https://wa.me/${siteConfig.contact.phoneHref.replace(/\D/g, "")}?text=${encodeURIComponent(input.texts.whatsappMessage)}`,
-    bookingUrl: siteConfig.booking.url,
+    bookingUrl: `${siteConfig.domain}${input.lang === "es" ? "" : `/${input.lang}`}/reservar`,
     linkedinUrl: encodeURI(siteConfig.social.linkedin),
     instagramUrl: siteConfig.social.instagram,
     phone: siteConfig.contact.phone,

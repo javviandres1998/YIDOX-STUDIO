@@ -99,6 +99,69 @@ export const ui = {
     blackFridayCta: "Ver precios",
   },
 
+  booking: {
+    title: "Reserva una llamada gratis de 30 minutos",
+    description:
+      "Elige día y hora y te llamo yo. Me cuentas qué te quita tiempo y te digo cómo lo resolvería y cuánto costaría. Sin compromiso.",
+    eyebrow: "Llamada gratis · 30 minutos",
+    h1: "Reserva una llamada",
+    lead: "Elige día y hora y te llamo yo al teléfono que me dejes. Me cuentas qué te quita tiempo y te digo cómo lo resolvería y cuánto costaría.",
+    chooseDay: "Elige un día",
+    chooseTime: "Elige la hora",
+    timezone: "Horas de España (Madrid).",
+    yourTime: "En tu hora: {time}",
+    loading: "Buscando huecos libres…",
+    noSlots: "Ahora mismo no hay huecos libres. Escríbeme por WhatsApp y lo cuadramos.",
+    loadError: "No se han podido cargar los huecos. Inténtalo de nuevo en un momento.",
+    selected: "{day}, a las {time}",
+    change: "Cambiar",
+    phoneHint: "Te llamo a este número",
+    topic: "¿De qué quieres hablar?",
+    topicPlaceholder: "Por ejemplo: quiero que las citas se reserven solas por WhatsApp",
+    submit: "Confirmar la llamada",
+    privacy: "Uso tus datos solo para hacerte la llamada y contestarte. Más información en la",
+    successTitle: "¡Llamada reservada!",
+    successBody: "Te llamo el {when} (hora de España). Te he enviado la confirmación a {email} con la cita para tu calendario.",
+    taken: "Ese hueco se acaba de ocupar. Elige otro, por favor.",
+    errorPhone: "Escribe un teléfono válido.",
+    errorGeneric: "No se ha podido reservar. Inténtalo otra vez o escríbeme por WhatsApp.",
+    emailSubject: "Llamada con Yidox Studio: {when}",
+    emailHello: "Hola, {name}:",
+    emailBody: "Te confirmo la llamada del {when} (hora de España). Te llamaré al {phone}.",
+    emailTopic: "Me has contado:",
+    emailCalendar: "Te adjunto la cita para que la añadas a tu calendario.",
+    emailChange: "Si necesitas cambiar la hora, contesta a este correo o escríbeme por WhatsApp al {whatsapp}.",
+    emailBye: "Un saludo,\nJavier Andrés\nYidox Studio",
+    icsSummary: "Llamada con Javier (Yidox Studio)",
+    icsDescription: "Javier te llamará al {phone}.",
+  },
+
+  chat: {
+    open: "Habla con nosotros",
+    title: "¿En qué te ayudo?",
+    lead: "Pregunta lo que quieras, escríbeme por WhatsApp o reserva una llamada.",
+    assistant: "Pregunta al asistente",
+    assistantHint: "Te responde al momento, a cualquier hora",
+    whatsapp: "Escríbeme por WhatsApp",
+    whatsappHint: "Te contesto yo en persona",
+    call: "Reserva una llamada",
+    callHint: "30 minutos, gratis, eliges tú la hora",
+    assistantName: "Asistente de Yidox",
+    greeting: "¡Hola! Soy el asistente de Yidox Studio. Pregúntame por precios, plazos o qué podemos automatizar en tu negocio.",
+    suggestion1: "¿Cuánto cuesta una web?",
+    suggestion2: "¿Qué podéis automatizar?",
+    suggestion3: "¿Cuánto tardáis en hacerlo?",
+    placeholder: "Escribe tu pregunta…",
+    send: "Enviar",
+    typing: "Escribiendo…",
+    error: "No he podido contestar ahora. Prueba otra vez o escríbeme por WhatsApp.",
+    limit: "Por hoy ya hemos hablado mucho. Si quieres seguir, escríbeme por WhatsApp o reserva una llamada.",
+    note: "Respuestas con IA. No guardo la conversación salvo que me dejes tus datos.",
+    back: "Volver",
+    bookCall: "Reservar una llamada",
+    contactSaved: "Datos guardados. Javier te contestará pronto.",
+  },
+
   hero: {
     eyebrow: "Agencia de inteligencia artificial para empresas",
     title: "Tu competencia ya contesta en segundos.",
@@ -481,6 +544,8 @@ A través del formulario de contacto de este sitio web recogemos:
 
 Si haces el test «¿Qué necesito?» y nos pides una propuesta, guardamos además tus respuestas al test y, si nos lo das, tu teléfono. Si pides nuestra guía gratuita, guardamos tu nombre, tu email, tu empresa (opcional), si has abierto el enlace de descarga y si has aceptado recibir consejos y novedades, con la fecha en que lo aceptaste.
 
+Si reservas una llamada, guardamos tu nombre, tu email, tu teléfono, tu empresa (opcional), el día y la hora que elijas y lo que nos cuentes sobre el motivo. Si usas el asistente de la web, tus preguntas se envían a Anthropic para generar las respuestas; no guardamos la conversación salvo que le des tu nombre y un email o un teléfono para que te contactemos: en ese caso guardamos esos datos, un resumen de lo que necesitas y la conversación junto a tu solicitud. Para evitar abusos, contamos cuántos mensajes se envían al asistente cada día con el identificador anónimo diario que se explica a continuación.
+
 No utilizamos cookies de analítica, publicidad ni seguimiento (ver nuestra [Política de Cookies](/cookies)). Por motivos de seguridad, registramos de forma temporal la dirección IP de origen de las solicitudes al formulario de contacto, únicamente para prevenir abuso y spam (limitación de frecuencia de envíos).
 
 Para saber cuántas personas visitan la web contamos las páginas vistas sin cookies y sin guardar tu dirección IP: solo registramos la página, la web desde la que llegas, el tipo de dispositivo y la ciudad aproximada, junto a un identificador anónimo que cambia cada día y que no permite identificarte ni seguirte. Estos datos se borran pasado un año. Si ese mismo día nos envías una solicitud, haces el test, pides la guía o pulsas el botón de WhatsApp, apuntamos junto a ello desde dónde llegaste a la web (por ejemplo, Google o LinkedIn, y si fue desde una publicación concreta), para saber qué canales nos funcionan. Para esto tampoco usamos cookies.
@@ -490,6 +555,8 @@ Para saber cuántas personas visitan la web contamos las páginas vistas sin coo
 Tratamos tus datos para:
 
 - Responder a las consultas que nos envíes a través del formulario de contacto o del test.
+- Hacerte la llamada que reserves y enviarte su confirmación por email.
+- Contestar a tus preguntas en el asistente de la web.
 - Enviarte por email la guía gratuita que nos pidas.
 - Solo si lo has aceptado marcando la casilla correspondiente, enviarte consejos y novedades por email. Cada email incluye un enlace para darte de baja.
 - Gestionar la relación comercial que, en su caso, se derive de tu consulta.
@@ -504,6 +571,7 @@ La base legal para el tratamiento de tus datos es tu consentimiento, otorgado al
 Tus datos pueden ser tratados por los siguientes proveedores, como encargados del tratamiento:
 
 - **Resend** (Resend Inc., EE. UU.) — para el envío de los emails de la web (avisos del formulario y del test, y la guía gratuita). Al tratarse de una transferencia internacional de datos, se realiza con las garantías adecuadas previstas en el RGPD.
+- **Anthropic** (Anthropic PBC, EE. UU.) — proveedor de la inteligencia artificial del asistente de la web: recibe las preguntas que escribes en él para generar las respuestas. Al tratarse de una transferencia internacional de datos, se realiza con las garantías adecuadas previstas en el RGPD.
 - **Cloudflare, Inc.** — como proveedor de alojamiento (hosting) de este sitio web y de la base de datos donde se guardan las solicitudes, con las garantías adecuadas previstas en el RGPD.
 
 No cedemos tus datos a terceros con fines comerciales o publicitarios.
@@ -533,6 +601,8 @@ Las cookies son pequeños archivos de texto que un sitio web puede guardar en tu
 **{domain} no utiliza cookies de analítica, de publicidad ni de seguimiento de ningún tipo.** No instalamos Google Analytics ni compartimos datos de navegación con redes publicitarias. Contamos las visitas con un sistema propio que no usa cookies ni guarda nada en tu dispositivo (más detalles en la Política de Privacidad).
 
 La única cookie que puede guardarse es **yx-lang**, una cookie técnica que recuerda el idioma que eliges en el selector de idioma (español, catalán o inglés). Solo se crea si cambias de idioma, no contiene datos personales y caduca al cabo de un año. Al ser necesaria para recordar tu preferencia, no requiere consentimiento.
+
+Si usas el asistente de la web, la conversación se guarda en el almacenamiento temporal de tu navegador (sessionStorage) para no perderla al cambiar de página. No es una cookie, no se envía a ningún sitio por sí sola y se borra al cerrar la pestaña.
 
 El único dato técnico que procesamos al margen de las cookies es la dirección IP de las solicitudes al formulario de contacto, usada de forma temporal para evitar abusos (spam), tal como se explica en nuestra [Política de Privacidad](/privacidad).
 

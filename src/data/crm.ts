@@ -23,6 +23,8 @@ export const LEAD_SOURCES = [
   { id: "web", label: "Formulario web" },
   { id: "test", label: "Test de la web" },
   { id: "guia", label: "Guía gratuita" },
+  { id: "reserva", label: "Llamada reservada en la web" },
+  { id: "chat", label: "Asistente de la web" },
   { id: "llamada", label: "Llamada" },
   { id: "whatsapp", label: "WhatsApp" },
   { id: "visita", label: "Visita" },

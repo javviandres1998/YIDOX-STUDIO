@@ -6,7 +6,6 @@ import { recommend, type QuizAnswers, type QuizQuestion, type QuizText } from "@
 import type { PricingPlan } from "@/data/pricing";
 import { fmt, formatMonthly, formatPrice, localePath, type Locale } from "@/i18n/config";
 import type { UiText } from "@/i18n/ui";
-import { siteConfig } from "@/lib/site-config";
 import { trackWhatsappClick, whatsappUrl } from "@/lib/whatsapp";
 import { WhatsappIcon } from "@/components/site/WhatsappIcon";
 
@@ -303,9 +302,7 @@ export function Quiz({ lang, questions, quizText, plans, t, common, maintenance 
                   {common.whatsappCta}
                 </a>
                 <a
-                  href={siteConfig.booking.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  href={localePath(lang, "/reservar")}
                   className="inline-flex flex-1 items-center justify-center rounded-full border border-black/20 px-5 py-3 text-sm font-semibold text-brand-ink transition-colors hover:border-brand-indigo-deep"
                 >
                   {common.bookCall}

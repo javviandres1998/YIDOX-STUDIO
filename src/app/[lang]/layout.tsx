@@ -21,7 +21,7 @@ export default async function SiteLayout({ children, params }: LayoutProps<"/[la
       <Nav lang={lang} t={t.ui.nav} />
       <main className="flex-1">{children}</main>
       <Footer lang={lang} t={t} />
-      <SiteExtras lang={lang} t={{ ...t.ui.extras, whatsappMessage: t.ui.common.whatsappMessage }} />
+      <SiteExtras lang={lang} t={{ ...t.ui.extras, whatsappMessage: t.ui.common.whatsappMessage }} hub={{ chat: t.ui.chat, booking: t.ui.booking, common: t.ui.common }} />
       <PageViewTracker />
     </div>
   );
