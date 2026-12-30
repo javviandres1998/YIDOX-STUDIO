@@ -13,6 +13,17 @@ export type Post = {
   published_at: string | null;
   created_at: string;
   updated_at: string;
+  /** manual | n8n (borrador escrito por n8n). */
+  source?: string;
+  topic_id?: number | null;
+  linkedin_text?: string | null;
+  /** NULL | esperando | listo | publicado */
+  linkedin_status?: string | null;
+  linkedin_at?: string | null;
+  /** Idea de foto o portada para acompañar el post de LinkedIn. */
+  linkedin_photo?: string | null;
+  /** Cifras del borrador de n8n que no salen de los datos reales. */
+  review_notes?: string | null;
 };
 
 export type PostSummary = Pick<Post, "id" | "slug" | "title" | "description" | "tone" | "published_at" | "updated_at"> & {
@@ -95,14 +106,14 @@ export async function getPublishedPost(slug: string, lang: string = "es"): Promi
 
 /* ------------------------------------------------------------------ CRM */
 
-export async function listPosts(): Promise<(PostSummary & Pick<Post, "status" | "keyword">)[]> {
+export async function listPosts(): Promise<(PostSummary & Pick<Post, "status" | "keyword" | "source" | "linkedin_status">)[]> {
   const db = await getDb();
   const { results } = await db
     .prepare(
-      `SELECT ${SUMMARY_COLUMNS}, status, keyword FROM posts
+      `SELECT ${SUMMARY_COLUMNS}, status, keyword, source, linkedin_status FROM posts
        ORDER BY CASE status WHEN 'borrador' THEN 0 ELSE 1 END, COALESCE(published_at, updated_at) DESC`
     )
-    .all<PostSummary & Pick<Post, "status" | "keyword">>();
+    .all<PostSummary & Pick<Post, "status" | "keyword" | "source" | "linkedin_status">>();
   return results;
 }
 

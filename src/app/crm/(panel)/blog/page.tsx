@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { requireUser } from "@/lib/auth";
 import { listPosts } from "@/lib/blog";
+import { countPendingTopics } from "@/lib/blog-n8n";
 import { createPostAction } from "@/app/crm/blog-actions";
 import { formatPostDate, readingMinutesFromWords, toneColor } from "@/data/blog";
 import { EmptyState, PageHeader, Panel, Pill, StatCard } from "@/components/crm/ui";
@@ -14,7 +15,7 @@ const STATUS = {
 
 export default async function BlogAdminPage() {
   await requireUser();
-  const posts = await listPosts();
+  const [posts, topicsLeft] = await Promise.all([listPosts(), countPendingTopics()]);
   const drafts = posts.filter((post) => post.status === "borrador");
   const published = posts.filter((post) => post.status === "publicado");
 
@@ -25,9 +26,14 @@ export default async function BlogAdminPage() {
         title="Blog"
         description="Artículos para que te encuentren en Google. Los borradores no se ven en la web hasta que los publicas."
         actions={
-          <form action={createPostAction}>
-            <button className="crm-btn-primary">Nuevo artículo</button>
-          </form>
+          <div className="flex flex-wrap gap-2">
+            <Link href="/crm/blog/temas" className="crm-btn">
+              Temas para n8n ({topicsLeft})
+            </Link>
+            <form action={createPostAction}>
+              <button className="crm-btn-primary">Nuevo artículo</button>
+            </form>
+          </div>
         }
       />
 
@@ -56,6 +62,12 @@ export default async function BlogAdminPage() {
                   <div className="hidden text-right text-xs text-crm-muted sm:block">
                     {post.status === "publicado" ? formatPostDate(post.published_at) : `Editado ${formatPostDate(post.updated_at)}`}
                   </div>
+                  {post.status === "borrador" && post.source === "n8n" ? (
+                    <Pill label="n8n" className="bg-indigo-500/10 text-crm-text ring-indigo-500/25" />
+                  ) : null}
+                  {post.status === "publicado" && post.linkedin_status === "listo" ? (
+                    <Pill label="LinkedIn pendiente" className="bg-sky-500/10 text-crm-text ring-sky-500/25" />
+                  ) : null}
                   <Pill label={STATUS[post.status].label} className={STATUS[post.status].className} />
                 </Link>
               </li>

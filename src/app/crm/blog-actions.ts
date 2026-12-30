@@ -7,6 +7,7 @@ import { requireUser } from "@/lib/auth";
 import { getDb } from "@/lib/db";
 import { BLOG_TONES, slugify } from "@/data/blog";
 import { translateLongWithAi, translateWithAi } from "@/lib/site-texts";
+import { sendPostPublishedToN8n } from "@/lib/blog-n8n";
 
 export type PostFormState = { ok?: string; error?: string } | null;
 
@@ -54,7 +55,10 @@ export async function savePostAction(_prev: PostFormState, formData: FormData): 
   }
 
   const status = data.intent === "publicar" ? "publicado" : data.intent === "despublicar" ? "borrador" : null;
-  const before = await db.prepare("SELECT slug FROM posts WHERE id = ?").bind(data.id).first<{ slug: string }>();
+  const before = await db
+    .prepare("SELECT slug, published_at, linkedin_status FROM posts WHERE id = ?")
+    .bind(data.id)
+    .first<{ slug: string; published_at: string | null; linkedin_status: string | null }>();
   if (!before) return { error: "Ese artículo ya no existe." };
 
   await db
@@ -68,12 +72,21 @@ export async function savePostAction(_prev: PostFormState, formData: FormData): 
     .bind(data.title, slug, data.description, data.keyword || null, data.tone, data.body, status, status, data.id)
     .run();
 
+  // Primera vez que se publica: n8n prepara el post de LinkedIn.
+  let linkedin = false;
+  if (data.intent === "publicar" && !before.published_at && !before.linkedin_status) {
+    linkedin = await sendPostPublishedToN8n({ postId: data.id, title: data.title, description: data.description, keyword: data.keyword || null, slug, body: data.body });
+    if (linkedin) await db.prepare("UPDATE posts SET linkedin_status = 'esperando' WHERE id = ?").bind(data.id).run();
+  }
+
   refresh(slug);
   if (before.slug !== slug) revalidatePath(`/blog/${before.slug}`);
   return {
     ok:
       data.intent === "publicar"
-        ? "Publicado. Ya está en la web."
+        ? linkedin
+          ? "Publicado. Ya está en la web. En un minuto tendrás el post de LinkedIn aquí abajo."
+          : "Publicado. Ya está en la web."
         : data.intent === "despublicar"
           ? "Retirado de la web. Queda como borrador."
           : "Guardado.",
@@ -161,4 +174,132 @@ export async function translatePostAction(input: { postId: number; lang: "ca" | 
     console.error("[blog] La IA no ha podido traducir:", error);
     return { ok: false, error: "La IA no ha podido traducirlo ahora. Prueba otra vez en un momento." };
   }
+}
+
+/* ------------------------------------------------------------------ LinkedIn */
+
+export type LinkedinState = { ok?: string; error?: string } | null;
+
+/** Pide a n8n un post de LinkedIn (nuevo u otro distinto) para un artículo publicado. */
+export async function requestLinkedinAction(_prev: LinkedinState, formData: FormData): Promise<LinkedinState> {
+  await requireUser();
+  const id = Number(formData.get("id"));
+  if (!Number.isInteger(id) || id <= 0) return { error: "Artículo no válido." };
+  const db = await getDb();
+  const post = await db
+    .prepare("SELECT id, slug, title, description, keyword, body, status FROM posts WHERE id = ?")
+    .bind(id)
+    .first<{ id: number; slug: string; title: string; description: string; keyword: string | null; body: string; status: string }>();
+  if (!post) return { error: "Ese artículo ya no existe." };
+  if (post.status !== "publicado") return { error: "Publica primero el artículo." };
+  const sent = await sendPostPublishedToN8n({ postId: post.id, title: post.title, description: post.description, keyword: post.keyword, slug: post.slug, body: post.body });
+  if (!sent) return { error: "No se ha podido avisar a n8n. Comprueba que el flujo «Yidox Blog · Post de LinkedIn» está encendido." };
+  await db.prepare("UPDATE posts SET linkedin_status = 'esperando' WHERE id = ?").bind(id).run();
+  revalidatePath(`/crm/blog/${id}`);
+  return { ok: "Pedido a n8n. En un minuto aparece aquí (recarga la página)." };
+}
+
+/** Guarda los cambios que hagas al texto de LinkedIn. */
+export async function saveLinkedinAction(_prev: LinkedinState, formData: FormData): Promise<LinkedinState> {
+  await requireUser();
+  const id = Number(formData.get("id"));
+  const text = String(formData.get("text") ?? "").trim();
+  if (!Number.isInteger(id) || id <= 0) return { error: "Artículo no válido." };
+  if (text.length > 3000) return { error: "LinkedIn admite como máximo 3.000 caracteres." };
+  const db = await getDb();
+  await db.prepare("UPDATE posts SET linkedin_text = ?, linkedin_status = COALESCE(linkedin_status, 'listo') WHERE id = ?").bind(text || null, id).run();
+  revalidatePath(`/crm/blog/${id}`);
+  return { ok: "Guardado." };
+}
+
+export async function markLinkedinPostedAction(formData: FormData) {
+  await requireUser();
+  const id = Number(formData.get("id"));
+  const undo = formData.get("undo") === "1";
+  if (!Number.isInteger(id) || id <= 0) return;
+  const db = await getDb();
+  await db
+    .prepare(undo ? "UPDATE posts SET linkedin_status = 'listo', linkedin_at = NULL WHERE id = ?" : "UPDATE posts SET linkedin_status = 'publicado', linkedin_at = datetime('now') WHERE id = ?")
+    .bind(id)
+    .run();
+  revalidatePath(`/crm/blog/${id}`);
+  revalidatePath("/crm/blog");
+}
+
+/* ------------------------------------------------------------------ temas para n8n */
+
+export type TopicState = { ok?: string; error?: string } | null;
+
+const topicSchema = z.object({
+  id: z.coerce.number().int().positive().optional(),
+  title: z.string().trim().min(10, "Escribe un título de trabajo (mínimo 10 caracteres).").max(140),
+  keyword: z.string().trim().min(3, "Escribe la búsqueda de Google.").max(100),
+  sector: z.string().trim().max(60).default("general"),
+  angle: z.string().trim().max(1000).default(""),
+});
+
+export async function saveTopicAction(_prev: TopicState, formData: FormData): Promise<TopicState> {
+  await requireUser();
+  const raw = Object.fromEntries(formData);
+  const parsed = topicSchema.safeParse({ ...raw, id: raw.id || undefined });
+  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Revisa los datos." };
+  const data = parsed.data;
+  const db = await getDb();
+  if (data.id) {
+    await db
+      .prepare("UPDATE blog_topics SET title = ?, keyword = ?, sector = ?, angle = ? WHERE id = ?")
+      .bind(data.title, data.keyword, data.sector, data.angle, data.id)
+      .run();
+  } else {
+    const last = await db.prepare("SELECT COALESCE(MAX(sort), 0) AS s FROM blog_topics").first<{ s: number }>();
+    await db
+      .prepare("INSERT INTO blog_topics (title, keyword, sector, angle, sort) VALUES (?, ?, ?, ?, ?)")
+      .bind(data.title, data.keyword, data.sector, data.angle, (last?.s ?? 0) + 10)
+      .run();
+  }
+  revalidatePath("/crm/blog/temas");
+  return { ok: data.id ? "Guardado." : "Tema añadido al final de la lista." };
+}
+
+export async function deleteTopicAction(formData: FormData) {
+  await requireUser();
+  const id = Number(formData.get("id"));
+  if (!Number.isInteger(id) || id <= 0) return;
+  const db = await getDb();
+  await db.prepare("DELETE FROM blog_topics WHERE id = ?").bind(id).run();
+  revalidatePath("/crm/blog/temas");
+}
+
+/** Sube o baja un tema pendiente en la cola (intercambia el orden con el vecino). */
+export async function moveTopicAction(formData: FormData) {
+  await requireUser();
+  const id = Number(formData.get("id"));
+  const direction = formData.get("direction") === "up" ? "up" : "down";
+  if (!Number.isInteger(id) || id <= 0) return;
+  const db = await getDb();
+  const { results } = await db
+    .prepare("SELECT id, sort FROM blog_topics WHERE status = 'pendiente' ORDER BY sort, id")
+    .all<{ id: number; sort: number }>();
+  const index = results.findIndex((topic) => topic.id === id);
+  const other = results[direction === "up" ? index - 1 : index + 1];
+  if (index < 0 || !other) return;
+  // Reordena toda la cola de 10 en 10 para evitar empates.
+  const order = results.map((topic) => topic.id);
+  [order[index], order[direction === "up" ? index - 1 : index + 1]] = [other.id, id];
+  await db.batch(order.map((topicId, position) => db.prepare("UPDATE blog_topics SET sort = ? WHERE id = ?").bind((position + 1) * 10, topicId)));
+  revalidatePath("/crm/blog/temas");
+}
+
+/** Vuelve a poner un tema usado en la cola (al final). */
+export async function reuseTopicAction(formData: FormData) {
+  await requireUser();
+  const id = Number(formData.get("id"));
+  if (!Number.isInteger(id) || id <= 0) return;
+  const db = await getDb();
+  const last = await db.prepare("SELECT COALESCE(MAX(sort), 0) AS s FROM blog_topics").first<{ s: number }>();
+  await db
+    .prepare("UPDATE blog_topics SET status = 'pendiente', used_post_id = NULL, used_at = NULL, sort = ? WHERE id = ?")
+    .bind((last?.s ?? 0) + 10, id)
+    .run();
+  revalidatePath("/crm/blog/temas");
 }
