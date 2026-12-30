@@ -2,6 +2,7 @@ import { Resend } from "resend";
 import { siteConfig } from "@/lib/site-config";
 import type { ContactFormValues } from "@/lib/validation";
 import { INTEREST_OPTIONS } from "@/data/pricing";
+import { guideEmailHtml, guideEmailSubject, guideEmailText } from "@/lib/email-templates/guide-email";
 
 const FROM_EMAIL = process.env.RESEND_FROM_EMAIL ?? "Yidox Studio <onboarding@resend.dev>";
 const TO_EMAIL = process.env.CONTACT_TO_EMAIL ?? siteConfig.contact.email;
@@ -127,15 +128,11 @@ export async function sendQuizEmail(input: { name: string; email: string; phone?
   if (error) throw new Error(`Resend rechazó el envío: ${error.message}`);
 }
 
-function escapeHtml(value: string) {
-  return value.replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]!);
-}
-
 /**
  * Envía la guía gratuita a quien la ha pedido. En local, sin RESEND_API_KEY,
  * el enlace sale en la terminal para poder probarlo.
  */
-export async function sendGuideEmail(input: { to: string; name: string; guideTitle: string; downloadUrl: string; unsubscribeUrl: string | null }) {
+export async function sendGuideEmail(input: { to: string; name: string; guideTitle: string; pages: number; downloadUrl: string; unsubscribeUrl: string | null }) {
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) {
     if (process.env.NODE_ENV !== "production") {
@@ -145,44 +142,32 @@ export async function sendGuideEmail(input: { to: string; name: string; guideTit
     throw new Error("RESEND_API_KEY no está configurada.");
   }
   const firstName = input.name.trim().split(/\s+/)[0] || input.name;
-  const text = [
-    `Hola, ${firstName}:`,
-    "",
-    `Aquí tienes la guía «${input.guideTitle}»:`,
-    input.downloadUrl,
-    "",
-    "Si al leerla ves alguna tarea que te quita tiempo, respóndenos a este email o escríbenos por WhatsApp al +34 717 12 82 99 y te decimos cómo automatizarla y cuánto costaría, sin compromiso.",
-    "",
-    "Un saludo,",
-    "Javier Andrés",
-    "Yidox Studio · yidox-studio.cloud",
-    ...(input.unsubscribeUrl ? ["", `Recibes este email porque pediste la guía y aceptaste recibir novedades. Para darte de baja: ${input.unsubscribeUrl}`] : []),
-  ].join("\n");
-  const html = `<!DOCTYPE html><html lang="es"><body style="margin:0;background:#f5f3ef;font-family:Arial,Helvetica,sans-serif;color:#1c1c26">
-<div style="max-width:560px;margin:0 auto;padding:32px 20px">
-  <p style="font-size:13px;letter-spacing:.25em;color:#57534e;margin:0 0 24px">YIDOX STUDIO</p>
-  <div style="background:#ffffff;border-radius:16px;padding:32px">
-    <p style="font-size:16px;margin:0 0 16px">Hola, ${escapeHtml(firstName)}:</p>
-    <p style="font-size:16px;line-height:1.6;margin:0 0 24px">Aquí tienes la guía <b>«${escapeHtml(input.guideTitle)}»</b>.</p>
-    <p style="margin:0 0 28px"><a href="${input.downloadUrl}" style="display:inline-block;background:#ff6b4a;color:#1c1c26;font-weight:bold;text-decoration:none;padding:14px 28px;border-radius:999px">Descargar la guía (PDF)</a></p>
-    <p style="font-size:15px;line-height:1.6;color:#57534e;margin:0 0 16px">Si al leerla ves alguna tarea que te quita tiempo, respóndenos a este email o escríbenos por WhatsApp al +34 717 12 82 99 y te decimos cómo automatizarla y cuánto costaría, sin compromiso.</p>
-    <p style="font-size:15px;line-height:1.6;margin:0">Un saludo,<br><b>Javier Andrés</b><br>Yidox Studio</p>
-  </div>
-  <p style="font-size:12px;line-height:1.5;color:#8a857e;margin:20px 0 0">Yidox Studio · Martorell (Barcelona) · <a href="${siteConfig.domain}" style="color:#8a857e">yidox-studio.cloud</a>${
-    input.unsubscribeUrl
-      ? `<br>Recibes este email porque pediste la guía y aceptaste recibir novedades. <a href="${input.unsubscribeUrl}" style="color:#8a857e">Darme de baja</a>.`
-      : ""
-  }</p>
-</div></body></html>`;
+  const template = {
+    firstName,
+    guideTitle: input.guideTitle,
+    pages: input.pages,
+    downloadUrl: input.downloadUrl,
+    unsubscribeUrl: input.unsubscribeUrl,
+    siteUrl: siteConfig.domain,
+    whatsappUrl: `https://wa.me/${siteConfig.contact.phoneHref.replace(/\D/g, "")}?text=${encodeURIComponent("Hola Javier, he descargado la guía de automatización y me gustaría comentarte algo.")}`,
+    bookingUrl: siteConfig.booking.url,
+    linkedinUrl: encodeURI(siteConfig.social.linkedin),
+    instagramUrl: siteConfig.social.instagram,
+    phone: siteConfig.contact.phone,
+    legalHolder: `${siteConfig.legal.holder} (${siteConfig.name})`,
+    legalAddress: siteConfig.legal.address,
+  };
+  // Remitente personal ("Javier de Yidox Studio") con la misma dirección verificada.
+  const address = FROM_EMAIL.match(/<([^>]+)>/)?.[1] ?? FROM_EMAIL;
 
   const resend = new Resend(apiKey);
   const { error } = await resend.emails.send({
-    from: FROM_EMAIL,
+    from: `Javier de Yidox Studio <${address}>`,
     to: input.to,
     replyTo: siteConfig.contact.email,
-    subject: `Tu guía: ${input.guideTitle}`,
-    text,
-    html,
+    subject: guideEmailSubject(firstName),
+    text: guideEmailText(template),
+    html: guideEmailHtml(template),
     ...(input.unsubscribeUrl ? { headers: { "List-Unsubscribe": `<${input.unsubscribeUrl}>` } } : {}),
   });
   if (error) throw new Error(`Resend rechazó el envío: ${error.message}`);

@@ -48,6 +48,7 @@ export async function POST(request: Request) {
       to: data.email,
       name: data.name,
       guideTitle: guide.title,
+      pages: guide.pages,
       downloadUrl: `${base}/guia/descargar?t=${saved.token}`,
       unsubscribeUrl: saved.subscribed ? `${base}/guia/baja?t=${saved.token}` : null,
     });

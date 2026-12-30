@@ -21,6 +21,7 @@ const INSIDE = [
   "Las 10 tareas que más tiempo quitan en una pyme: mensajes, citas, pedidos, presupuestos, facturas, cobros…",
   "Qué pasa hoy y qué cambia al automatizar cada una, con un ejemplo real",
   "Cuánto tiempo te puede devolver cada tarea y cuánto cuesta ponerla en marcha",
+  "Dos casos reales de negocios de Martorell y una tabla con lo que más conviene a cada sector",
   "Una hoja para marcar las tuyas y saber por cuál empezar",
 ];
 

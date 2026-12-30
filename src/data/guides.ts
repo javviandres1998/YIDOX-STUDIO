@@ -16,7 +16,7 @@ export const GUIDES: Guide[] = [
     title: "10 tareas que tu pyme puede automatizar este año",
     description: "Qué se puede automatizar, cuánto tiempo te devuelve cada tarea y cuánto cuesta ponerlo en marcha.",
     file: "/descargas/guia-10-tareas-automatizar-yidox.pdf",
-    pages: 6,
+    pages: 9,
     landing: "/guia-automatizacion",
   },
 ];
