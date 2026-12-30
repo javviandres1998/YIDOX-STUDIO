@@ -483,7 +483,7 @@ Si haces el test «¿Qué necesito?» y nos pides una propuesta, guardamos adem�
 
 No utilizamos cookies de analítica, publicidad ni seguimiento (ver nuestra [Política de Cookies](/cookies)). Por motivos de seguridad, registramos de forma temporal la dirección IP de origen de las solicitudes al formulario de contacto, únicamente para prevenir abuso y spam (limitación de frecuencia de envíos).
 
-Para saber cuántas personas visitan la web contamos las páginas vistas sin cookies y sin guardar tu dirección IP: solo registramos la página, la web desde la que llegas, el tipo de dispositivo y la ciudad aproximada, junto a un identificador anónimo que cambia cada día y que no permite identificarte ni seguirte. Estos datos se borran pasado un año.
+Para saber cuántas personas visitan la web contamos las páginas vistas sin cookies y sin guardar tu dirección IP: solo registramos la página, la web desde la que llegas, el tipo de dispositivo y la ciudad aproximada, junto a un identificador anónimo que cambia cada día y que no permite identificarte ni seguirte. Estos datos se borran pasado un año. Si ese mismo día nos envías una solicitud, haces el test, pides la guía o pulsas el botón de WhatsApp, apuntamos junto a ello desde dónde llegaste a la web (por ejemplo, Google o LinkedIn, y si fue desde una publicación concreta), para saber qué canales nos funcionan. Para esto tampoco usamos cookies.
 
 ## 3. Finalidad del tratamiento
 

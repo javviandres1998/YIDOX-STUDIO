@@ -1,6 +1,7 @@
 import { getDb } from "@/lib/db";
 import { isBot } from "@/lib/analytics";
 import { todayInSpain } from "@/lib/seasons";
+import { visitOrigin } from "@/lib/visit-origin";
 
 const KINDS = new Set(["whatsapp"]);
 
@@ -15,9 +16,10 @@ export async function POST(request: Request) {
     if (!body.kind || !KINDS.has(body.kind)) return new Response(null, { status: 204 });
     const path = typeof body.path === "string" && body.path.startsWith("/") ? body.path.slice(0, 200) : null;
     const db = await getDb();
+    const origin = await visitOrigin(request);
     await db
-      .prepare("INSERT INTO site_events (day, created_at, kind, path) VALUES (?, ?, ?, ?)")
-      .bind(todayInSpain(), Date.now(), body.kind, path)
+      .prepare("INSERT INTO site_events (day, created_at, kind, path, source, campaign) VALUES (?, ?, ?, ?, ?, ?)")
+      .bind(todayInSpain(), Date.now(), body.kind, path, origin.source, origin.campaign)
       .run();
   } catch (error) {
     console.error("[api/event]", error);

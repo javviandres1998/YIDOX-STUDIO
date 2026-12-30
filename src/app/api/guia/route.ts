@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { saveOrigin, visitOrigin } from "@/lib/visit-origin";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { saveGuideRequest } from "@/lib/downloads";
@@ -46,6 +47,10 @@ export async function POST(request: Request) {
   } catch (error) {
     console.error("[api/guia] Error guardando la descarga:", error);
     return NextResponse.json({ error: fmt(t.guideSaveFailed, { email: siteConfig.contact.email }) }, { status: 500 });
+  }
+  if (saved.isNew) {
+    const { ctx } = await getCloudflareContext({ async: true });
+    ctx.waitUntil(visitOrigin(request).then((origin) => saveOrigin("downloads", saved.id, origin)));
   }
 
   const origin = new URL(request.url).origin;

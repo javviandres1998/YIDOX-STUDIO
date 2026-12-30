@@ -30,6 +30,9 @@ export async function moveDownloadToPipelineAction(formData: FormData) {
     ].join("\n"),
   });
   await db.prepare("UPDATE downloads SET lead_id = ?, updated_at = datetime('now') WHERE id = ?").bind(leadId, id).run();
+  if (row.visit_source) {
+    await db.prepare("UPDATE leads SET visit_source = ?, visit_campaign = ? WHERE id = ?").bind(row.visit_source, row.visit_campaign ?? null, leadId).run();
+  }
   revalidatePath("/crm/descargas");
   redirect(`/crm/embudo/${leadId}`);
 }

@@ -8,6 +8,7 @@ import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { getDb } from "@/lib/db";
 import { createOpportunity, findOrCreateClient } from "@/lib/sales-db";
+import { saveOrigin, visitOrigin } from "@/lib/visit-origin";
 import { notify } from "@/lib/push";
 import { sendNewLeadToN8n } from "@/lib/n8n";
 import { sendQuizEmail } from "@/lib/email";
@@ -64,6 +65,7 @@ export async function POST(request: Request) {
     const leadId = await createOpportunity(db, { clientId, interest: result.pack, message, source: "test", lang });
     saved = true;
     const { ctx } = await getCloudflareContext({ async: true });
+    ctx.waitUntil(visitOrigin(request).then((origin) => saveOrigin("leads", leadId, origin)));
     ctx.waitUntil(
       notify({
         title: `Test de la web${lang === "es" ? "" : ` (${lang.toUpperCase()})`}: ${data.company || data.name}`,

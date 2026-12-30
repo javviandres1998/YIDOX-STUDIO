@@ -6,6 +6,7 @@ import { PostEditor } from "@/components/crm/PostEditor";
 import { PostTranslations } from "@/components/crm/PostTranslations";
 import { LinkedinPanel } from "@/components/crm/LinkedinPanel";
 import { linkedinProjectLabel } from "@/lib/blog-n8n";
+import { getCampaignTotals } from "@/lib/visits-db";
 
 export const metadata = { title: "Editar artículo" };
 
@@ -14,7 +15,7 @@ export default async function EditPostPage({ params }: { params: Promise<{ id: s
   const { id } = await params;
   const post = await getPost(Number(id));
   if (!post) notFound();
-  const translations = await getPostTranslations(post.id);
+  const [translations, linkedinTotals] = await Promise.all([getPostTranslations(post.id), getCampaignTotals(post.id)]);
 
   return (
     <>
@@ -46,6 +47,7 @@ export default async function EditPostPage({ params }: { params: Promise<{ id: s
         postedAt={post.linkedin_at ?? null}
         photoIdea={post.linkedin_photo ?? null}
         project={linkedinProjectLabel(post.linkedin_project)}
+        totals={linkedinTotals}
       />
     </>
   );

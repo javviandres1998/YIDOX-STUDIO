@@ -19,10 +19,12 @@ type Props = {
   photoIdea: string | null;
   /** De qué proyecto habla el post (según el turno). */
   project: string | null;
+  /** Lo que ha traído el enlace del post a la web. */
+  totals: { visitors: number; leads: number; downloads: number };
 };
 
 /** Post de LinkedIn de un artículo: lo escribe n8n y Javier lo publica él mismo. */
-export function LinkedinPanel({ postId, published, text, status, postedAt, photoIdea, project }: Props) {
+export function LinkedinPanel({ postId, published, text, status, postedAt, photoIdea, project, totals }: Props) {
   const [draft, setDraft] = useState(text ?? "");
   const [copied, setCopied] = useState(false);
   const [askState, ask, asking] = useActionState<LinkedinState, FormData>(requestLinkedinAction, null);
@@ -70,6 +72,14 @@ export function LinkedinPanel({ postId, published, text, status, postedAt, photo
           <span className="rounded-full bg-crm-warn/15 px-2.5 py-1 text-xs font-semibold text-crm-warn ring-1 ring-inset ring-crm-warn/40">Listo para publicar</span>
         ) : null}
       </div>
+
+      {status === "publicado" ? (
+        <p className="rounded-lg bg-crm-sunken px-4 py-3 text-sm text-crm-text">
+          Desde este post han entrado <strong>{totals.visitors}</strong> {totals.visitors === 1 ? "persona" : "personas"} a la web
+          {totals.leads ? ` · ${totals.leads} ${totals.leads === 1 ? "solicitud" : "solicitudes"}` : ""}
+          {totals.downloads ? ` · ${totals.downloads} ${totals.downloads === 1 ? "guía descargada" : "guías descargadas"}` : ""}.
+        </p>
+      ) : null}
 
       {!published ? (
         <p className="rounded-lg bg-crm-sunken px-4 py-3 text-sm text-crm-muted">Cuando publiques el artículo, aquí aparecerá el post de LinkedIn.</p>

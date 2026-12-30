@@ -17,6 +17,8 @@ export type Download = {
   lead_id: number | null;
   /** Idioma de la web en que la pidió (es, ca o en). */
   lang: string;
+  visit_source?: string | null;
+  visit_campaign?: string | null;
   created_at: string;
   updated_at: string;
 };

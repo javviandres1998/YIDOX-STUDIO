@@ -32,6 +32,9 @@ export type Opportunity = {
   source: string;
   /** Idioma de la web en que llegó (es, ca o en). */
   lang: string;
+  /** De dónde llegó a la web (Google, LinkedIn…) y campaña (p. ej. post-12). */
+  visit_source?: string | null;
+  visit_campaign?: string | null;
   status: string;
   value_once: number;
   value_monthly: number;
@@ -54,7 +57,7 @@ export type Activity = {
 };
 
 const OPPORTUNITY_SELECT = `
-  SELECT l.id, l.client_id, c.name AS client_name, c.contact_name, l.title, l.interest, l.message, l.source, l.lang, l.status,
+  SELECT l.id, l.client_id, c.name AS client_name, c.contact_name, l.title, l.interest, l.message, l.source, l.lang, l.visit_source, l.visit_campaign, l.status,
          l.value_once, l.value_monthly, l.expected_close, l.lost_reason, l.stage_changed_at, l.position, l.created_at, l.updated_at
   FROM leads l JOIN clients c ON c.id = l.client_id`;
 

@@ -251,7 +251,8 @@ export async function sendPostPublishedToN8n(post: PublishedEvent): Promise<bool
         titulo: post.title,
         descripcion: post.description,
         busqueda: post.keyword,
-        url: `${SITE}/blog/${post.slug}`,
+        // Marca invisible para saber en «Visitas» cuánta gente trae este post de LinkedIn.
+        url: `${SITE}/blog/${post.slug}?utm_source=linkedin&utm_campaign=post-${post.postId}`,
         texto: post.body.slice(0, 6000),
         autor: LINKEDIN_AUTHOR,
         protagonista: protagonist(project),

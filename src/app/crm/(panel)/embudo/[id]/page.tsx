@@ -22,6 +22,10 @@ export default async function OpportunityPage({ params }: { params: Promise<{ id
   const lead = await getOpportunity(leadId);
   if (!lead) notFound();
   const db = await getDb();
+  const visitPostId = /^post-(\d+)$/.exec(lead.visit_campaign ?? "")?.[1];
+  const visitPost = visitPostId
+    ? await db.prepare("SELECT title FROM posts WHERE id = ?").bind(Number(visitPostId)).first<{ title: string }>()
+    : null;
   const [client, activities, quotes] = await Promise.all([
     getClient(lead.client_id),
     getActivities(lead.client_id, leadId),
@@ -45,6 +49,12 @@ export default async function OpportunityPage({ params }: { params: Promise<{ id
             <span className="text-crm-muted">
               {leadSource(lead.source)} · {formatDate(lead.created_at)}
             </span>
+            {lead.visit_source ? (
+              <span className="rounded-full bg-indigo-500/10 px-2 py-0.5 text-xs font-semibold text-crm-text ring-1 ring-inset ring-indigo-500/25">
+                Llegó desde {lead.visit_source}
+                {visitPost ? ` · post «${visitPost.title.slice(0, 50)}»` : ""}
+              </span>
+            ) : null}
             {lead.lang && lead.lang !== "es" && (
               <span className="rounded-full bg-sky-500/10 px-2 py-0.5 text-xs font-semibold text-crm-link ring-1 ring-inset ring-sky-500/25">
                 Web en {lead.lang === "en" ? "inglés" : "catalán"}: contéstale en su idioma

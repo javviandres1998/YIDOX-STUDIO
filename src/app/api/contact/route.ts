@@ -9,6 +9,7 @@ import { notify } from "@/lib/push";
 import { INTEREST_OPTIONS } from "@/data/pricing";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { sendNewLeadToN8n } from "@/lib/n8n";
+import { saveOrigin, visitOrigin } from "@/lib/visit-origin";
 import { fmt, toLocale } from "@/i18n/config";
 import { getContent } from "@/i18n/content";
 
@@ -64,6 +65,7 @@ export async function POST(request: Request) {
     saved = true;
     // Aviso al móvil (si está activado) sin hacer esperar a quien envía el formulario.
     const { ctx } = await getCloudflareContext({ async: true });
+    ctx.waitUntil(visitOrigin(request).then((origin) => saveOrigin("leads", leadId, origin)));
     ctx.waitUntil(
       notify({
         title: `Nueva solicitud${lang === "es" ? "" : ` (${lang.toUpperCase()})`}: ${company || name}`,

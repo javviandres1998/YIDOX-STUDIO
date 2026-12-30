@@ -3,17 +3,9 @@ import { getDb } from "@/lib/db";
 import { classifyDevice, classifySource, isBot } from "@/lib/analytics";
 import { todayInSpain } from "@/lib/seasons";
 import { siteConfig } from "@/lib/site-config";
+import { dailyVisitorId, requestIp } from "@/lib/visit-origin";
 
 const RETENTION_DAYS = 400;
-
-async function dailyVisitorId(day: string, ip: string, userAgent: string) {
-  // La "sal" cambia cada día: el mismo visitante no se puede seguir de un día a otro
-  // y, sin la sal secreta, el hash no permite recuperar la IP.
-  const salt = process.env.ANALYTICS_SALT || "yidox";
-  const data = new TextEncoder().encode(`${salt}:${day}:${ip}:${userAgent}`);
-  const digest = await crypto.subtle.digest("SHA-256", data);
-  return Array.from(new Uint8Array(digest).slice(0, 8), (byte) => byte.toString(16).padStart(2, "0")).join("");
-}
 
 /** Cuenta una página vista. Siempre responde 204: nunca molesta a la web. */
 export async function POST(request: Request) {
@@ -24,30 +16,33 @@ export async function POST(request: Request) {
       return new Response(null, { status: 204 });
     }
 
-    const body = (await request.json().catch(() => ({}))) as { path?: string; referrer?: string; utm?: string | null; landing?: boolean };
+    const body = (await request.json().catch(() => ({}))) as { path?: string; referrer?: string; utm?: string | null; campaign?: string | null; landing?: boolean };
     const path = typeof body.path === "string" && body.path.startsWith("/") ? body.path.slice(0, 200) : null;
     if (!path || path.startsWith("/crm") || path.startsWith("/api")) return new Response(null, { status: 204 });
 
     const day = todayInSpain();
-    const ip = request.headers.get("cf-connecting-ip") ?? request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "";
+    const ip = requestIp(request);
+    const landing = body.landing !== false;
+    const campaign = landing && typeof body.campaign === "string" ? body.campaign.replace(/[^\w.-]/g, "").slice(0, 60) || null : null;
     const { cf } = await getCloudflareContext({ async: true });
     const ownHost = siteConfig.domain.replace(/^https?:\/\/(www\.)?/, "");
 
     const db = await getDb();
     await db
-      .prepare("INSERT INTO page_views (day, created_at, path, source, device, country, city, visitor) VALUES (?, ?, ?, ?, ?, ?, ?, ?)")
+      .prepare("INSERT INTO page_views (day, created_at, path, source, device, country, city, visitor, campaign) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)")
       .bind(
         day,
         Date.now(),
         path,
         // La procedencia solo cuenta en la primera página de la visita; al navegar por dentro no hay origen.
-        body.landing === false
+        !landing
           ? null
           : classifySource(typeof body.referrer === "string" ? body.referrer : "", typeof body.utm === "string" ? body.utm : null, ownHost),
         classifyDevice(userAgent),
         (cf?.country as string | undefined) ?? null,
         (cf?.city as string | undefined) ?? null,
-        await dailyVisitorId(day, ip, userAgent)
+        await dailyVisitorId(day, ip, userAgent),
+        campaign
       )
       .run();
 

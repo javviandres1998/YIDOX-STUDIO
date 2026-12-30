@@ -17,7 +17,7 @@ export function PageViewTracker() {
     const landing = lastTracked.current === null;
     const referrer = landing ? document.referrer : "";
     lastTracked.current = pathname;
-    const body = JSON.stringify({ path: pathname, referrer, landing, utm: params.get("utm_source") });
+    const body = JSON.stringify({ path: pathname, referrer, landing, utm: params.get("utm_source"), campaign: params.get("utm_campaign") });
     if (!navigator.sendBeacon?.("/api/track", new Blob([body], { type: "application/json" }))) {
       fetch("/api/track", { method: "POST", body, keepalive: true, headers: { "content-type": "application/json" } }).catch(() => {});
     }
