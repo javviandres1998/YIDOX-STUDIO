@@ -21,6 +21,7 @@ export const QUOTE_STATUSES = [
 /** Cómo llegó la oportunidad. */
 export const LEAD_SOURCES = [
   { id: "web", label: "Formulario web" },
+  { id: "test", label: "Test de la web" },
   { id: "llamada", label: "Llamada" },
   { id: "whatsapp", label: "WhatsApp" },
   { id: "visita", label: "Visita" },

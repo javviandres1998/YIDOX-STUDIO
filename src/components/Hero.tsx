@@ -80,6 +80,12 @@ export function Hero() {
               Webs desde <span className="font-semibold text-brand-ink">{formatEuros(web.priceFrom)}</span> · Web + CRM desde{" "}
               <span className="font-semibold text-brand-ink">{formatEuros(webCrm.priceFrom)}</span>
             </p>
+            <Link
+              href="/que-necesito"
+              className="mt-2 text-sm font-medium text-brand-ink underline decoration-brand-coral decoration-2 underline-offset-4 hover:text-brand-indigo-deep"
+            >
+              ¿No sabes qué necesitas? Haz el test en 1 minuto
+            </Link>
           </motion.div>
         </div>
 

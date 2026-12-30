@@ -16,6 +16,8 @@ const PAGE_NAMES: Record<string, string> = {
   "/aviso-legal": "Aviso legal",
   "/privacidad": "Privacidad",
   "/cookies": "Cookies",
+  "/que-necesito": "Test «¿Qué necesito?»",
+  "/blog": "Blog",
   ...Object.fromEntries(sectors.map((sector) => [`/sectores/${sector.slug}`, `Sector: ${sector.name}`])),
   ...Object.fromEntries(clientCases.map((item) => [`/casos/${item.slug}`, `Caso: ${item.client}`])),
 };
@@ -88,8 +90,9 @@ export default async function VisitsPage({ searchParams }: { searchParams: Promi
   const cards = [
     { label: "Visitantes", value: stats.visitors, note: change === null ? "sin datos del periodo anterior" : `${change >= 0 ? "+" : ""}${change}% vs. periodo anterior`, accent: "text-crm-link" },
     { label: "Páginas vistas", value: stats.views, note: stats.visitors ? `${(stats.views / stats.visitors).toFixed(1).replace(".", ",")} por visitante` : "", accent: "text-crm-text" },
-    { label: "Solicitudes por la web", value: stats.leads, note: `${conversion}% de los visitantes`, accent: "text-brand-accent" },
-    { label: "Hoy", value: stats.today, note: "visitantes", accent: "text-crm-positive" },
+    { label: "Solicitudes por la web", value: stats.leads, note: `${conversion}% de los visitantes (formulario y test)`, accent: "text-brand-accent" },
+    { label: "Clics en WhatsApp", value: stats.whatsapp, note: stats.visitors ? `${((stats.whatsapp / stats.visitors) * 100).toFixed(1).replace(".", ",")}% de los visitantes` : "botón verde de la web", accent: "text-crm-positive" },
+    { label: "Hoy", value: stats.today, note: "visitantes", accent: "text-crm-text" },
   ];
 
   return (
@@ -112,7 +115,7 @@ export default async function VisitsPage({ searchParams }: { searchParams: Promi
         }
       />
 
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-5 [&>*]:min-w-0">
         {cards.map((card) => (
           <div key={card.label} className="crm-card">
             <p className="text-sm text-crm-muted">{card.label}</p>

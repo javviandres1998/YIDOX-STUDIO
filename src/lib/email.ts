@@ -104,3 +104,25 @@ export async function sendReviewRequestEmail(to: string, contactName: string | n
   });
   if (error) throw new Error(`Resend rechazó el envío: ${error.message}`);
 }
+
+/** Aviso de una solicitud que llega por el test «¿Qué necesito?» (texto plano). */
+export async function sendQuizEmail(input: { name: string; email: string; phone?: string; company?: string; recommendation: string; message: string }) {
+  const apiKey = process.env.RESEND_API_KEY;
+  if (!apiKey) throw new Error("RESEND_API_KEY no está configurada.");
+  const resend = new Resend(apiKey);
+  const { error } = await resend.emails.send({
+    from: FROM_EMAIL,
+    to: TO_EMAIL,
+    replyTo: input.email,
+    subject: `Test de la web: ${input.company || input.name} · ${input.recommendation}`,
+    text: [
+      `Nombre: ${input.name}`,
+      `Email: ${input.email}`,
+      `Teléfono: ${input.phone || "No indicado"}`,
+      `Empresa: ${input.company || "No especificada"}`,
+      "",
+      input.message,
+    ].join("\n"),
+  });
+  if (error) throw new Error(`Resend rechazó el envío: ${error.message}`);
+}

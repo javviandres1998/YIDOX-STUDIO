@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Eyebrow } from "@/components/Eyebrow";
 import { RevealOnScroll } from "@/components/RevealOnScroll";
 import { formatEuros, pricingPlans } from "@/data/pricing";
@@ -48,6 +49,12 @@ export function Pricing({ discounts }: PricingProps = {}) {
               Reserva una llamada gratis
             </a>
             .
+          </p>
+          <p className="mx-auto mt-4 text-sm text-brand-muted">
+            ¿No tienes claro cuál es el tuyo?{" "}
+            <Link href="/que-necesito" className="font-medium text-brand-ink underline decoration-brand-coral decoration-2 underline-offset-4 hover:text-brand-indigo-deep">
+              Haz el test «¿Qué necesito?»
+            </Link>
           </p>
         </RevealOnScroll>
 

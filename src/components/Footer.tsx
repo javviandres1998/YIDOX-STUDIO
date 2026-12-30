@@ -90,6 +90,7 @@ export function Footer() {
               <li><Link href="/automatizaciones" className="transition-colors hover:text-brand-ink">Automatizaciones reales</Link></li>
               <li><Link href="/blog" className="transition-colors hover:text-brand-ink">Blog</Link></li>
               <li><Link href="/#precios" className="transition-colors hover:text-brand-ink">Precios</Link></li>
+              <li><Link href="/que-necesito" className="transition-colors hover:text-brand-ink">¿Qué necesito? (test)</Link></li>
               <li><Link href="/#contacto" className="transition-colors hover:text-brand-ink">Contacto</Link></li>
             </ul>
           </div>

@@ -5,6 +5,8 @@ import { useReducedMotion } from "framer-motion";
 import { SeasonEffect } from "@/components/site/SeasonEffect";
 import { EFFECTS, type ActiveSeason, type EffectId } from "@/lib/seasons";
 import type { BlackFridayDiscounts, OfferSetting } from "@/data/home-sections";
+import { WhatsappIcon } from "@/components/site/WhatsappIcon";
+import { trackWhatsappClick, whatsappUrl } from "@/lib/whatsapp";
 
 type SiteState = {
   offer: OfferSetting | null;
@@ -16,8 +18,8 @@ const EFFECT_OFF_KEY = "yx-effect-off";
 const OFFER_OFF_KEY = "yx-offer-off";
 
 /**
- * Extras de la web que se controlan desde el CRM: la oferta del momento y el
- * efecto de la fecha especial. Se piden al cargar para que las páginas sigan
+ * Extras de la web: el botón de WhatsApp y, controlados desde el CRM, la oferta
+ * del momento y el efecto de la fecha especial. Se piden al cargar para que las páginas sigan
  * siendo estáticas. Con `?tema=nieve` (o cualquier efecto) se ve una vista previa.
  */
 export function SiteExtras() {
@@ -47,7 +49,23 @@ export function SiteExtras() {
     };
   }, []);
 
-  if (!state) return null;
+  const whatsappButton = (raised: boolean) => (
+    <a
+      href={whatsappUrl()}
+      target="_blank"
+      rel="noopener noreferrer"
+      onClick={trackWhatsappClick}
+      aria-label="Escríbenos por WhatsApp"
+      title="Escríbenos por WhatsApp"
+      className={`yx-no-print fixed right-4 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-lg shadow-black/20 ring-1 ring-black/5 transition-[transform,bottom] duration-200 hover:scale-105 sm:right-6 ${
+        raised ? "bottom-20 lg:bottom-6" : "bottom-4 sm:bottom-6"
+      }`}
+    >
+      <WhatsappIcon className="h-7 w-7" />
+    </a>
+  );
+
+  if (!state) return whatsappButton(false);
 
   const { season, discounts } = state;
   const bestDiscount = discounts ? Math.max(...Object.values(discounts)) : 0;
@@ -59,9 +77,12 @@ export function SiteExtras() {
 
   const showEffect = season && !effectOff && !reduceMotion;
 
+  const offerVisible = Boolean(offer && !offerOff);
+
   return (
     <>
       {showEffect && <SeasonEffect effect={season.effect} />}
+      {whatsappButton(offerVisible)}
 
       <div className="yx-no-print pointer-events-none fixed inset-x-0 bottom-4 z-50 flex flex-col items-center gap-2 px-4">
         {offer && !offerOff && (
@@ -98,7 +119,7 @@ export function SiteExtras() {
             localStorage.setItem(EFFECT_OFF_KEY, season.slug);
             setEffectOff(true);
           }}
-          className="yx-no-print fixed bottom-4 right-4 z-50 hidden rounded-full bg-white/80 px-3 py-1.5 text-xs text-brand-muted shadow ring-1 ring-black/10 backdrop-blur hover:text-brand-ink sm:block"
+          className="yx-no-print fixed bottom-6 left-6 z-50 hidden rounded-full bg-white/95 px-3 py-1.5 text-xs text-brand-muted shadow ring-1 ring-black/10 hover:text-brand-ink sm:block"
         >
           Quitar efecto
         </button>

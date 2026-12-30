@@ -18,6 +18,7 @@ export type VisitStats = {
   views: number;
   previousVisitors: number;
   leads: number;
+  whatsapp: number;
   today: number;
   daily: { day: string; visitors: number; views: number }[];
   pages: Breakdown;
@@ -45,7 +46,7 @@ export async function getVisitStats(days: number): Promise<VisitStats> {
       .all<{ label: string; visitors: number; views: number }>()
       .then((result) => result.results);
 
-  const [totals, previous, today, daily, pages, sources, devices, places, leads] = await Promise.all([
+  const [totals, previous, today, daily, pages, sources, devices, places, leads, whatsapp] = await Promise.all([
     db
       .prepare("SELECT COUNT(DISTINCT day || visitor) AS visitors, COUNT(*) AS views FROM page_views WHERE day BETWEEN ? AND ?")
       .bind(start, end)
@@ -64,9 +65,14 @@ export async function getVisitStats(days: number): Promise<VisitStats> {
     breakdown("device", 3),
     breakdown("CASE WHEN city IS NOT NULL THEN city || ' (' || COALESCE(country, '?') || ')' ELSE country END"),
     db
-      .prepare("SELECT COUNT(*) AS total FROM leads WHERE source = 'web' AND date(created_at) BETWEEN ? AND ?")
+      .prepare("SELECT COUNT(*) AS total FROM leads WHERE source IN ('web', 'test') AND date(created_at) BETWEEN ? AND ?")
       .bind(start, end)
       .first<{ total: number }>(),
+    db
+      .prepare("SELECT COUNT(*) AS total FROM site_events WHERE kind = 'whatsapp' AND day BETWEEN ? AND ?")
+      .bind(start, end)
+      .first<{ total: number }>()
+      .catch(() => null),
   ]);
 
   const byDay = new Map(daily.results.map((row) => [row.day, row]));
@@ -83,6 +89,7 @@ export async function getVisitStats(days: number): Promise<VisitStats> {
     views: totals?.views ?? 0,
     previousVisitors: previous?.visitors ?? 0,
     leads: leads?.total ?? 0,
+    whatsapp: whatsapp?.total ?? 0,
     today: today?.visitors ?? 0,
     daily: filled,
     pages,
