@@ -1,7 +1,7 @@
 import { siteConfig } from "@/lib/site-config";
 import type { Automation } from "@/data/automations";
 
-export function buildOrganizationJsonLd() {
+export function buildOrganizationJsonLd(description: string = siteConfig.description) {
   const sameAs: string[] = [siteConfig.social.linkedin, siteConfig.social.instagram];
 
   return {
@@ -10,7 +10,7 @@ export function buildOrganizationJsonLd() {
     name: siteConfig.name,
     url: siteConfig.domain,
     logo: `${siteConfig.domain}/yidox_studio_logo.svg`,
-    description: siteConfig.description,
+    description,
     email: siteConfig.contact.email,
     address: {
       "@type": "PostalAddress",
@@ -22,7 +22,7 @@ export function buildOrganizationJsonLd() {
   };
 }
 
-export function buildServiceJsonLd(automation: Pick<Automation, "title" | "description" | "slug">) {
+export function buildServiceJsonLd(automation: Pick<Automation, "title" | "description" | "slug">, pageUrl = `${siteConfig.domain}/automatizaciones`) {
   return {
     "@context": "https://schema.org",
     "@type": "Service",
@@ -35,7 +35,7 @@ export function buildServiceJsonLd(automation: Pick<Automation, "title" | "descr
       url: siteConfig.domain,
     },
     areaServed: "ES",
-    url: `${siteConfig.domain}/automatizaciones#automatizaciones-${automation.slug}`,
+    url: `${pageUrl}#automatizaciones-${automation.slug}`,
   };
 }
 

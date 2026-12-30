@@ -28,6 +28,8 @@ export default async function DownloadsPage() {
               Ver la página de la guía
             </Link>
             {subscribers > 0 && (
+              // Es una descarga (CSV), no una página: enlace normal a propósito.
+              // eslint-disable-next-line @next/next/no-html-link-for-pages
               <a href="/crm/descargas/exportar" className="crm-btn">
                 Descargar suscriptores (CSV)
               </a>
@@ -69,6 +71,9 @@ export default async function DownloadsPage() {
                       <Pill label="Abrió la guía" className="bg-emerald-500/10 text-crm-positive ring-emerald-500/25" />
                     ) : (
                       <Pill label="Aún no la ha abierto" className="bg-crm-sunken text-crm-muted ring-crm-line" />
+                    )}
+                    {row.lang && row.lang !== "es" && (
+                      <Pill label={`La pidió en ${row.lang === "en" ? "inglés" : "catalán"}`} className="bg-sky-500/10 text-crm-link ring-sky-500/25" />
                     )}
                     {row.unsubscribed_at ? (
                       <Pill label="Se dio de baja" className="bg-crm-sunken text-crm-muted ring-crm-line" />

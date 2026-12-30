@@ -2,7 +2,10 @@
 
 import Link from "next/link";
 import { useId, useRef, useState, type FormEvent } from "react";
-import { QUIZ_QUESTIONS, recommend, type QuizAnswers } from "@/data/quiz";
+import { recommend, type QuizAnswers, type QuizQuestion, type QuizText } from "@/data/quiz";
+import type { PricingPlan } from "@/data/pricing";
+import { fmt, formatMonthly, formatPrice, localePath, type Locale } from "@/i18n/config";
+import type { UiText } from "@/i18n/ui";
 import { siteConfig } from "@/lib/site-config";
 import { trackWhatsappClick, whatsappUrl } from "@/lib/whatsapp";
 import { WhatsappIcon } from "@/components/site/WhatsappIcon";
@@ -14,7 +17,19 @@ const EMPTY: Draft = { sector: "", web: "", pains: [], team: "", timing: "" };
 const inputClass =
   "mt-2 w-full rounded-lg border border-black/15 bg-brand-surface px-4 py-3 text-sm outline-none transition-colors focus:border-brand-indigo";
 
-export function Quiz() {
+type QuizProps = {
+  lang: Locale;
+  questions: QuizQuestion[];
+  quizText: QuizText;
+  plans: PricingPlan[];
+  t: UiText["quiz"];
+  common: UiText["common"];
+  maintenance: string;
+};
+
+export function Quiz({ lang, questions, quizText, plans, t, common, maintenance }: QuizProps) {
+  const QUIZ_QUESTIONS = questions;
+  const href = (path: string) => localePath(lang, path);
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState<Draft>(EMPTY);
   const [form, setForm] = useState({ name: "", email: "", phone: "", company: "", comment: "", website: "" });
@@ -56,13 +71,19 @@ export function Quiz() {
     goTo(0);
   };
 
-  const result = finished ? recommend(answers as QuizAnswers) : null;
+  const result = finished
+    ? recommend(answers as QuizAnswers, {
+        text: quizText,
+        plans,
+        format: { price: (value) => formatPrice(value, lang), monthly: (value) => formatMonthly(value, lang) },
+      })
+    : null;
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const nextErrors: Record<string, string> = {};
-    if (form.name.trim().length < 2) nextErrors.name = "Escribe tu nombre.";
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) nextErrors.email = "Introduce un email válido.";
+    if (form.name.trim().length < 2) nextErrors.name = common.errorName;
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) nextErrors.email = common.errorEmail;
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length) return;
 
@@ -72,16 +93,16 @@ export function Quiz() {
       const response = await fetch("/api/quiz", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ ...form, answers }),
+        body: JSON.stringify({ ...form, answers, lang }),
       });
       if (!response.ok) {
         const data = (await response.json().catch(() => null)) as { error?: string } | null;
-        throw new Error(data?.error ?? "No hemos podido enviar tus datos.");
+        throw new Error(data?.error ?? t.error);
       }
       setStatus("success");
     } catch (error) {
       setStatus("error");
-      setFormError(error instanceof Error ? error.message : "No hemos podido enviar tus datos.");
+      setFormError(error instanceof Error ? error.message : t.error);
     }
   }
 
@@ -90,12 +111,10 @@ export function Quiz() {
       {!finished ? (
         <div className="rounded-3xl border border-black/10 bg-brand-surface p-6 shadow-sm sm:p-10">
           <div className="flex items-center justify-between gap-4 text-sm text-brand-muted">
-            <span>
-              Pregunta {step + 1} de {total}
-            </span>
+            <span>{fmt(t.progress, { step: step + 1, total })}</span>
             {step > 0 && (
               <button type="button" onClick={() => goTo(step - 1)} className="font-medium text-brand-ink hover:text-brand-indigo-deep">
-                ← Atrás
+                {t.back}
               </button>
             )}
           </div>
@@ -149,7 +168,7 @@ export function Quiz() {
                 onClick={() => goTo(step + 1)}
                 className="rounded-full bg-brand-accent px-8 py-3 text-sm font-semibold text-brand-ink transition-colors hover:bg-brand-accent-dark disabled:cursor-not-allowed disabled:opacity-40"
               >
-                Siguiente
+                {t.next}
               </button>
             </div>
           )}
@@ -158,17 +177,17 @@ export function Quiz() {
         result && (
           <div className="grid gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] [&>*]:min-w-0">
             <section className="rounded-3xl bg-brand-ink p-7 text-brand-paper shadow-2xl shadow-brand-indigo/20 sm:p-10">
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-accent">Te recomendamos</p>
+              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-accent">{t.recommend}</p>
               <h2 className="mt-3 text-balance font-heading text-3xl font-medium sm:text-4xl">{result.name}</h2>
-              <p className="mt-4 text-sm text-brand-paper/70">desde</p>
+              <p className="mt-4 text-sm text-brand-paper/70">{common.from}</p>
               <p className="font-heading text-5xl font-medium tracking-tight">{result.price}</p>
               <p className="mt-2 text-sm text-brand-paper/80">
                 {result.monthly ? (
                   <>
-                    + <span className="font-semibold text-brand-paper">{result.monthly}</span> de mantenimiento el primer año · sin IVA
+                    + <span className="font-semibold text-brand-paper">{result.monthly}</span> {maintenance} · {common.noVat}
                   </>
                 ) : (
-                  "Precio sin IVA. Te damos el precio cerrado antes de empezar."
+                  t.noMonthly
                 )}
               </p>
               <p className="mt-6 text-pretty leading-relaxed text-brand-paper/90">{result.summary}</p>
@@ -182,15 +201,15 @@ export function Quiz() {
               </ul>
               <div className="mt-8 flex flex-wrap gap-x-6 gap-y-3 text-sm">
                 {result.sectorSlug && (
-                  <Link href={`/sectores/${result.sectorSlug}`} className="font-medium text-brand-paper underline decoration-brand-accent decoration-2 underline-offset-4">
-                    Ver ejemplos de tu sector
+                  <Link href={href(`/sectores/${result.sectorSlug}`)} className="font-medium text-brand-paper underline decoration-brand-accent decoration-2 underline-offset-4">
+                    {t.sectorExamples}
                   </Link>
                 )}
-                <Link href="/#precios" className="font-medium text-brand-paper underline decoration-white/30 decoration-2 underline-offset-4">
-                  Comparar todos los packs
+                <Link href={href("/#precios")} className="font-medium text-brand-paper underline decoration-white/30 decoration-2 underline-offset-4">
+                  {t.comparePacks}
                 </Link>
                 <button type="button" onClick={restart} className="font-medium text-brand-paper/70 hover:text-brand-paper">
-                  Repetir el test
+                  {t.restart}
                 </button>
               </div>
             </section>
@@ -199,20 +218,20 @@ export function Quiz() {
               {status === "success" ? (
                 <div role="status" className="flex h-full flex-col justify-center">
                   <p className="text-4xl" aria-hidden="true">✓</p>
-                  <h2 className="mt-4 font-heading text-2xl font-medium">¡Recibido!</h2>
+                  <h2 className="mt-4 font-heading text-2xl font-medium">{t.received}</h2>
                   <p className="mt-3 text-pretty leading-relaxed text-brand-muted">
-                    Te respondemos en menos de 24-48 horas laborables con una propuesta para tu caso. Si lo prefieres, escríbenos ya por WhatsApp.
+                    {t.receivedText}
                   </p>
                 </div>
               ) : (
                 <>
-                  <h2 className="font-heading text-2xl font-medium">¿Te lo preparamos?</h2>
+                  <h2 className="font-heading text-2xl font-medium">{t.formTitle}</h2>
                   <p className="mt-2 text-pretty text-sm leading-relaxed text-brand-muted">
-                    Déjanos tus datos y te enviamos una propuesta con el precio cerrado para tu negocio. Sin compromiso.
+                    {t.formLead}
                   </p>
                   <form onSubmit={handleSubmit} noValidate className="relative mt-6 flex flex-col gap-4">
                     <div className="absolute left-[-9999px] top-auto h-px w-px overflow-hidden" aria-hidden="true">
-                      <label htmlFor={`${formId}-website`}>Deja este campo vacío</label>
+                      <label htmlFor={`${formId}-website`}>{common.honeypot}</label>
                       <input
                         id={`${formId}-website`}
                         type="text"
@@ -223,32 +242,32 @@ export function Quiz() {
                       />
                     </div>
                     <div>
-                      <label htmlFor={`${formId}-name`} className="text-sm font-medium">Nombre</label>
+                      <label htmlFor={`${formId}-name`} className="text-sm font-medium">{common.name}</label>
                       <input id={`${formId}-name`} name="name" autoComplete="name" value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} className={inputClass} aria-invalid={Boolean(errors.name)} />
                       {errors.name && <p className="mt-1 text-xs text-red-600">{errors.name}</p>}
                     </div>
                     <div>
-                      <label htmlFor={`${formId}-email`} className="text-sm font-medium">Email</label>
+                      <label htmlFor={`${formId}-email`} className="text-sm font-medium">{common.email}</label>
                       <input id={`${formId}-email`} name="email" type="email" autoComplete="email" value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} className={inputClass} aria-invalid={Boolean(errors.email)} />
                       {errors.email && <p className="mt-1 text-xs text-red-600">{errors.email}</p>}
                     </div>
                     <div className="grid gap-4 sm:grid-cols-2">
                       <div>
                         <label htmlFor={`${formId}-phone`} className="text-sm font-medium">
-                          Teléfono <span className="text-brand-muted">(opcional)</span>
+                          {common.phone} <span className="text-brand-muted">{common.optional}</span>
                         </label>
                         <input id={`${formId}-phone`} name="phone" type="tel" autoComplete="tel" value={form.phone} onChange={(event) => setForm({ ...form, phone: event.target.value })} className={inputClass} />
                       </div>
                       <div>
                         <label htmlFor={`${formId}-company`} className="text-sm font-medium">
-                          Empresa <span className="text-brand-muted">(opcional)</span>
+                          {common.company} <span className="text-brand-muted">{common.optional}</span>
                         </label>
                         <input id={`${formId}-company`} name="company" autoComplete="organization" value={form.company} onChange={(event) => setForm({ ...form, company: event.target.value })} className={inputClass} />
                       </div>
                     </div>
                     <div>
                       <label htmlFor={`${formId}-comment`} className="text-sm font-medium">
-                        ¿Algo más que debamos saber? <span className="text-brand-muted">(opcional)</span>
+                        {t.comment} <span className="text-brand-muted">{common.optional}</span>
                       </label>
                       <textarea id={`${formId}-comment`} name="comment" rows={3} value={form.comment} onChange={(event) => setForm({ ...form, comment: event.target.value })} className={inputClass} />
                     </div>
@@ -262,11 +281,11 @@ export function Quiz() {
                       disabled={status === "submitting"}
                       className="rounded-full bg-brand-accent px-8 py-3.5 text-sm font-semibold text-brand-ink shadow-lg shadow-brand-coral/25 transition-colors hover:bg-brand-accent-dark disabled:opacity-60"
                     >
-                      {status === "submitting" ? "Enviando…" : "Quiero mi propuesta"}
+                      {status === "submitting" ? common.sending : t.submit}
                     </button>
                     <p className="text-xs leading-relaxed text-brand-muted">
-                      Usamos tus datos solo para responderte.{" "}
-                      <Link href="/privacidad" className="underline underline-offset-2">Política de privacidad</Link>.
+                      {t.privacyNote}{" "}
+                      <Link href={href("/privacidad")} className="underline underline-offset-2">{common.privacyPolicy}</Link>.
                     </p>
                   </form>
                 </>
@@ -274,14 +293,14 @@ export function Quiz() {
 
               <div className="mt-6 flex flex-col gap-3 border-t border-black/10 pt-6">
                 <a
-                  href={whatsappUrl(`Hola, he hecho el test de vuestra web y me sale «${result.name}». Me gustaría más información.`)}
+                  href={whatsappUrl(fmt(t.whatsappMessage, { name: result.name }))}
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={trackWhatsappClick}
                   className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-[#25D366] px-5 py-3 text-sm font-semibold text-white transition-opacity hover:opacity-90"
                 >
                   <WhatsappIcon className="h-5 w-5" />
-                  Escríbenos por WhatsApp
+                  {common.whatsappCta}
                 </a>
                 <a
                   href={siteConfig.booking.url}
@@ -289,7 +308,7 @@ export function Quiz() {
                   rel="noopener noreferrer"
                   className="inline-flex flex-1 items-center justify-center rounded-full border border-black/20 px-5 py-3 text-sm font-semibold text-brand-ink transition-colors hover:border-brand-indigo-deep"
                 >
-                  Reservar una llamada
+                  {common.bookCall}
                 </a>
               </div>
             </section>

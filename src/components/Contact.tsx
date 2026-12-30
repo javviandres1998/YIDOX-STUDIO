@@ -4,12 +4,26 @@ import { useEffect, useId, useState, type FormEvent } from "react";
 import { Eyebrow } from "@/components/Eyebrow";
 import { RevealOnScroll } from "@/components/RevealOnScroll";
 import { siteConfig } from "@/lib/site-config";
-import { INTEREST_OPTIONS, INTEREST_VALUES, SELECT_PLAN_EVENT, type Interest } from "@/data/pricing";
+import { INTEREST_VALUES, SELECT_PLAN_EVENT, type Interest, type PricingPlan } from "@/data/pricing";
 import { contactFormDefaultValues, contactFormSchema, type ContactFormValues } from "@/lib/validation";
+import { fmt, formatPrice, type Locale } from "@/i18n/config";
+import type { UiText } from "@/i18n/ui";
+
+type ContactProps = {
+  lang: Locale;
+  t: UiText["contact"];
+  common: UiText["common"];
+  plans: PricingPlan[];
+};
 
 type Status = "idle" | "submitting" | "success" | "error";
 
-export function Contact() {
+export function Contact({ lang, t, common, plans }: ContactProps) {
+  const interestOptions = [
+    { value: "", label: t.interestUnknown },
+    ...plans.map((plan) => ({ value: plan.id, label: fmt(t.interestPlan, { name: plan.name, price: formatPrice(plan.priceFrom, lang) }) })),
+    { value: "automatizacion", label: t.interestAutomation },
+  ];
   const [values, setValues] = useState<ContactFormValues>(contactFormDefaultValues);
   const [fieldErrors, setFieldErrors] = useState<Partial<Record<keyof ContactFormValues, string>>>({});
   const [status, setStatus] = useState<Status>("idle");
@@ -41,9 +55,17 @@ export function Contact() {
     const result = contactFormSchema.safeParse(values);
     if (!result.success) {
       const errors: Partial<Record<keyof ContactFormValues, string>> = {};
+      // Mensajes en el idioma de la página (los del esquema están en español).
+      const messageFor = (key: keyof ContactFormValues, code: string) => {
+        if (code === "too_big") return t.errorTooLong;
+        if (key === "name") return t.errorName;
+        if (key === "email") return common.errorEmail;
+        if (key === "message") return t.errorMessage;
+        return t.errorTooLong;
+      };
       for (const issue of result.error.issues) {
         const key = issue.path[0] as keyof ContactFormValues;
-        if (!errors[key]) errors[key] = issue.message;
+        if (!errors[key]) errors[key] = messageFor(key, issue.code);
       }
       setFieldErrors(errors);
       return;
@@ -54,12 +76,12 @@ export function Contact() {
       const response = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(result.data),
+        body: JSON.stringify({ ...result.data, lang }),
       });
 
       if (!response.ok) {
         const data = (await response.json().catch(() => null)) as { error?: string } | null;
-        setFormError(data?.error ?? "No hemos podido enviar tu mensaje. Inténtalo de nuevo.");
+        setFormError(data?.error ?? t.error);
         setStatus("error");
         return;
       }
@@ -67,7 +89,7 @@ export function Contact() {
       setStatus("success");
       setValues(contactFormDefaultValues);
     } catch {
-      setFormError("No hemos podido enviar tu mensaje. Comprueba tu conexión e inténtalo de nuevo.");
+      setFormError(t.networkError);
       setStatus("error");
     }
   }
@@ -76,18 +98,17 @@ export function Contact() {
     <section id="contacto" className="bg-brand-paper px-6 py-24 sm:py-32">
       <div className="mx-auto grid max-w-6xl grid-cols-1 gap-16 lg:grid-cols-2">
         <RevealOnScroll>
-          <Eyebrow>Contacto</Eyebrow>
+          <Eyebrow>{t.eyebrow}</Eyebrow>
           <h2 className="mt-4 text-pretty font-heading text-3xl font-medium leading-tight sm:text-4xl">
-            Hablemos de tu negocio
+            {t.title}
           </h2>
           <p className="mt-6 max-w-md text-pretty text-base leading-relaxed text-brand-muted">
-            Cuéntanos qué te gustaría automatizar o qué proceso te quita más tiempo. Te
-            responderemos en menos de 24-48 horas laborables.
+            {t.lead}
           </p>
 
           <dl className="mt-10 flex flex-col gap-4 text-sm">
             <div className="flex items-center gap-3">
-              <dt className="w-24 flex-none font-medium text-brand-ink">Email</dt>
+              <dt className="w-24 flex-none font-medium text-brand-ink">{common.email}</dt>
               <dd>
                 <a href={`mailto:${siteConfig.contact.email}`} className="text-brand-muted hover:text-brand-indigo-deep">
                   {siteConfig.contact.email}
@@ -95,7 +116,7 @@ export function Contact() {
               </dd>
             </div>
             <div className="flex items-center gap-3">
-              <dt className="w-24 flex-none font-medium text-brand-ink">Teléfono</dt>
+              <dt className="w-24 flex-none font-medium text-brand-ink">{common.phone}</dt>
               <dd>
                 {siteConfig.contact.phone ? (
                   <a
@@ -105,18 +126,16 @@ export function Contact() {
                     {siteConfig.contact.phone}
                   </a>
                 ) : (
-                  <span className="text-brand-muted">Próximamente</span>
+                  <span className="text-brand-muted">{t.phoneSoon}</span>
                 )}
               </dd>
             </div>
             <div className="flex items-center gap-3">
-              <dt className="w-24 flex-none font-medium text-brand-ink">Ubicación</dt>
-              <dd className="text-brand-muted">
-                {siteConfig.contact.city}, {siteConfig.contact.country}
-              </dd>
+              <dt className="w-24 flex-none font-medium text-brand-ink">{t.location}</dt>
+              <dd className="text-brand-muted">{t.locationValue}</dd>
             </div>
             <div className="flex items-center gap-3">
-              <dt className="w-24 flex-none font-medium text-brand-ink">LinkedIn</dt>
+              <dt className="w-24 flex-none font-medium text-brand-ink">{t.linkedin}</dt>
               <dd>
                 <a
                   href={siteConfig.social.linkedin}
@@ -124,7 +143,7 @@ export function Contact() {
                   rel="noopener noreferrer"
                   className="text-brand-muted hover:text-brand-indigo-deep"
                 >
-                  Ver perfil
+                  {t.seeProfile}
                 </a>
               </dd>
             </div>
@@ -136,7 +155,7 @@ export function Contact() {
             rel="noopener noreferrer"
             className="mt-8 inline-flex items-center justify-center rounded-full border border-black/20 px-6 py-3 text-sm font-semibold text-brand-ink transition-colors duration-200 hover:border-brand-indigo-deep hover:text-brand-indigo-deep"
           >
-            Reservar una llamada
+            {common.bookCall}
           </a>
         </RevealOnScroll>
 
@@ -149,7 +168,7 @@ export function Contact() {
           >
             {/* Campo honeypot: invisible para personas, tentador para bots. */}
             <div className="absolute left-[-9999px] top-auto h-px w-px overflow-hidden" aria-hidden="true">
-              <label htmlFor={`${formId}-website`}>Deja este campo vacío</label>
+              <label htmlFor={`${formId}-website`}>{common.honeypot}</label>
               <input
                 id={`${formId}-website`}
                 name="website"
@@ -163,7 +182,7 @@ export function Contact() {
 
             <div>
               <label htmlFor={`${formId}-name`} className="text-sm font-medium text-brand-ink">
-                Nombre
+                {common.name}
               </label>
               <input
                 id={`${formId}-name`}
@@ -181,7 +200,7 @@ export function Contact() {
 
             <div>
               <label htmlFor={`${formId}-email`} className="text-sm font-medium text-brand-ink">
-                Email
+                {common.email}
               </label>
               <input
                 id={`${formId}-email`}
@@ -199,7 +218,7 @@ export function Contact() {
 
             <div>
               <label htmlFor={`${formId}-company`} className="text-sm font-medium text-brand-ink">
-                Empresa <span className="text-brand-muted">(opcional)</span>
+                {common.company} <span className="text-brand-muted">{common.optional}</span>
               </label>
               <input
                 id={`${formId}-company`}
@@ -214,7 +233,7 @@ export function Contact() {
 
             <div>
               <label htmlFor={`${formId}-interest`} className="text-sm font-medium text-brand-ink">
-                ¿Qué te interesa?
+                {t.interest}
               </label>
               <div className="relative mt-2">
                 <select
@@ -224,7 +243,7 @@ export function Contact() {
                   onChange={(event) => updateField("interest", event.target.value as Interest)}
                   className="w-full appearance-none rounded-lg border border-black/15 bg-brand-surface px-4 py-3 pr-10 text-sm outline-none transition-colors focus:border-brand-indigo"
                 >
-                  {INTEREST_OPTIONS.map((option) => (
+                  {interestOptions.map((option) => (
                     <option key={option.value} value={option.value}>
                       {option.label}
                     </option>
@@ -245,7 +264,7 @@ export function Contact() {
 
             <div>
               <label htmlFor={`${formId}-message`} className="text-sm font-medium text-brand-ink">
-                Mensaje
+                {t.message}
               </label>
               <textarea
                 id={`${formId}-message`}
@@ -265,13 +284,13 @@ export function Contact() {
               disabled={status === "submitting"}
               className="mt-2 inline-flex items-center justify-center rounded-full bg-brand-accent px-8 py-3 text-sm font-semibold text-brand-ink transition-colors duration-200 hover:bg-brand-accent-dark disabled:cursor-not-allowed disabled:opacity-60"
             >
-              {status === "submitting" ? "Enviando..." : "Enviar mensaje"}
+              {status === "submitting" ? t.submitting : t.submit}
             </button>
 
             <div id={`${formId}-status`} aria-live="polite">
               {status === "success" && (
                 <p className="text-sm text-brand-teal-deep">
-                  Gracias. Hemos recibido tu mensaje y te responderemos en breve.
+                  {t.success}
                 </p>
               )}
               {status === "error" && formError && <p className="text-sm text-red-600">{formError}</p>}

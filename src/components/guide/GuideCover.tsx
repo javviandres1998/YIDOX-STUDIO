@@ -1,5 +1,7 @@
+import type { UiText } from "@/i18n/ui";
+
 /** Portada de la guía dibujada con CSS (sin blur: en iPhone pinta recuadros blancos). */
-export function GuideCover({ className = "" }: { className?: string }) {
+export function GuideCover({ t, className = "" }: { t: UiText["guide"]; className?: string }) {
   return (
     <div
       className={`relative aspect-[210/297] w-full overflow-hidden rounded-2xl bg-brand-ink p-[8%] text-brand-paper shadow-2xl shadow-brand-indigo/25 ring-1 ring-black/10 ${className}`}
@@ -24,12 +26,12 @@ export function GuideCover({ className = "" }: { className?: string }) {
           YIDOX STUDIO
         </div>
         <div>
-          <p className="font-heading text-[0.55rem] font-semibold uppercase tracking-[0.25em] text-brand-accent sm:text-[0.65rem]">Guía gratuita · 2027</p>
+          <p className="font-heading text-[0.55rem] font-semibold uppercase tracking-[0.25em] text-brand-accent sm:text-[0.65rem]">{t.coverEyebrow}</p>
           <p className="mt-3 font-heading text-xl font-medium leading-tight sm:text-3xl">
-            10 tareas que tu pyme puede <span className="text-brand-accent">automatizar</span> este año
+            {t.coverTitleStart} <span className="text-brand-accent">{t.coverTitleAccent}</span> {t.coverTitleEnd}
           </p>
         </div>
-        <p className="text-[0.55rem] text-brand-paper/70 sm:text-[0.65rem]">Javier Andrés · Yidox Studio</p>
+        <p className="text-[0.55rem] text-brand-paper/70 sm:text-[0.65rem]">{t.coverAuthor}</p>
       </div>
     </div>
   );

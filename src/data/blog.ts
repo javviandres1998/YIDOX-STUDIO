@@ -38,10 +38,10 @@ export function wordCount(body: string) {
   return body.trim().split(/\s+/).filter(Boolean).length;
 }
 
-export function formatPostDate(iso: string | null) {
+export function formatPostDate(iso: string | null, locale: string = "es-ES") {
   if (!iso) return "";
   const date = new Date(iso.includes("T") ? iso : `${iso.replace(" ", "T")}Z`);
-  return date.toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Madrid" });
+  return date.toLocaleDateString(locale, { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Madrid" });
 }
 
 export function readingMinutesFromWords(words: number) {

@@ -17,6 +17,7 @@ export type BoardCard = {
   expectedClose: string | null;
   overdue: boolean;
   source: string;
+  lang: string;
 };
 
 type Move = { id: number; status: string; index: number };
@@ -138,7 +139,14 @@ export function PipelineBoard({ cards }: { cards: BoardCard[] }) {
                       }`}
                     >
                       <Link href={`/crm/embudo/${card.id}`} className="block after:absolute after:inset-0" draggable={false}>
-                        <p className="truncate text-sm font-semibold text-crm-text">{card.clientName}</p>
+                        <p className="flex items-center gap-1.5 text-sm font-semibold text-crm-text">
+                          <span className="truncate">{card.clientName}</span>
+                          {card.lang !== "es" && (
+                            <span title={card.lang === "en" ? "Llegó desde la web en inglés" : "Llegó desde la web en catalán"} className="shrink-0 rounded bg-crm-sunken px-1 py-px text-[10px] font-semibold uppercase text-crm-muted ring-1 ring-inset ring-crm-line">
+                              {card.lang}
+                            </span>
+                          )}
+                        </p>
                         <p className="mt-0.5 line-clamp-2 text-[13px] leading-snug text-crm-muted">{card.title}</p>
                       </Link>
                       <div className="mt-3 flex items-end justify-between gap-2">

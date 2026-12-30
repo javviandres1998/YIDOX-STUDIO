@@ -30,6 +30,8 @@ export type Opportunity = {
   interest: string | null;
   message: string | null;
   source: string;
+  /** Idioma de la web en que llegó (es, ca o en). */
+  lang: string;
   status: string;
   value_once: number;
   value_monthly: number;
@@ -52,7 +54,7 @@ export type Activity = {
 };
 
 const OPPORTUNITY_SELECT = `
-  SELECT l.id, l.client_id, c.name AS client_name, c.contact_name, l.title, l.interest, l.message, l.source, l.status,
+  SELECT l.id, l.client_id, c.name AS client_name, c.contact_name, l.title, l.interest, l.message, l.source, l.lang, l.status,
          l.value_once, l.value_monthly, l.expected_close, l.lost_reason, l.stage_changed_at, l.position, l.created_at, l.updated_at
   FROM leads l JOIN clients c ON c.id = l.client_id`;
 
@@ -101,13 +103,15 @@ export async function createOpportunity(
     valueOnce?: number;
     valueMonthly?: number;
     author?: string | null;
+    /** Idioma de la web desde el que llegó (es, ca, en). */
+    lang?: string;
   }
 ): Promise<number> {
   const estimate = estimateFromInterest(input.interest);
   const result = await db
     .prepare(
-      `INSERT INTO leads (client_id, name, email, company, phone, title, interest, message, source, value_once, value_monthly, stage_changed_at, position)
-       SELECT c.id, COALESCE(c.contact_name, c.name), COALESCE(c.email, ''), c.name, c.phone, ?, ?, ?, ?, ?, ?, datetime('now'),
+      `INSERT INTO leads (client_id, name, email, company, phone, title, interest, message, source, value_once, value_monthly, lang, stage_changed_at, position)
+       SELECT c.id, COALESCE(c.contact_name, c.name), COALESCE(c.email, ''), c.name, c.phone, ?, ?, ?, ?, ?, ?, ?, datetime('now'),
               (SELECT COALESCE(MIN(position), 0) - 1 FROM leads WHERE status = 'nuevo')
        FROM clients c WHERE c.id = ?`
     )
@@ -118,6 +122,7 @@ export async function createOpportunity(
       input.source,
       input.valueOnce ?? estimate.once,
       input.valueMonthly ?? estimate.monthly,
+      input.lang ?? "es",
       input.clientId
     )
     .run();

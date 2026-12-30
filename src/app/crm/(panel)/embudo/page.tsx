@@ -48,6 +48,7 @@ export default async function PipelinePage() {
     expectedClose: item.expected_close,
     overdue: Boolean(item.expected_close && item.expected_close < today && (OPEN_STATUSES as readonly string[]).includes(item.status)),
     source: item.source,
+    lang: item.lang ?? "es",
   }));
 
   return (

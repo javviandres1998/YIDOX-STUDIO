@@ -4,22 +4,57 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { YidoxLogo } from "@/components/YidoxLogo";
+import { LOCALES, LOCALE_COOKIE, LOCALE_NAMES, LOCALE_SHORT, localePath, splitLocale, type Locale } from "@/i18n/config";
+import type { UiText } from "@/i18n/ui";
 
-const NAV_LINKS = [
-  { href: "#servicios", label: "Qué hacemos" },
-  { href: "#como-funciona", label: "Cómo funciona" },
-  { href: "#clientes", label: "Clientes" },
-  { href: "#precios", label: "Precios" },
-  { href: "#proceso", label: "Cómo trabajamos" },
+type NavText = UiText["nav"];
+
+const NAV_ITEMS: { href: string; key: keyof NavText; to?: string }[] = [
+  { href: "#servicios", key: "whatWeDo" },
+  { href: "#como-funciona", key: "howItWorks" },
+  { href: "#clientes", key: "clients" },
+  { href: "#precios", key: "pricing" },
+  { href: "#proceso", key: "process" },
   // El blog es una página propia; "#blog" solo sirve para marcarlo al pasar por su sección en la portada.
-  { href: "#blog", label: "Blog", to: "/blog" },
-  { href: "#contacto", label: "Contacto" },
-] as { href: string; label: string; to?: string }[];
+  { href: "#blog", key: "blog", to: "/blog" },
+  { href: "#contacto", key: "contact" },
+];
 
-export function Nav() {
+/** Recuerda el idioma elegido (la portada lo usa para abrirse en él). */
+function rememberLocale(lang: Locale) {
+  document.cookie = `${LOCALE_COOKIE}=${lang}; path=/; max-age=31536000; samesite=lax`;
+}
+
+function LanguageSwitcher({ lang, path, label, className = "" }: { lang: Locale; path: string; label: string; className?: string }) {
+  return (
+    <nav aria-label={label} className={`flex items-center gap-1 text-xs font-semibold ${className}`}>
+      {LOCALES.map((item) => (
+        <a
+          key={item}
+          href={localePath(item, path)}
+          hrefLang={item}
+          lang={item}
+          onClick={() => rememberLocale(item)}
+          aria-current={item === lang ? "true" : undefined}
+          title={LOCALE_NAMES[item]}
+          className={`flex h-8 min-w-8 items-center justify-center rounded-full px-2 transition-colors ${
+            item === lang ? "bg-brand-ink text-brand-paper" : "text-brand-muted hover:text-brand-ink"
+          }`}
+        >
+          <span className="sr-only">{LOCALE_NAMES[item]}</span>
+          <span aria-hidden="true">{LOCALE_SHORT[item]}</span>
+        </a>
+      ))}
+    </nav>
+  );
+}
+
+export function Nav({ lang, t }: { lang: Locale; t: NavText }) {
   const pathname = usePathname();
-  const isHome = pathname === "/";
-  const inBlog = pathname.startsWith("/blog");
+  const path = splitLocale(pathname).path;
+  const isHome = path === "/";
+  const inBlog = path.startsWith("/blog");
+  const NAV_LINKS = NAV_ITEMS.map((item) => ({ href: item.href, label: t[item.key], to: item.to ? localePath(lang, item.to) : undefined }));
   const [activeId, setActiveId] = useState<string>("");
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -30,10 +65,10 @@ export function Nav() {
   const solid = !isHome || scrolled || menuOpen;
   const showLogo = !isHome || !heroLogoVisible;
   // Fuera de la home, los anclajes tienen que volver a la página principal.
-  const anchor = (hash: string) => (isHome ? hash : `/${hash}`);
+  const anchor = (hash: string) => (isHome ? hash : localePath(lang, `/${hash}`));
 
   useEffect(() => {
-    const sections = NAV_LINKS.map((link) => document.getElementById(link.href.slice(1))).filter(
+    const sections = NAV_ITEMS.map((link) => document.getElementById(link.href.slice(1))).filter(
       (el): el is HTMLElement => Boolean(el)
     );
 
@@ -96,7 +131,7 @@ export function Nav() {
         <Link
           href={anchor("#inicio")}
           onClick={() => setMenuOpen(false)}
-          aria-label="Yidox Studio, inicio"
+          aria-label={t.homeLabel}
           aria-hidden={!showLogo}
           tabIndex={showLogo ? 0 : -1}
           // Al ocultarse queda también invisible (visibility): Safari en iPhone dejaba
@@ -110,7 +145,7 @@ export function Nav() {
 
         <ul className="hidden items-center gap-5 lg:flex xl:gap-7">
           {NAV_LINKS.map((link) => {
-            const isActive = (isHome && activeId === link.href.slice(1)) || (link.to === "/blog" && inBlog);
+            const isActive = (isHome && activeId === link.href.slice(1)) || (Boolean(link.to) && inBlog);
             return (
               <li key={link.href}>
                 <a
@@ -132,19 +167,22 @@ export function Nav() {
           })}
         </ul>
 
-        <a
-          href={anchor("#contacto")}
-          className="hidden rounded-full bg-brand-accent px-5 py-2 text-sm font-semibold text-brand-ink transition-colors duration-200 hover:bg-brand-accent-dark lg:inline-flex"
-        >
-          Contacta
-        </a>
+        <div className="hidden items-center gap-3 lg:flex">
+          <LanguageSwitcher lang={lang} path={path} label={t.language} />
+          <a
+            href={anchor("#contacto")}
+            className="rounded-full bg-brand-accent px-5 py-2 text-sm font-semibold text-brand-ink transition-colors duration-200 hover:bg-brand-accent-dark"
+          >
+            {t.contactButton}
+          </a>
+        </div>
 
         <button
           type="button"
           onClick={() => setMenuOpen((open) => !open)}
           aria-expanded={menuOpen}
           aria-controls="mobile-menu"
-          aria-label={menuOpen ? "Cerrar menú" : "Abrir menú"}
+          aria-label={menuOpen ? t.closeMenu : t.openMenu}
           className="flex h-10 w-10 flex-col items-center justify-center gap-1.5 lg:hidden"
         >
           <span
@@ -174,7 +212,7 @@ export function Nav() {
                   href={link.to ?? anchor(link.href)}
                   onClick={() => setMenuOpen(false)}
                   className={`block rounded-lg px-3 py-3 text-base font-medium ${
-                    (isHome && activeId === link.href.slice(1)) || (link.to === "/blog" && inBlog) ? "text-brand-ink" : "text-brand-muted"
+                    (isHome && activeId === link.href.slice(1)) || (Boolean(link.to) && inBlog) ? "text-brand-ink" : "text-brand-muted"
                   }`}
                 >
                   {link.label}
@@ -187,8 +225,9 @@ export function Nav() {
             onClick={() => setMenuOpen(false)}
             className="mt-4 flex items-center justify-center rounded-full bg-brand-accent px-5 py-3 text-sm font-semibold text-brand-ink"
           >
-            Contacta
+            {t.contactButton}
           </a>
+          <LanguageSwitcher lang={lang} path={path} label={t.language} className="mt-5 justify-center" />
         </div>
       )}
     </header>

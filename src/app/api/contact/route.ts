@@ -9,15 +9,21 @@ import { notify } from "@/lib/push";
 import { INTEREST_OPTIONS } from "@/data/pricing";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { sendNewLeadToN8n } from "@/lib/n8n";
+import { fmt, toLocale } from "@/i18n/config";
+import { getContent } from "@/i18n/content";
 
 export async function POST(request: Request) {
   const forwardedFor = request.headers.get("x-forwarded-for");
   const ip = forwardedFor?.split(",")[0]?.trim() || "unknown";
 
+  // Idioma de la página: sale de la dirección desde la que se envía (para los mensajes de error).
+  const refererLang = toLocale(new URL(request.headers.get("referer") ?? "http://x/").pathname.split("/")[1]);
+  let t = (await getContent(refererLang)).ui.api;
+
   const rateLimit = checkRateLimit(ip);
   if (!rateLimit.allowed) {
     return NextResponse.json(
-      { error: "Demasiadas solicitudes. Inténtalo de nuevo en unos minutos." },
+      { error: t.tooMany },
       { status: 429, headers: { "Retry-After": String(rateLimit.retryAfterSeconds ?? 60) } }
     );
   }
@@ -26,13 +32,13 @@ export async function POST(request: Request) {
   try {
     body = await request.json();
   } catch {
-    return NextResponse.json({ error: "Solicitud no válida." }, { status: 400 });
+    return NextResponse.json({ error: t.invalidRequest }, { status: 400 });
   }
 
   const parsed = contactFormSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json(
-      { error: "Revisa los datos del formulario.", issues: parsed.error.flatten().fieldErrors },
+      { error: t.checkForm, issues: parsed.error.flatten().fieldErrors },
       { status: 400 }
     );
   }
@@ -44,6 +50,8 @@ export async function POST(request: Request) {
   }
 
   const { name, email, company, interest, message } = parsed.data;
+  const lang = toLocale(parsed.data.lang);
+  if (lang !== refererLang) t = (await getContent(lang)).ui.api;
 
   // 1) La solicitud entra en el CRM. 2) Te llega el aviso por email.
   // Basta con que una de las dos funcione para no perder el contacto.
@@ -52,13 +60,13 @@ export async function POST(request: Request) {
     const db = await getDb();
     // Si ya era cliente (mismo email), la oportunidad nueva va a su ficha.
     const clientId = await findOrCreateClient(db, { name, company, email });
-    const leadId = await createOpportunity(db, { clientId, interest: interest || null, message, source: "web" });
+    const leadId = await createOpportunity(db, { clientId, interest: interest || null, message, source: "web", lang });
     saved = true;
     // Aviso al móvil (si está activado) sin hacer esperar a quien envía el formulario.
     const { ctx } = await getCloudflareContext({ async: true });
     ctx.waitUntil(
       notify({
-        title: `Nueva solicitud: ${company || name}`,
+        title: `Nueva solicitud${lang === "es" ? "" : ` (${lang.toUpperCase()})`}: ${company || name}`,
         body: [company ? name : null, interest ? INTEREST_OPTIONS.find((option) => option.value === interest)?.label : null, message.slice(0, 120)].filter(Boolean).join(" · "),
         url: `/crm/embudo/${leadId}`,
         tag: `lead-${leadId}`,
@@ -77,7 +85,7 @@ export async function POST(request: Request) {
     console.error("[api/contact] Error enviando el email:", error);
     if (!saved) {
       return NextResponse.json(
-        { error: `No hemos podido enviar tu mensaje. Escríbenos directamente a ${siteConfig.contact.email}.` },
+        { error: fmt(t.contactFailed, { email: siteConfig.contact.email }) },
         { status: 502 }
       );
     }

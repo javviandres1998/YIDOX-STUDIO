@@ -4,14 +4,24 @@ import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
 import { YidoxLogo, yidoxLogoDuration } from "@/components/YidoxLogo";
 import { HeroChatDemo } from "@/components/HeroChatDemo";
-import { formatEuros, pricingPlans } from "@/data/pricing";
+import type { PricingPlan } from "@/data/pricing";
 import { siteConfig } from "@/lib/site-config";
+import { formatPrice, localePath, type Locale } from "@/i18n/config";
+import type { UiText } from "@/i18n/ui";
 
-export function Hero() {
+type HeroProps = {
+  lang: Locale;
+  t: UiText["hero"];
+  talkToUs: string;
+  chat: UiText["heroChat"];
+  plans: PricingPlan[];
+};
+
+export function Hero({ lang, t, talkToUs, chat, plans }: HeroProps) {
   const prefersReducedMotion = useReducedMotion();
   // El texto entra a mitad de la animación del logo: el mensaje no debe esperar.
   const contentDelay = yidoxLogoDuration(Boolean(prefersReducedMotion)) * 0.5;
-  const [web, webCrm] = pricingPlans;
+  const [web, webCrm] = plans;
 
   const fadeUp = (delay: number) => ({
     initial: { opacity: 0, y: 20 },
@@ -47,17 +57,16 @@ export function Hero() {
           {/* Sin fundido: el texto se ve desde el primer momento (es lo primero que mide Google al cargar en el móvil). */}
           <div className="yx-hero-rise mt-8 flex flex-col items-center lg:items-start">
             <p className="font-heading text-[11px] font-medium uppercase tracking-[0.3em] text-brand-muted sm:text-xs">
-              Agencia de inteligencia artificial para empresas
+              {t.eyebrow}
             </p>
 
             <h1 className="mt-5 text-balance font-heading text-4xl font-medium leading-[1.08] tracking-tight sm:text-5xl xl:text-6xl">
-              Tu competencia ya contesta en segundos.{" "}
-              <span className="whitespace-nowrap text-brand-accent">¿Y tú?</span>
+              {t.title}{" "}
+              <span className="whitespace-nowrap text-brand-accent">{t.titleAccent}</span>
             </h1>
 
             <p className="mt-6 max-w-xl text-pretty text-base leading-relaxed text-brand-muted sm:text-lg">
-              Creamos tu web, tu CRM y automatizaciones con IA que responden a cada cliente al momento,
-              reservan sus citas y hacen el seguimiento. A cualquier hora, sin que tú estés pendiente.
+              {t.lead}
             </p>
 
             <div className="mt-9 flex w-full flex-col items-center gap-3 sm:w-auto sm:flex-row sm:gap-4">
@@ -67,36 +76,36 @@ export function Hero() {
                 rel="noopener noreferrer"
                 className="inline-flex w-full items-center justify-center rounded-full bg-brand-accent px-8 py-3.5 text-sm font-semibold text-brand-ink shadow-lg shadow-brand-coral/25 transition-colors duration-200 hover:bg-brand-accent-dark sm:w-auto"
               >
-                Habla con nosotros
+                {talkToUs}
               </a>
               <Link
-                href="/#precios"
+                href={localePath(lang, "/#precios")}
                 className="inline-flex w-full items-center justify-center rounded-full border border-black/20 bg-brand-surface/60 px-8 py-3.5 text-sm font-semibold text-brand-ink transition-colors duration-200 hover:border-brand-indigo-deep hover:text-brand-indigo-deep sm:w-auto"
               >
-                Ver precios
+                {t.seePricing}
               </Link>
             </div>
 
             <p className="mt-5 text-sm text-brand-muted">
-              Webs desde <span className="font-semibold text-brand-ink">{formatEuros(web.priceFrom)}</span> · Web + CRM desde{" "}
-              <span className="font-semibold text-brand-ink">{formatEuros(webCrm.priceFrom)}</span>
+              {t.pricesWeb} <span className="font-semibold text-brand-ink">{formatPrice(web.priceFrom, lang)}</span> · {t.pricesWebCrm}{" "}
+              <span className="font-semibold text-brand-ink">{formatPrice(webCrm.priceFrom, lang)}</span>
             </p>
             <Link
-              href="/que-necesito"
+              href={localePath(lang, "/que-necesito")}
               className="mt-2 text-sm font-medium text-brand-ink underline decoration-brand-coral decoration-2 underline-offset-4 hover:text-brand-indigo-deep"
             >
-              ¿No sabes qué necesitas? Haz el test en 1 minuto
+              {t.quizLink}
             </Link>
           </div>
         </div>
 
         <motion.div {...fadeUp(contentDelay + 0.2)} className="flex flex-col items-center gap-5">
-          <HeroChatDemo />
+          <HeroChatDemo t={chat} />
           <a
             href="#como-funciona"
             className="group inline-flex items-center gap-2 text-sm font-semibold text-brand-ink"
           >
-            Mira cómo funciona por dentro
+            {t.seeInside}
             <motion.span
               aria-hidden="true"
               animate={prefersReducedMotion ? undefined : { y: [0, 4, 0] }}

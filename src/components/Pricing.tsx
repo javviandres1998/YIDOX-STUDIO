@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { Eyebrow } from "@/components/Eyebrow";
 import { RevealOnScroll } from "@/components/RevealOnScroll";
-import { formatEuros, pricingPlans } from "@/data/pricing";
+import { fmt, formatMonthly, formatPrice, localePath, type Locale } from "@/i18n/config";
+import type { Content } from "@/i18n/content";
 import { PlanButton } from "@/components/PlanButton";
 import { siteConfig } from "@/lib/site-config";
 import type { BlackFridayDiscounts } from "@/data/home-sections";
@@ -24,42 +25,45 @@ function Check({ highlighted }: { highlighted?: boolean }) {
 }
 
 type PricingProps = {
+  lang: Locale;
+  t: Content;
   /** Descuentos de Black Friday aprobados en el CRM (en %). */
   discounts?: BlackFridayDiscounts | null;
 };
 
-export function Pricing({ discounts }: PricingProps = {}) {
+export function Pricing({ lang, t, discounts }: PricingProps) {
+  const p = t.ui.pricing;
+  const c = t.ui.common;
   return (
     <section id="precios" className="bg-brand-mist px-6 py-24 sm:py-32">
       <div className="mx-auto max-w-6xl">
         <RevealOnScroll className="text-center">
-          <Eyebrow className="justify-center">Precios</Eyebrow>
+          <Eyebrow className="justify-center">{p.eyebrow}</Eyebrow>
           <h2 className="mx-auto mt-4 max-w-3xl text-balance font-heading text-3xl font-medium leading-tight sm:text-4xl">
-            Precios claros desde el primer día
+            {p.title}
           </h2>
           <p className="mx-auto mt-6 max-w-2xl text-pretty text-base leading-relaxed text-brand-muted sm:text-lg">
-            Elige el punto de partida. Vemos juntos qué necesitas y te damos el precio cerrado
-            antes de empezar.{" "}
+            {p.lead}{" "}
             <a
               href={siteConfig.booking.url}
               target="_blank"
               rel="noopener noreferrer"
               className="font-medium text-brand-ink underline decoration-brand-coral decoration-2 underline-offset-4 hover:text-brand-indigo-deep"
             >
-              Reserva una llamada gratis
+              {p.bookFree}
             </a>
             .
           </p>
           <p className="mx-auto mt-4 text-sm text-brand-muted">
-            ¿No tienes claro cuál es el tuyo?{" "}
-            <Link href="/que-necesito" className="font-medium text-brand-ink underline decoration-brand-coral decoration-2 underline-offset-4 hover:text-brand-indigo-deep">
-              Haz el test «¿Qué necesito?»
+            {p.quizPrompt}{" "}
+            <Link href={localePath(lang, "/que-necesito")} className="font-medium text-brand-ink underline decoration-brand-coral decoration-2 underline-offset-4 hover:text-brand-indigo-deep">
+              {p.quizLink}
             </Link>
           </p>
         </RevealOnScroll>
 
         <div className="mt-16 grid grid-cols-1 items-stretch gap-6 lg:grid-cols-3 lg:gap-5">
-          {pricingPlans.map((plan, index) => {
+          {t.pricing.map((plan, index) => {
             const featured = plan.highlighted;
             const discount = discounts?.[plan.id as keyof BlackFridayDiscounts] ?? 0;
             const finalPrice = discount > 0 ? Math.round(plan.priceFrom * (1 - discount / 100)) : plan.priceFrom;
@@ -74,7 +78,7 @@ export function Pricing({ discounts }: PricingProps = {}) {
                 >
                   {featured && (
                     <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-brand-accent px-4 py-1 text-xs font-semibold uppercase tracking-wider text-brand-ink">
-                      El más elegido
+                      {p.featured}
                     </span>
                   )}
 
@@ -84,19 +88,19 @@ export function Pricing({ discounts }: PricingProps = {}) {
                   </p>
 
                   <div className="mt-8">
-                    <p className={`text-sm ${featured ? "text-brand-paper/70" : "text-brand-muted"}`}>desde</p>
+                    <p className={`text-sm ${featured ? "text-brand-paper/70" : "text-brand-muted"}`}>{c.from}</p>
                     {discount > 0 && (
                       <p className="mt-1 flex items-center gap-2 text-sm">
                         <span className="rounded-full bg-brand-accent px-2.5 py-0.5 text-xs font-bold text-brand-ink">
-                          Black Friday −{discount}%
+                          {fmt(p.blackFridayBadge, { percent: discount })}
                         </span>
-                        <s className={featured ? "text-brand-paper/60" : "text-brand-muted"}>{formatEuros(plan.priceFrom)}</s>
+                        <s className={featured ? "text-brand-paper/60" : "text-brand-muted"}>{formatPrice(plan.priceFrom, lang)}</s>
                       </p>
                     )}
-                    <p className="font-heading text-5xl font-medium tracking-tight">{formatEuros(finalPrice)}</p>
+                    <p className="font-heading text-5xl font-medium tracking-tight">{formatPrice(finalPrice, lang)}</p>
                     <p className={`mt-2 text-sm ${featured ? "text-brand-paper/80" : "text-brand-muted"}`}>
-                      + <span className={`font-semibold ${featured ? "text-brand-paper" : "text-brand-ink"}`}>{plan.monthly} €/mes</span>{" "}
-                      de mantenimiento el primer año
+                      + <span className={`font-semibold ${featured ? "text-brand-paper" : "text-brand-ink"}`}>{formatMonthly(plan.monthly, lang)}</span>{" "}
+                      {c.maintenance}
                     </p>
                   </div>
 
@@ -131,10 +135,7 @@ export function Pricing({ discounts }: PricingProps = {}) {
 
         <RevealOnScroll delay={0.1}>
           <p className="mx-auto mt-14 max-w-3xl text-center text-sm leading-relaxed text-brand-muted">
-            Precios sin IVA. El mantenimiento incluye hosting, copias de seguridad, soporte y pequeños
-            cambios, y es obligatorio durante el primer año; después, sigues si quieres. Los envíos de
-            WhatsApp tienen un cupo mensual que se acuerda en la propuesta. Pago: 50 % al empezar y 50 %
-            a la entrega.
+            {p.footnote}
           </p>
         </RevealOnScroll>
       </div>

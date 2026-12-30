@@ -2,19 +2,21 @@ import { Resend } from "resend";
 import { siteConfig } from "@/lib/site-config";
 import type { ContactFormValues } from "@/lib/validation";
 import { INTEREST_OPTIONS } from "@/data/pricing";
-import { guideEmailHtml, guideEmailSubject, guideEmailText } from "@/lib/email-templates/guide-email";
+import { guideEmailHtml, guideEmailSubject, guideEmailText, type GuideEmailTexts } from "@/lib/email-templates/guide-email";
 
 const FROM_EMAIL = process.env.RESEND_FROM_EMAIL ?? "Yidox Studio <onboarding@resend.dev>";
 const TO_EMAIL = process.env.CONTACT_TO_EMAIL ?? siteConfig.contact.email;
 
-type ContactEmailInput = Pick<ContactFormValues, "name" | "email" | "company" | "interest" | "message">;
+type ContactEmailInput = Pick<ContactFormValues, "name" | "email" | "company" | "interest" | "message" | "lang">;
+
+const LANGUAGE_LABEL: Record<string, string> = { es: "Español", ca: "Catalán", en: "Inglés" };
 
 /**
  * Envía el email de contacto vía Resend. El cuerpo es siempre texto plano
  * (nunca HTML) para no tener que sanear entrada de usuario antes de
  * incrustarla en un email HTML.
  */
-export async function sendContactEmail({ name, email, company, interest, message }: ContactEmailInput) {
+export async function sendContactEmail({ name, email, company, interest, message, lang }: ContactEmailInput) {
   const interestLabel = INTEREST_OPTIONS.find((option) => option.value === (interest ?? ""))?.label ?? "Aún no lo sé";
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) {
@@ -39,6 +41,7 @@ export async function sendContactEmail({ name, email, company, interest, message
       `Email: ${email}`,
       `Empresa: ${company && company.length > 0 ? company : "No especificada"}`,
       `Le interesa: ${interestLabel}`,
+      `Idioma de la web: ${LANGUAGE_LABEL[lang ?? "es"] ?? "Español"}${lang && lang !== "es" ? " (contéstale en su idioma)" : ""}`,
       "",
       "Mensaje:",
       message,
@@ -132,7 +135,16 @@ export async function sendQuizEmail(input: { name: string; email: string; phone?
  * Envía la guía gratuita a quien la ha pedido. En local, sin RESEND_API_KEY,
  * el enlace sale en la terminal para poder probarlo.
  */
-export async function sendGuideEmail(input: { to: string; name: string; guideTitle: string; pages: number; downloadUrl: string; unsubscribeUrl: string | null }) {
+export async function sendGuideEmail(input: {
+  to: string;
+  name: string;
+  guideTitle: string;
+  pages: number;
+  downloadUrl: string;
+  unsubscribeUrl: string | null;
+  lang: string;
+  texts: GuideEmailTexts;
+}) {
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) {
     if (process.env.NODE_ENV !== "production") {
@@ -149,13 +161,15 @@ export async function sendGuideEmail(input: { to: string; name: string; guideTit
     downloadUrl: input.downloadUrl,
     unsubscribeUrl: input.unsubscribeUrl,
     siteUrl: siteConfig.domain,
-    whatsappUrl: `https://wa.me/${siteConfig.contact.phoneHref.replace(/\D/g, "")}?text=${encodeURIComponent("Hola Javier, he descargado la guía de automatización y me gustaría comentarte algo.")}`,
+    whatsappUrl: `https://wa.me/${siteConfig.contact.phoneHref.replace(/\D/g, "")}?text=${encodeURIComponent(input.texts.whatsappMessage)}`,
     bookingUrl: siteConfig.booking.url,
     linkedinUrl: encodeURI(siteConfig.social.linkedin),
     instagramUrl: siteConfig.social.instagram,
     phone: siteConfig.contact.phone,
     legalHolder: `${siteConfig.legal.holder} (${siteConfig.name})`,
     legalAddress: siteConfig.legal.address,
+    texts: input.texts,
+    lang: input.lang,
   };
   // Remitente personal ("Javier de Yidox Studio") con la misma dirección verificada.
   const address = FROM_EMAIL.match(/<([^>]+)>/)?.[1] ?? FROM_EMAIL;
@@ -165,7 +179,7 @@ export async function sendGuideEmail(input: { to: string; name: string; guideTit
     from: `Javier de Yidox Studio <${address}>`,
     to: input.to,
     replyTo: siteConfig.contact.email,
-    subject: guideEmailSubject(firstName),
+    subject: guideEmailSubject(firstName, input.texts),
     text: guideEmailText(template),
     html: guideEmailHtml(template),
     ...(input.unsubscribeUrl ? { headers: { "List-Unsubscribe": `<${input.unsubscribeUrl}>` } } : {}),

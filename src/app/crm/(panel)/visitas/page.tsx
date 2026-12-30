@@ -25,6 +25,15 @@ const PAGE_NAMES: Record<string, string> = {
   ...Object.fromEntries(clientCases.map((item) => [`/casos/${item.slug}`, `Caso: ${item.client}`])),
 };
 
+/** Nombre legible de una página; las de /en y /ca llevan el idioma detrás. */
+function pageName(path: string) {
+  const match = /^\/(en|ca)(\/.*)?$/.exec(path);
+  if (!match) return PAGE_NAMES[path] ?? path;
+  const base = match[2] ?? "/";
+  const name = PAGE_NAMES[base] ?? (base.startsWith("/blog/") ? `Blog: ${base.slice(6)}` : base);
+  return `${name} (${match[1] === "en" ? "inglés" : "catalán"})`;
+}
+
 function DailyChart({ daily }: { daily: { day: string; visitors: number; views: number }[] }) {
   const max = Math.max(1, ...daily.map((point) => point.visitors));
   const labelEvery = daily.length > 31 ? 14 : daily.length > 7 ? 5 : 1;
@@ -149,7 +158,7 @@ export default async function VisitsPage({ searchParams }: { searchParams: Promi
           </section>
 
           <div className="mt-6 grid gap-6 lg:grid-cols-2">
-            <BreakdownList title="Páginas más vistas" rows={stats.pages} total={stats.visitors} nameOf={(path) => PAGE_NAMES[path] ?? path} />
+            <BreakdownList title="Páginas más vistas" rows={stats.pages} total={stats.visitors} nameOf={pageName} />
             <BreakdownList title="De dónde llegan" rows={stats.sources} total={stats.visitors} />
             <BreakdownList title="Dispositivo" rows={stats.devices} total={stats.visitors} />
             <BreakdownList title="Desde dónde (aproximado)" rows={stats.places} total={stats.visitors} />

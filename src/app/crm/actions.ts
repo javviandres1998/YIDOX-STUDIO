@@ -598,6 +598,12 @@ export async function saveOfferAction(formData: FormData) {
     // Solo enlaces de la propia web o https, nunca javascript: ni similares.
     href: href.startsWith("/") || href.startsWith("https://") ? href : "/#contacto",
     until: /^\d{4}-\d{2}-\d{2}$/.test(until) ? until : "",
+    translations: Object.fromEntries(
+      (["ca", "en"] as const)
+        .map((lang) => [lang, { text: text(formData, `text_${lang}`, 140), ctaLabel: text(formData, `cta_${lang}`, 30) }] as const)
+        .filter(([, value]) => value.text !== "")
+        .map(([lang, value]) => [lang, { text: value.text, ctaLabel: value.ctaLabel || (lang === "en" ? "I want it" : "El vull") }])
+    ),
   });
   revalidatePath("/crm/web");
 }

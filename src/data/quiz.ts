@@ -1,4 +1,4 @@
-import { formatEuros, pricingPlans } from "@/data/pricing";
+import { formatEuros, pricingPlans, type PricingPlan } from "@/data/pricing";
 
 /**
  * Test «¿Qué necesito?»: preguntas y reglas que recomiendan un pack.
@@ -93,14 +93,30 @@ export type QuizResult = {
 
 const AUTOMATION_PAINS = ["mensajes", "citas", "datos", "seguimiento", "gestion"];
 
-const REASONS: Record<string, string> = {
-  mensajes: "Respuesta inmediata a cada mensaje, también de noche, con un agente de IA por WhatsApp o en la web.",
-  citas: "Reservas online que entran solas en tu sistema, con recordatorios automáticos para que no falte nadie.",
-  datos: "Los pedidos y datos se pasan solos de un sitio a otro, sin copiar nada a mano.",
-  seguimiento: "Cada cliente y presupuesto en un CRM, con avisos para que ninguno se quede sin respuesta.",
-  gestion: "Facturas, stock o fichajes del equipo en el mismo sistema que el resto del negocio.",
-  google: "SEO local y ficha de Google optimizada para que te encuentren en tu zona.",
+/** Textos del resultado del test (se traducen y se cambian desde el CRM como el resto de la web). */
+export const QUIZ_TEXT = {
+  reasons: {
+    mensajes: "Respuesta inmediata a cada mensaje, también de noche, con un agente de IA por WhatsApp o en la web.",
+    citas: "Reservas online que entran solas en tu sistema, con recordatorios automáticos para que no falte nadie.",
+    datos: "Los pedidos y datos se pasan solos de un sitio a otro, sin copiar nada a mano.",
+    seguimiento: "Cada cliente y presupuesto en un CRM, con avisos para que ninguno se quede sin respuesta.",
+    gestion: "Facturas, stock o fichajes del equipo en el mismo sistema que el resto del negocio.",
+    google: "SEO local y ficha de Google optimizada para que te encuentren en tu zona.",
+    webNo: "Una web a medida, rápida y pensada para el móvil, que convierte visitas en contactos.",
+    webOld: "Renovamos tu web para que se vea bien en el móvil y te traiga clientes.",
+  },
+  summaries: {
+    web: "Lo primero es que te encuentren y te puedan contactar fácilmente. Con esto empiezas con buen pie.",
+    "web-crm": "Además de la web, te conviene tener a tus clientes, citas o pedidos ordenados en un solo sitio.",
+    completo: "Tienes varias tareas repetitivas que se pueden hacer solas. Te conviene un sistema completo con IA.",
+    automatizacion: "Tu web ya funciona: no hace falta empezar de cero. Automatizamos justo la tarea que más tiempo te quita.",
+  },
+  automationName: "Una automatización a medida",
 };
+export type QuizText = typeof QUIZ_TEXT;
+
+type PriceFormat = { price: (value: number) => string; monthly: (value: number) => string };
+const SPANISH_FORMAT: PriceFormat = { price: formatEuros, monthly: (value) => `${value} €/mes` };
 
 /** Comprueba que las respuestas son opciones válidas del test. */
 export function isValidAnswers(answers: QuizAnswers) {
@@ -118,7 +134,17 @@ export function isValidAnswers(answers: QuizAnswers) {
   );
 }
 
-export function recommend(answers: QuizAnswers): QuizResult {
+/**
+ * Pack recomendado. En la web se llama con los textos y precios del idioma de la página;
+ * en el servidor (CRM y aviso por email), con los de español.
+ */
+export function recommend(
+  answers: QuizAnswers,
+  options: { text?: QuizText; plans?: PricingPlan[]; format?: PriceFormat } = {}
+): QuizResult {
+  const text = options.text ?? QUIZ_TEXT;
+  const plans = options.plans ?? pricingPlans;
+  const format = options.format ?? SPANISH_FORMAT;
   const automationPains = answers.pains.filter((pain) => AUTOMATION_PAINS.includes(pain));
   const bigTeam = answers.team === "6-20" || answers.team === "20+";
 
@@ -130,12 +156,13 @@ export function recommend(answers: QuizAnswers): QuizResult {
 
   const reasons: string[] = [];
   if (pack !== "automatizacion") {
-    if (answers.web === "no") reasons.push("Una web a medida, rápida y pensada para el móvil, que convierte visitas en contactos.");
-    if (answers.web === "vieja") reasons.push("Renovamos tu web para que se vea bien en el móvil y te traiga clientes.");
+    if (answers.web === "no") reasons.push(text.reasons.webNo);
+    if (answers.web === "vieja") reasons.push(text.reasons.webOld);
   }
   for (const pain of answers.pains) {
     if (pain === "google" && pack === "automatizacion") continue;
-    reasons.push(REASONS[pain]);
+    const reason = text.reasons[pain as keyof QuizText["reasons"]];
+    if (reason) reasons.push(reason);
   }
 
   const sectorSlug = answers.sector === "otro" ? null : answers.sector;
@@ -143,27 +170,22 @@ export function recommend(answers: QuizAnswers): QuizResult {
   if (pack === "automatizacion") {
     return {
       pack,
-      name: "Una automatización a medida",
-      price: formatEuros(600),
+      name: text.automationName,
+      price: format.price(600),
       monthly: null,
-      summary: "Tu web ya funciona: no hace falta empezar de cero. Automatizamos justo la tarea que más tiempo te quita.",
+      summary: text.summaries.automatizacion,
       reasons,
       sectorSlug,
     };
   }
 
-  const plan = pricingPlans.find((item) => item.id === pack)!;
-  const summaries: Record<Exclude<QuizPack, "automatizacion">, string> = {
-    web: "Lo primero es que te encuentren y te puedan contactar fácilmente. Con esto empiezas con buen pie.",
-    "web-crm": "Además de la web, te conviene tener a tus clientes, citas o pedidos ordenados en un solo sitio.",
-    completo: "Tienes varias tareas repetitivas que se pueden hacer solas. Te conviene un sistema completo con IA.",
-  };
+  const plan = plans.find((item) => item.id === pack)!;
   return {
     pack,
     name: plan.name,
-    price: formatEuros(plan.priceFrom),
-    monthly: `${plan.monthly} €/mes`,
-    summary: summaries[pack],
+    price: format.price(plan.priceFrom),
+    monthly: format.monthly(plan.monthly),
+    summary: text.summaries[pack],
     reasons,
     sectorSlug,
   };

@@ -1,39 +1,18 @@
 import { Eyebrow } from "@/components/Eyebrow";
 import { RevealOnScroll } from "@/components/RevealOnScroll";
+import type { Content } from "@/i18n/content";
 
 const RINGS = ["border-brand-coral", "border-brand-teal", "border-brand-indigo", "border-brand-sand"];
 
-export const PROCESS_STEPS = [
-  {
-    title: "Descubrimiento",
-    description:
-      "Analizamos tu negocio, tus herramientas y tus procesos actuales para detectar dónde la IA y la automatización tienen más impacto.",
-  },
-  {
-    title: "Diseño del flujo",
-    description:
-      "Diseñamos el flujo de trabajo paso a paso, contigo, antes de escribir una sola línea de código.",
-  },
-  {
-    title: "Implementación",
-    description:
-      "Construimos la automatización o el agente de IA, lo conectamos a tus herramientas y lo probamos a fondo antes de ponerlo en marcha.",
-  },
-  {
-    title: "Medición y optimización",
-    description:
-      "Medimos el impacto real —tiempo ahorrado, errores evitados, resultados— y ajustamos la automatización para que siga mejorando.",
-  },
-];
-
-export function Process() {
+export function Process({ t }: { t: Content }) {
+  const PROCESS_STEPS = t.process;
   return (
     <section id="proceso" className="bg-brand-paper px-6 py-24 sm:py-32">
       <div className="mx-auto max-w-6xl">
         <RevealOnScroll>
-          <Eyebrow>Cómo trabajamos</Eyebrow>
+          <Eyebrow>{t.ui.process.eyebrow}</Eyebrow>
           <h2 className="mt-4 max-w-2xl text-pretty font-heading text-3xl font-medium leading-tight sm:text-4xl">
-            Un proceso claro, de principio a fin
+            {t.ui.process.title}
           </h2>
         </RevealOnScroll>
 

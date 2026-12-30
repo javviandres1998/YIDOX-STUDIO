@@ -5,8 +5,10 @@ import Image from "next/image";
 import { Eyebrow } from "@/components/Eyebrow";
 import { RevealOnScroll } from "@/components/RevealOnScroll";
 import { JsonLd } from "@/components/JsonLd";
-import { automations } from "@/data/automations";
+import type { Automation } from "@/data/automations";
 import { buildServiceJsonLd } from "@/lib/jsonld";
+import { fmt } from "@/i18n/config";
+import type { UiText } from "@/i18n/ui";
 
 const DOTS = ["bg-brand-coral", "bg-brand-teal", "bg-brand-indigo"];
 
@@ -18,7 +20,9 @@ function CloseIcon() {
   );
 }
 
-export function AutomationsGallery() {
+type GalleryProps = { automations: Automation[]; t: UiText["automationsPage"]; close: string; pageUrl: string };
+
+export function AutomationsGallery({ automations, t, close, pageUrl }: GalleryProps) {
   const [openSlug, setOpenSlug] = useState<string | null>(null);
   const openAutomation = automations.find((automation) => automation.slug === openSlug) ?? null;
 
@@ -44,15 +48,12 @@ export function AutomationsGallery() {
     <section id="automatizaciones" className="bg-brand-paper px-6 py-24 sm:py-32">
       <div className="mx-auto max-w-6xl">
         <RevealOnScroll>
-          <Eyebrow>Automatizaciones con n8n</Eyebrow>
+          <Eyebrow>{t.galleryEyebrow}</Eyebrow>
           <h2 className="mt-4 max-w-2xl text-pretty font-heading text-3xl font-medium leading-tight sm:text-4xl">
-            Casos reales de automatizaciones construidas por Yidox Studio
+            {t.galleryTitle}
           </h2>
           <p className="mt-6 max-w-2xl text-pretty text-base leading-relaxed text-brand-muted sm:text-lg">
-            n8n es la herramienta que usamos para conectar tus aplicaciones y automatizar
-            procesos completos, sin depender de desarrollos a medida ni de licencias caras.
-            Estos son flujos reales que hemos construido para negocios como el tuyo — cada
-            proyecto se diseña a medida de tu operativa.
+            {t.galleryLead}
           </p>
         </RevealOnScroll>
 
@@ -63,13 +64,13 @@ export function AutomationsGallery() {
                 id={`automatizaciones-${automation.slug}`}
                 className="flex h-full flex-col overflow-hidden rounded-2xl border border-black/10 bg-brand-surface"
               >
-                <JsonLd data={buildServiceJsonLd(automation)} />
+                <JsonLd data={buildServiceJsonLd(automation, pageUrl)} />
 
                 <button
                   type="button"
                   onClick={() => setOpenSlug(automation.slug)}
                   className="relative block h-64 w-full cursor-zoom-in border-b border-black/10 bg-brand-paper p-3 sm:h-80 sm:p-4"
-                  aria-label={`Ver captura completa: ${automation.imageAlt}`}
+                  aria-label={fmt(t.zoom, { alt: automation.imageAlt })}
                 >
                   <Image
                     src={automation.imagePath}
@@ -114,7 +115,7 @@ export function AutomationsGallery() {
           <button
             type="button"
             onClick={() => setOpenSlug(null)}
-            aria-label="Cerrar"
+            aria-label={close}
             className="fixed right-4 top-4 z-[60] flex h-11 w-11 items-center justify-center rounded-full border border-black/10 bg-brand-surface text-brand-ink transition-colors hover:bg-brand-mist sm:right-6 sm:top-6"
           >
             <CloseIcon />

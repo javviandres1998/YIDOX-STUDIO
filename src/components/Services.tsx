@@ -1,45 +1,29 @@
 import Link from "next/link";
 import { Eyebrow } from "@/components/Eyebrow";
 import { RevealOnScroll } from "@/components/RevealOnScroll";
+import { localePath, type Locale } from "@/i18n/config";
+import type { UiText } from "@/i18n/ui";
 
-const PILLARS = [
-  {
-    title: "Automatización e IA",
-    summary: "Las tareas repetitivas se hacen solas, sin errores y sin que nadie tenga que acordarse.",
-    bar: "bg-brand-coral",
-    dot: "bg-brand-coral",
-    tags: ["Automatizaciones n8n", "Agentes de IA", "WhatsApp", "Consultoría IA"],
-    links: [
-      { href: "/servicios/automatizacion-n8n", label: "Automatización con n8n" },
-      { href: "/servicios/agentes-ia-whatsapp", label: "Agentes de IA para WhatsApp" },
-    ],
-  },
-  {
-    title: "Páginas web y SEO",
-    summary: "Una web rápida que te encuentran en Google y que convierte visitas en clientes.",
-    bar: "bg-brand-teal",
-    dot: "bg-brand-teal",
-    tags: ["Diseño a medida", "SEO local", "Reservas y pedidos online"],
-    links: [{ href: "/servicios/diseno-web-martorell", label: "Diseño web" }],
-  },
-  {
-    title: "Software a medida",
-    summary: "Tu CRM y tus herramientas adaptados a cómo trabajas, no al revés.",
-    bar: "bg-brand-indigo",
-    dot: "bg-brand-indigo",
-    tags: ["CRM", "Paneles y estadísticas", "Caja, facturas y fichajes"],
-    links: [{ href: "/servicios/crm-a-medida", label: "CRM a medida" }],
-  },
+// Colores y enlaces de cada pilar; los textos vienen del idioma de la página.
+const PILLAR_STYLE = [
+  { bar: "bg-brand-coral", dot: "bg-brand-coral", hrefs: ["/servicios/automatizacion-n8n", "/servicios/agentes-ia-whatsapp"] },
+  { bar: "bg-brand-teal", dot: "bg-brand-teal", hrefs: ["/servicios/diseno-web-martorell"] },
+  { bar: "bg-brand-indigo", dot: "bg-brand-indigo", hrefs: ["/servicios/crm-a-medida"] },
 ];
 
-export function Services() {
+export function Services({ lang, t }: { lang: Locale; t: UiText["services"] }) {
+  const PILLARS = t.pillars.map((pillar, index) => ({
+    ...pillar,
+    ...PILLAR_STYLE[index],
+    links: pillar.links.map((label, linkIndex) => ({ label, href: localePath(lang, PILLAR_STYLE[index].hrefs[linkIndex]) })),
+  }));
   return (
     <section id="servicios" className="border-y border-black/10 bg-brand-surface px-6 py-20 sm:py-24">
       <div className="mx-auto max-w-6xl">
         <RevealOnScroll>
-          <Eyebrow>Qué hacemos</Eyebrow>
+          <Eyebrow>{t.eyebrow}</Eyebrow>
           <h2 className="mt-4 max-w-3xl text-pretty font-heading text-3xl font-medium leading-tight sm:text-4xl">
-            Web, software e IA, conectados en un solo sistema
+            {t.title}
           </h2>
         </RevealOnScroll>
 

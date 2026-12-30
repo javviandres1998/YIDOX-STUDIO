@@ -7,6 +7,8 @@ import { sendGuideEmail } from "@/lib/email";
 import { notify } from "@/lib/push";
 import { siteConfig } from "@/lib/site-config";
 import { getGuide } from "@/data/guides";
+import { fmt, localePath, toLocale } from "@/i18n/config";
+import { getContent } from "@/i18n/content";
 
 const schema = z.object({
   guide: z.string().max(80),
@@ -15,30 +17,35 @@ const schema = z.object({
   company: z.string().trim().max(150).optional().or(z.literal("")),
   marketing: z.boolean().default(false),
   website: z.string().max(500).optional().or(z.literal("")),
+  lang: z.enum(["es", "ca", "en"]).optional(),
 });
 
 export async function POST(request: Request) {
   const ip = request.headers.get("cf-connecting-ip") ?? request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
+  const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
+  const lang = toLocale(body?.lang);
+  const content = await getContent(lang);
+  const t = content.ui.api;
   const rateLimit = checkRateLimit(`guia:${ip}`);
   if (!rateLimit.allowed) {
-    return NextResponse.json({ error: "Demasiadas solicitudes. Inténtalo de nuevo en unos minutos." }, { status: 429 });
+    return NextResponse.json({ error: t.tooMany }, { status: 429 });
   }
 
-  const parsed = schema.safeParse(await request.json().catch(() => null));
+  const parsed = schema.safeParse(body);
   if (!parsed.success) {
-    return NextResponse.json({ error: "Revisa los datos del formulario.", issues: parsed.error.flatten().fieldErrors }, { status: 400 });
+    return NextResponse.json({ error: t.checkForm, issues: parsed.error.flatten().fieldErrors }, { status: 400 });
   }
   const data = parsed.data;
   if (data.website) return NextResponse.json({ ok: true }); // Honeypot: bot.
   const guide = getGuide(data.guide);
-  if (!guide) return NextResponse.json({ error: "Guía no encontrada." }, { status: 404 });
+  if (!guide) return NextResponse.json({ error: t.guideNotFound }, { status: 404 });
 
   let saved: Awaited<ReturnType<typeof saveGuideRequest>>;
   try {
-    saved = await saveGuideRequest({ guide: guide.slug, name: data.name, email: data.email, company: data.company || null, marketing: data.marketing });
+    saved = await saveGuideRequest({ guide: guide.slug, name: data.name, email: data.email, company: data.company || null, marketing: data.marketing, lang });
   } catch (error) {
     console.error("[api/guia] Error guardando la descarga:", error);
-    return NextResponse.json({ error: `No hemos podido enviarte la guía. Escríbenos a ${siteConfig.contact.email}.` }, { status: 500 });
+    return NextResponse.json({ error: fmt(t.guideSaveFailed, { email: siteConfig.contact.email }) }, { status: 500 });
   }
 
   const origin = new URL(request.url).origin;
@@ -47,15 +54,17 @@ export async function POST(request: Request) {
     await sendGuideEmail({
       to: data.email,
       name: data.name,
-      guideTitle: guide.title,
+      guideTitle: content.ui.guide.title,
       pages: guide.pages,
-      downloadUrl: `${base}/guia/descargar?t=${saved.token}`,
-      unsubscribeUrl: saved.subscribed ? `${base}/guia/baja?t=${saved.token}` : null,
+      downloadUrl: `${base}${localePath(lang, "/guia/descargar")}?t=${saved.token}`,
+      unsubscribeUrl: saved.subscribed ? `${base}${localePath(lang, "/guia/baja")}?t=${saved.token}` : null,
+      lang,
+      texts: content.ui.emails.guide,
     });
   } catch (error) {
     console.error("[api/guia] Error enviando la guía:", error);
     return NextResponse.json(
-      { error: `No hemos podido enviarte el email. Revisa la dirección o escríbenos a ${siteConfig.contact.email}.` },
+      { error: fmt(t.guideSendFailed, { email: siteConfig.contact.email }) },
       { status: 502 }
     );
   }
@@ -64,7 +73,7 @@ export async function POST(request: Request) {
     const { ctx } = await getCloudflareContext({ async: true });
     ctx.waitUntil(
       notify({
-        title: `Nueva descarga de la guía: ${data.company || data.name}`,
+        title: `Nueva descarga de la guía${lang === "es" ? "" : ` (${lang.toUpperCase()})`}: ${data.company || data.name}`,
         body: `${data.name}${data.company ? ` · ${data.company}` : ""}${data.marketing ? " · acepta novedades" : ""}`,
         url: "/crm/descargas",
         tag: `descarga-${saved.id}`,

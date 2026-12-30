@@ -1,9 +1,9 @@
 import { YidoxLogo } from "@/components/YidoxLogo";
 import Link from "next/link";
-import { sectors } from "@/data/sectors";
-import { servicePages } from "@/data/services";
-import { clientCases } from "@/data/cases";
 import { siteConfig } from "@/lib/site-config";
+import { localePath, type Locale } from "@/i18n/config";
+import { FooterLanguages } from "@/components/site/FooterLanguages";
+import type { Content } from "@/i18n/content";
 
 function LinkedInIcon() {
   return (
@@ -23,14 +23,15 @@ function InstagramIcon() {
   );
 }
 
-const LEGAL_LINKS = [
-  { href: "/aviso-legal", label: "Aviso legal" },
-  { href: "/privacidad", label: "Política de privacidad" },
-  { href: "/cookies", label: "Política de cookies" },
-];
-
-export function Footer() {
+export function Footer({ lang, t }: { lang: Locale; t: Content }) {
   const year = new Date().getFullYear();
+  const f = t.ui.footer;
+  const href = (path: string) => localePath(lang, path);
+  const LEGAL_LINKS = [
+    { href: href("/aviso-legal"), label: f.legalNotice },
+    { href: href("/privacidad"), label: f.privacy },
+    { href: href("/cookies"), label: f.cookies },
+  ];
 
   return (
     <footer className="border-t border-black/10 bg-brand-surface px-6 py-16 text-brand-muted">
@@ -43,7 +44,7 @@ export function Footer() {
               href={siteConfig.social.linkedin}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="Yidox Studio en LinkedIn"
+              aria-label={f.linkedinLabel}
               className="transition-colors hover:text-brand-indigo-deep"
             >
               <LinkedInIcon />
@@ -52,7 +53,7 @@ export function Footer() {
               href={siteConfig.social.instagram}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="Yidox Studio en Instagram"
+              aria-label={f.instagramLabel}
               className="transition-colors hover:text-brand-indigo-deep"
             >
               <InstagramIcon />
@@ -60,13 +61,13 @@ export function Footer() {
           </div>
         </div>
 
-        <nav aria-label="Más páginas" className="grid grid-cols-2 gap-8 text-sm lg:grid-cols-4">
+        <nav aria-label={f.navLabel} className="grid grid-cols-2 gap-8 text-sm lg:grid-cols-4">
           <div>
-            <p className="font-heading font-medium text-brand-ink">Servicios</p>
+            <p className="font-heading font-medium text-brand-ink">{f.services}</p>
             <ul className="mt-3 flex flex-col gap-2">
-              {servicePages.map((service) => (
+              {t.services.map((service) => (
                 <li key={service.slug}>
-                  <Link href={`/servicios/${service.slug}`} className="transition-colors hover:text-brand-ink">
+                  <Link href={href(`/servicios/${service.slug}`)} className="transition-colors hover:text-brand-ink">
                     {service.name}
                   </Link>
                 </li>
@@ -74,11 +75,11 @@ export function Footer() {
             </ul>
           </div>
           <div>
-            <p className="font-heading font-medium text-brand-ink">Por sector</p>
+            <p className="font-heading font-medium text-brand-ink">{f.sectors}</p>
             <ul className="mt-3 flex flex-col gap-2">
-              {sectors.map((sector) => (
+              {t.sectors.map((sector) => (
                 <li key={sector.slug}>
-                  <Link href={`/sectores/${sector.slug}`} className="transition-colors hover:text-brand-ink">
+                  <Link href={href(`/sectores/${sector.slug}`)} className="transition-colors hover:text-brand-ink">
                     {sector.name}
                   </Link>
                 </li>
@@ -86,11 +87,11 @@ export function Footer() {
             </ul>
           </div>
           <div>
-            <p className="font-heading font-medium text-brand-ink">Casos de clientes</p>
+            <p className="font-heading font-medium text-brand-ink">{f.cases}</p>
             <ul className="mt-3 flex flex-col gap-2">
-              {clientCases.map((item) => (
+              {t.cases.map((item) => (
                 <li key={item.slug}>
-                  <Link href={`/casos/${item.slug}`} className="transition-colors hover:text-brand-ink">
+                  <Link href={href(`/casos/${item.slug}`)} className="transition-colors hover:text-brand-ink">
                     {item.client}
                   </Link>
                 </li>
@@ -98,14 +99,14 @@ export function Footer() {
             </ul>
           </div>
           <div>
-            <p className="font-heading font-medium text-brand-ink">Yidox Studio</p>
+            <p className="font-heading font-medium text-brand-ink">{f.studio}</p>
             <ul className="mt-3 flex flex-col gap-2">
-              <li><Link href="/automatizaciones" className="transition-colors hover:text-brand-ink">Automatizaciones reales</Link></li>
-              <li><Link href="/blog" className="transition-colors hover:text-brand-ink">Blog</Link></li>
-              <li><Link href="/#precios" className="transition-colors hover:text-brand-ink">Precios</Link></li>
-              <li><Link href="/que-necesito" className="transition-colors hover:text-brand-ink">¿Qué necesito? (test)</Link></li>
-              <li><Link href="/guia-automatizacion" className="transition-colors hover:text-brand-ink">Guía gratuita</Link></li>
-              <li><Link href="/#contacto" className="transition-colors hover:text-brand-ink">Contacto</Link></li>
+              <li><Link href={href("/automatizaciones")} className="transition-colors hover:text-brand-ink">{f.automations}</Link></li>
+              <li><Link href={href("/blog")} className="transition-colors hover:text-brand-ink">{f.blog}</Link></li>
+              <li><Link href={href("/#precios")} className="transition-colors hover:text-brand-ink">{f.pricing}</Link></li>
+              <li><Link href={href("/que-necesito")} className="transition-colors hover:text-brand-ink">{f.quiz}</Link></li>
+              <li><Link href={href("/guia-automatizacion")} className="transition-colors hover:text-brand-ink">{f.guide}</Link></li>
+              <li><Link href={href("/#contacto")} className="transition-colors hover:text-brand-ink">{f.contact}</Link></li>
             </ul>
           </div>
         </nav>
@@ -114,9 +115,10 @@ export function Footer() {
 
         <div className="flex flex-col gap-6 text-sm sm:flex-row sm:items-center sm:justify-between">
           <p>
-            © {year} {siteConfig.name}. Todos los derechos reservados.
+            © {year} {siteConfig.name}. {f.rights}
           </p>
           <ul className="flex flex-wrap gap-x-6 gap-y-2">
+            <FooterLanguages lang={lang} />
             {LEGAL_LINKS.map((link) => (
               <li key={link.href}>
                 <a href={link.href} className="transition-colors hover:text-brand-ink">

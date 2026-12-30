@@ -3,7 +3,11 @@ import { siteConfig } from "@/lib/site-config";
 
 export default function robots(): MetadataRoute.Robots {
   return {
-    rules: { userAgent: "*", allow: "/", disallow: ["/crm", "/api/", "/guia/", "/descargas/"] },
+    rules: {
+      userAgent: "*",
+      allow: "/",
+      disallow: ["/crm", "/api/", "/guia/", "/ca/guia/", "/en/guia/", "/descargas/"],
+    },
     sitemap: `${siteConfig.domain}/sitemap.xml`,
     host: siteConfig.domain,
   };

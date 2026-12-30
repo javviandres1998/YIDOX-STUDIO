@@ -46,6 +46,8 @@ export type OfferSetting = {
   href: string;
   /** Último día en que se ve (YYYY-MM-DD) o vacío para no caducar. */
   until: string;
+  /** Textos en catalán e inglés. Si están vacíos, se muestra el texto en español. */
+  translations?: Partial<Record<"ca" | "en", { text: string; ctaLabel: string }>>;
 };
 
 export const DEFAULT_OFFER: OfferSetting = {

@@ -13,6 +13,8 @@ import {
 } from "framer-motion";
 import { Eyebrow } from "@/components/Eyebrow";
 import { RevealOnScroll } from "@/components/RevealOnScroll";
+import { fmt, localePath, type Locale } from "@/i18n/config";
+import type { UiText } from "@/i18n/ui";
 
 /**
  * "Cómo funciona": un flujo real de n8n (lead de la web → CRM) que se ejecuta
@@ -37,78 +39,15 @@ type Step = {
   my: number;
 };
 
-const STEPS: Step[] = [
-  {
-    id: "form",
-    label: "Disparador",
-    node: "Formulario web",
-    title: "Un cliente rellena el formulario de tu web",
-    description:
-      "Es el disparador: en cuanto alguien pulsa «Enviar», n8n se pone en marcha. No hace falta que nadie esté mirando el correo.",
-    payload: ["nombre: Laura Pérez", "empresa: Distribuciones Garraf", "mensaje: «Necesito presupuesto para 200 unidades…»"],
-    color: "#ff6b4a",
-    x: 80,
-    y: 210,
-    mx: 180,
-    my: 46,
-  },
-  {
-    id: "ai",
-    label: "Inteligencia artificial",
-    node: "IA clasifica",
-    title: "La IA lee el mensaje y lo entiende",
-    description:
-      "Detecta qué pide el cliente, lo urgente que es y a qué comercial le toca. Lo que antes era leer y decidir, ahora tarda un instante.",
-    payload: ["tipo: presupuesto", "prioridad: alta", "asignado a: Marc (ventas)"],
-    color: "#6366f1",
-    x: 250,
-    y: 210,
-    mx: 180,
-    my: 176,
-  },
-  {
-    id: "crm",
-    label: "Base de datos",
-    node: "CRM",
-    title: "Se guarda en tu CRM, completo y ordenado",
-    description:
-      "Ficha nueva con todos los datos y la clasificación de la IA. Nadie copia nada a mano y ningún lead se queda en el olvido.",
-    payload: ["lead #1284 creado", "estado: nuevo", "origen: web"],
-    color: "#2dd4bf",
-    x: 420,
-    y: 210,
-    mx: 180,
-    my: 306,
-  },
-  {
-    id: "reply",
-    label: "Respuesta",
-    node: "Email al cliente",
-    title: "El cliente recibe respuesta al momento",
-    description:
-      "Un email personalizado le confirma que lo has recibido y cuándo le contactaréis. Sigue contigo en vez de pedir presupuesto a otro.",
-    payload: ["para: laura@garraf.es", "asunto: «Hemos recibido tu solicitud»", "enviado ✓"],
-    color: "#ff6b4a",
-    x: 630,
-    y: 100,
-    mx: 90,
-    my: 456,
-  },
-  {
-    id: "notify",
-    label: "Aviso al equipo",
-    node: "Aviso al comercial",
-    title: "Tu comercial recibe el aviso con el resumen",
-    description:
-      "Por WhatsApp o por email, con lo que pide el cliente y su prioridad. Solo tiene que llamar: el trabajo administrativo ya está hecho.",
-    payload: ["para: Marc", "«Lead prioritario: Distribuciones Garraf»", "entregado ✓"],
-    color: "#6366f1",
-    x: 630,
-    y: 320,
-    mx: 270,
-    my: 456,
-  },
+/** Posición y color de cada nodo; los textos vienen del idioma de la página (ui.flow.steps). */
+const GEOMETRY = [
+  { id: "form", color: "#ff6b4a", x: 80, y: 210, mx: 180, my: 46 },
+  { id: "ai", color: "#6366f1", x: 250, y: 210, mx: 180, my: 176 },
+  { id: "crm", color: "#2dd4bf", x: 420, y: 210, mx: 180, my: 306 },
+  { id: "reply", color: "#ff6b4a", x: 630, y: 100, mx: 90, my: 456 },
+  { id: "notify", color: "#6366f1", x: 630, y: 320, mx: 270, my: 456 },
 ];
+const STEP_COUNT = GEOMETRY.length;
 
 /** Conexiones entre nodos: índice del nodo de destino y su path SVG. */
 const EDGES: { to: number; d: string; dm: string }[] = [
@@ -172,7 +111,7 @@ function NodeIcon({ id }: { id: string }) {
 
 function Edge({ d, progress, index }: { d: string; progress: MotionValue<number>; index: number }) {
   // Cada conexión se dibuja justo antes de que se encienda su nodo de destino.
-  const total = STEPS.length;
+  const total = STEP_COUNT;
   const start = (index - 0.75) / total;
   const end = index / total;
   const pathLength = useTransform(progress, [start, end], [0, 1], { clamp: true });
@@ -186,11 +125,15 @@ function Edge({ d, progress, index }: { d: string; progress: MotionValue<number>
 }
 
 function FlowCanvas({
+  steps,
+  label,
   active,
   progress,
   layout,
   className,
 }: {
+  steps: Step[];
+  label: string;
   active: number;
   progress: MotionValue<number>;
   layout: keyof typeof LAYOUTS;
@@ -199,7 +142,7 @@ function FlowCanvas({
   const { width, height, node: NODE } = LAYOUTS[layout];
   const tall = layout === "tall";
   return (
-    <svg viewBox={`0 0 ${width} ${height}`} className={`h-auto w-full ${className ?? ""}`} role="img" aria-label="Flujo de n8n: formulario web, IA, CRM, email al cliente y aviso al comercial">
+    <svg viewBox={`0 0 ${width} ${height}`} className={`h-auto w-full ${className ?? ""}`} role="img" aria-label={label}>
       <defs>
         <pattern id={`flow-grid-${layout}`} width="24" height="24" patternUnits="userSpaceOnUse">
           <circle cx="1.5" cy="1.5" r="1.2" fill="rgba(28,28,38,0.12)" />
@@ -211,7 +154,7 @@ function FlowCanvas({
         <Edge key={edge.to} d={tall ? edge.dm : edge.d} progress={progress} index={edge.to} />
       ))}
 
-      {STEPS.map((step, index) => {
+      {steps.map((step, index) => {
         const on = index <= active;
         const current = index === active;
         return (
@@ -268,7 +211,7 @@ function FlowCanvas({
   );
 }
 
-function Payload({ step }: { step: Step }) {
+function Payload({ step, title }: { step: Step; title: string }) {
   return (
     <motion.div
       key={step.id}
@@ -277,7 +220,7 @@ function Payload({ step }: { step: Step }) {
       transition={{ duration: 0.3 }}
       className="rounded-xl border border-black/10 bg-brand-ink px-5 py-4 font-mono text-xs leading-relaxed text-brand-paper/90 sm:text-sm"
     >
-      <p className="mb-1 text-[11px] uppercase tracking-[0.2em] text-brand-paper/50">Datos que viajan · {step.node}</p>
+      <p className="mb-1 text-[11px] uppercase tracking-[0.2em] text-brand-paper/50">{title} · {step.node}</p>
       {step.payload.map((line) => (
         <p key={line}>{line}</p>
       ))}
@@ -289,7 +232,8 @@ function Payload({ step }: { step: Step }) {
 const STEP_MS = 1500;
 const END_PAUSE_MS = 3000;
 
-export function AutomationFlow() {
+export function AutomationFlow({ lang, t }: { lang: Locale; t: UiText["flow"] }) {
+  const STEPS: Step[] = GEOMETRY.map((geometry, index) => ({ ...geometry, ...t.steps[index] }));
   const canvasRef = useRef<HTMLDivElement>(null);
   const reduceMotion = useReducedMotion();
   const inView = useInView(canvasRef, { amount: 0.3 });
@@ -304,19 +248,19 @@ export function AutomationFlow() {
   // en pantalla; al acabar, espera un poco y vuelve a empezar.
   useEffect(() => {
     if (!autoplay) return;
-    const last = active === STEPS.length - 1;
+    const last = active === STEP_COUNT - 1;
     const timer = window.setTimeout(
-      () => setActive((current) => (current === STEPS.length - 1 ? 0 : current + 1)),
+      () => setActive((current) => (current === STEP_COUNT - 1 ? 0 : current + 1)),
       last ? END_PAUSE_MS : STEP_MS
     );
     return () => window.clearTimeout(timer);
   }, [autoplay, active]);
 
-  const shownActive = reduceMotion && !paused ? STEPS.length - 1 : active;
+  const shownActive = reduceMotion && !paused ? STEP_COUNT - 1 : active;
 
   // Las conexiones se dibujan animando el progreso hasta el nodo activo.
   useEffect(() => {
-    const target = shownActive / STEPS.length;
+    const target = shownActive / STEP_COUNT;
     if (reduceMotion || target < progress.get()) {
       progress.set(target);
       return;
@@ -336,15 +280,20 @@ export function AutomationFlow() {
     <section id="como-funciona" className="bg-brand-paper px-6 py-20 sm:py-24">
       <div className="mx-auto max-w-6xl">
         <RevealOnScroll>
-          <Eyebrow>Cómo funciona</Eyebrow>
+          <Eyebrow>{t.eyebrow}</Eyebrow>
           <h2 className="mt-4 max-w-3xl text-pretty font-heading text-3xl font-medium leading-tight sm:text-4xl">
-            Detectamos el trabajo que se repite y lo convertimos en un proceso que funciona solo
+            {t.title}
           </h2>
           <p className="mt-6 max-w-2xl text-pretty text-base leading-relaxed text-brand-muted sm:text-lg">
-            Conectamos tus herramientas —web, CRM, correo, WhatsApp— con{" "}
-            <strong className="font-semibold text-brand-ink">n8n</strong>, y añadimos inteligencia
-            artificial donde hay que leer, entender o decidir. Así se ve una automatización real,
-            de principio a fin.
+            {t.lead.split(/\*\*(.+?)\*\*/g).map((part, index) =>
+              index % 2 ? (
+                <strong key={index} className="font-semibold text-brand-ink">
+                  {part}
+                </strong>
+              ) : (
+                part
+              )
+            )}
           </p>
         </RevealOnScroll>
 
@@ -383,7 +332,7 @@ export function AutomationFlow() {
                   key={item.id}
                   type="button"
                   onClick={() => goTo(index)}
-                  aria-label={`Paso ${index + 1}: ${item.node}`}
+                  aria-label={fmt(t.stepLabel, { n: index + 1, node: item.node })}
                   className="flex h-6 min-w-6 items-center justify-center"
                 >
                   <span className={`block h-2 rounded-full transition-all ${index === shownActive ? "w-6 bg-brand-ink" : "w-2 bg-black/20"}`} />
@@ -395,7 +344,7 @@ export function AutomationFlow() {
           <div ref={canvasRef} className="order-1 flex flex-col gap-4 lg:order-2">
             <div className="overflow-hidden rounded-2xl border border-black/10 bg-brand-surface p-3 shadow-sm sm:p-5">
               <div className="mb-2 flex items-center justify-between gap-3 px-1 text-xs text-brand-muted">
-                <span className="font-medium">Workflow · Lead de la web → CRM</span>
+                <span className="font-medium">{t.workflow}</span>
                 <button
                   type="button"
                   onClick={() => setPaused((value) => !value)}
@@ -405,28 +354,27 @@ export function AutomationFlow() {
                     className={`h-2 w-2 rounded-full ${autoplay ? "animate-pulse bg-brand-teal-deep" : "bg-black/30"}`}
                     aria-hidden="true"
                   />
-                  {paused ? "Reproducir" : "Pausar"}
+                  {paused ? t.play : t.pause}
                 </button>
               </div>
-              <FlowCanvas layout="wide" className="hidden sm:block" active={shownActive} progress={progress} />
-              <FlowCanvas layout="tall" className="sm:hidden" active={shownActive} progress={progress} />
+              <FlowCanvas steps={STEPS} label={t.canvasLabel} layout="wide" className="hidden sm:block" active={shownActive} progress={progress} />
+              <FlowCanvas steps={STEPS} label={t.canvasLabel} layout="tall" className="sm:hidden" active={shownActive} progress={progress} />
             </div>
             <div className="hidden sm:block">
-              <Payload step={step} />
+              <Payload step={step} title={t.payloadTitle} />
             </div>
           </div>
         </div>
 
         <RevealOnScroll className="mt-14 flex flex-col gap-6 rounded-2xl border border-black/10 bg-brand-surface p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
           <p className="max-w-2xl text-pretty font-heading text-lg font-medium leading-snug sm:text-xl">
-            Todo esto pasa en segundos, sin que nadie de tu equipo toque nada. Cada flujo se diseña a
-            medida de cómo trabajas tú.
+            {t.closing}
           </p>
           <Link
-            href="/automatizaciones"
+            href={localePath(lang, "/automatizaciones")}
             className="inline-flex flex-none items-center justify-center rounded-full border border-black/20 px-6 py-3 text-sm font-semibold transition-colors hover:border-brand-indigo-deep hover:text-brand-indigo-deep"
           >
-            Ver automatizaciones reales
+            {t.seeAutomations}
           </Link>
         </RevealOnScroll>
       </div>

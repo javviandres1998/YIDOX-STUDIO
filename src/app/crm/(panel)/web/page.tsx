@@ -140,6 +140,29 @@ export default async function WebPage() {
                 </select>
               </label>
             </div>
+            <details className="rounded-xl bg-crm-sunken px-4 py-3" open={Boolean(offer.translations?.en?.text || offer.translations?.ca?.text)}>
+              <summary className="cursor-pointer text-sm font-medium">En inglés y en catalán</summary>
+              <p className="mt-1 text-xs text-crm-muted">
+                Para quien ve la web en otro idioma. Si lo dejas vacío, le sale el texto en español.
+              </p>
+              {(
+                [
+                  ["en", "English", "January: website + local SEO with the first month of maintenance free", "I want it"],
+                  ["ca", "Català", "Gener: web + SEO local amb el primer mes de manteniment gratis", "El vull"],
+                ] as const
+              ).map(([lang, label, placeholder, cta]) => (
+                <div key={lang} className="mt-3 grid gap-3 sm:grid-cols-[1fr_10rem]">
+                  <label className="flex flex-col gap-1.5 text-sm font-medium">
+                    Texto · {label}
+                    <input name={`text_${lang}`} lang={lang} maxLength={140} defaultValue={offer.translations?.[lang]?.text ?? ""} placeholder={placeholder} className="crm-input" />
+                  </label>
+                  <label className="flex flex-col gap-1.5 text-sm font-medium">
+                    Botón · {label}
+                    <input name={`cta_${lang}`} lang={lang} maxLength={30} defaultValue={offer.translations?.[lang]?.ctaLabel ?? ""} placeholder={cta} className="crm-input" />
+                  </label>
+                </div>
+              ))}
+            </details>
             <label className="flex flex-col gap-1.5 text-sm font-medium">
               Se ve hasta el día (incluido)
               <input name="until" type="date" defaultValue={offer.until} className="crm-input sm:w-56" />

@@ -50,6 +50,30 @@ const securityHeaders = [
   },
 ];
 
+// Direcciones que NO son páginas en español: otros idiomas, CRM, API, archivos y metadatos.
+const SPANISH_PATHS =
+  "(?!(?:en|ca|es|crm|api|opinion|_next|opengraph-image|twitter-image|icon|apple-icon|favicon\\.ico|robots\\.txt|sitemap\\.xml)(?:/|$))(?!.*\\.[a-zA-Z0-9]{2,5}$).+";
+
+// La cabecera Accept-Language empieza por el idioma preferido: "en-US,en;q=0.9,es;q=0.8".
+const LANGUAGE_REDIRECTS = [
+  { source: "/", has: [{ type: "cookie" as const, key: "yx-lang", value: "en" }], destination: "/en", permanent: false },
+  { source: "/", has: [{ type: "cookie" as const, key: "yx-lang", value: "ca" }], destination: "/ca", permanent: false },
+  {
+    source: "/",
+    has: [{ type: "header" as const, key: "accept-language", value: "en(?:[-_][a-zA-Z0-9]+)?(?:[,;].*)?" }],
+    missing: [{ type: "cookie" as const, key: "yx-lang" }],
+    destination: "/en",
+    permanent: false,
+  },
+  {
+    source: "/",
+    has: [{ type: "header" as const, key: "accept-language", value: "ca(?:[-_][a-zA-Z0-9]+)?(?:[,;].*)?" }],
+    missing: [{ type: "cookie" as const, key: "yx-lang" }],
+    destination: "/ca",
+    permanent: false,
+  },
+];
+
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   // www.yidox-studio.cloud → yidox-studio.cloud (una sola dirección para Google).
@@ -64,7 +88,24 @@ const nextConfig: NextConfig = {
       // Las antiguas "Solicitudes" del CRM ahora son oportunidades del embudo.
       { source: "/crm/solicitudes", destination: "/crm/embudo", permanent: false },
       { source: "/crm/solicitudes/:id", destination: "/crm/embudo/:id", permanent: false },
+      // El español va sin prefijo: /es/... lleva a la dirección de siempre.
+      { source: "/es", destination: "/", permanent: true },
+      { source: "/es/:path*", destination: "/:path*", permanent: true },
+      // Idioma al entrar en la portada: primero el que eligió en el selector (cookie),
+      // si no, el idioma del móvil u ordenador. Google (sin cookie ni idioma) ve el español.
+      ...LANGUAGE_REDIRECTS,
     ];
+  },
+  async rewrites() {
+    return {
+      // Las páginas en español viven en /[lang]=es: se sirven sin el prefijo.
+      beforeFiles: [
+        { source: "/", destination: "/es" },
+        { source: `/:path(${SPANISH_PATHS})`, destination: "/es/:path" },
+      ],
+      afterFiles: [],
+      fallback: [],
+    };
   },
   async headers() {
     return [

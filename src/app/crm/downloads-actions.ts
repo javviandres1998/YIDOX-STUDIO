@@ -22,6 +22,7 @@ export async function moveDownloadToPipelineAction(formData: FormData) {
   const leadId = await createOpportunity(db, {
     clientId,
     source: "guia",
+    lang: row.lang,
     message: [
       `Pidió la guía «${guide?.title ?? row.guide}» el ${row.created_at.slice(0, 10)}.`,
       row.downloads > 0 ? "Abrió el enlace de descarga." : "Todavía no ha abierto el enlace de descarga.",

@@ -46,6 +46,8 @@
     // Remitente de los emails: dominio verificado en Resend.
     "RESEND_FROM_EMAIL": "Yidox Studio <noreply@yidox-studio.cloud>"
   },
+  // IA de Cloudflare: traducción de textos y artículos desde el CRM.
+  "ai": { "binding": "AI", "remote": true },
   "images": {
     "binding": "IMAGES"
   },

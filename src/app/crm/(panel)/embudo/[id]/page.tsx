@@ -45,6 +45,11 @@ export default async function OpportunityPage({ params }: { params: Promise<{ id
             <span className="text-crm-muted">
               {leadSource(lead.source)} · {formatDate(lead.created_at)}
             </span>
+            {lead.lang && lead.lang !== "es" && (
+              <span className="rounded-full bg-sky-500/10 px-2 py-0.5 text-xs font-semibold text-crm-link ring-1 ring-inset ring-sky-500/25">
+                Web en {lead.lang === "en" ? "inglés" : "catalán"}: contéstale en su idioma
+              </span>
+            )}
           </span>
         }
         title={lead.title || "Oportunidad sin título"}

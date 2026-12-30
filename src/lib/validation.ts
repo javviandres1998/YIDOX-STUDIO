@@ -38,6 +38,8 @@ export const contactFormSchema = z.object({
   // `{ ok: true }` sin enviar ningún email — de cara al bot, parece que ha
   // funcionado.
   website: z.string().max(500).optional().or(z.literal("")),
+  /** Idioma de la página desde la que se envía. */
+  lang: z.enum(["es", "ca", "en"]).optional(),
 });
 
 export type ContactFormValues = z.infer<typeof contactFormSchema>;
