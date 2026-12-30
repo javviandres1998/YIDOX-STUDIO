@@ -11,10 +11,11 @@ const PUBLIC_HOSTS = new Set(["yidox-studio.cloud", "www.yidox-studio.cloud"]);
 
 export default {
   fetch(request: Request, env: CloudflareEnv, ctx: ExecutionContext) {
-    // Quien entra por http:// pasa siempre a https:// (la conexión segura).
+    // http:// y www. van en un solo salto a https://yidox-studio.cloud (la dirección buena).
     const url = new URL(request.url);
-    if (url.protocol === "http:" && PUBLIC_HOSTS.has(url.hostname)) {
+    if (PUBLIC_HOSTS.has(url.hostname) && (url.protocol === "http:" || url.hostname.startsWith("www."))) {
       url.protocol = "https:";
+      url.hostname = "yidox-studio.cloud";
       return Response.redirect(url.toString(), 301);
     }
     return handler.fetch(request, env, ctx);
