@@ -17,6 +17,9 @@ export function generateStaticParams() {
   return sectors.map((sector) => ({ slug: sector.slug }));
 }
 
+// Para el halo de la cabecera (degradado, sin filter: blur).
+const TONE_COLOR: Record<Sector["tone"], string> = { coral: "#ff6b4a", teal: "#2dd4bf", indigo: "#6366f1", sand: "#b8a88a" };
+
 const TONE: Record<Sector["tone"], string> = {
   coral: "bg-brand-coral",
   teal: "bg-brand-teal",
@@ -107,7 +110,10 @@ export default async function SectorPage({ params }: { params: Promise<{ slug: s
 
       <header className="relative overflow-hidden bg-brand-surface px-6 pb-20 pt-36 sm:pt-40">
         <div className="pointer-events-none absolute inset-0" aria-hidden="true">
-          <div className={`absolute -right-40 -top-40 h-[30rem] w-[30rem] rounded-full opacity-20 blur-3xl ${TONE[sector.tone]}`} />
+          <div
+            className="absolute inset-0"
+            style={{ backgroundImage: `radial-gradient(circle 24rem at calc(100% - 5rem) 5rem, ${TONE_COLOR[sector.tone]}33, ${TONE_COLOR[sector.tone]}00 100%)` }}
+          />
         </div>
         <div className="relative mx-auto max-w-6xl">
           <nav aria-label="Ruta de navegación" className="text-sm text-brand-muted">

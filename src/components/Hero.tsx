@@ -24,12 +24,19 @@ export function Hero() {
       id="inicio"
       className="relative flex min-h-[100svh] flex-col items-center justify-center overflow-hidden bg-brand-surface px-6 pb-16 pt-24 sm:pb-20 sm:pt-28"
     >
-      {/* Halos suaves con los tres colores de la marca */}
-      <div className="pointer-events-none absolute inset-0" aria-hidden="true">
-        <div className="absolute -left-40 -top-40 h-[32rem] w-[32rem] rounded-full bg-brand-coral/15 blur-3xl" />
-        <div className="absolute -right-40 top-10 h-[34rem] w-[34rem] rounded-full bg-brand-teal/15 blur-3xl" />
-        <div className="absolute -bottom-56 left-1/2 h-[34rem] w-[46rem] -translate-x-1/2 rounded-full bg-brand-indigo/15 blur-3xl" />
-      </div>
+      {/* Halos suaves con los tres colores de la marca. Degradados en vez de manchas con
+          filter: blur, que Safari en iPhone pintaba por trozos (recuadros blancos al volver arriba). */}
+      <div
+        className="pointer-events-none absolute inset-0"
+        aria-hidden="true"
+        style={{
+          backgroundImage: [
+            "radial-gradient(circle 26rem at 6rem 6rem, rgb(255 107 74 / 0.16), rgb(255 107 74 / 0) 100%)",
+            "radial-gradient(circle 28rem at calc(100% - 7rem) 19rem, rgb(45 212 191 / 0.16), rgb(45 212 191 / 0) 100%)",
+            "radial-gradient(ellipse 36rem 26rem at 50% calc(100% + 3rem), rgb(99 102 241 / 0.16), rgb(99 102 241 / 0) 100%)",
+          ].join(", "),
+        }}
+      />
 
       <div className="relative mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-14 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-12">
         <div className="flex flex-col items-center text-center lg:items-start lg:text-left">
