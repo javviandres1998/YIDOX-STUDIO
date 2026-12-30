@@ -131,6 +131,8 @@ export async function createOpportunity(
       ? "Solicitud recibida desde la web"
       : input.source === "test"
         ? "Solicitud recibida desde el test «¿Qué necesito?» de la web"
+      : input.source === "guia"
+        ? "Pasada al embudo desde «Descargas» (pidió la guía gratuita)"
       : input.source === "email"
         ? "Solicitud recibida por correo (n8n)"
         : input.author === "n8n"

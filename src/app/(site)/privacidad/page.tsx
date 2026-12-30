@@ -41,6 +41,12 @@ export default function PrivacidadPage() {
             <li>El contenido del mensaje que nos envías</li>
           </ul>
           <p className="mt-3">
+            Si haces el test «¿Qué necesito?» y nos pides una propuesta, guardamos además tus
+            respuestas al test y, si nos lo das, tu teléfono. Si pides nuestra guía gratuita,
+            guardamos tu nombre, tu email, tu empresa (opcional), si has abierto el enlace de
+            descarga y si has aceptado recibir consejos y novedades, con la fecha en que lo aceptaste.
+          </p>
+          <p className="mt-3">
             No utilizamos cookies de analítica, publicidad ni seguimiento (ver nuestra{" "}
             <a href="/cookies" className="text-brand-ink underline hover:text-brand-indigo-deep">
               Política de Cookies
@@ -63,7 +69,12 @@ export default function PrivacidadPage() {
           </h2>
           <p>Tratamos tus datos para:</p>
           <ul className="mt-3 list-disc space-y-1 pl-5">
-            <li>Responder a las consultas que nos envíes a través del formulario de contacto.</li>
+            <li>Responder a las consultas que nos envíes a través del formulario de contacto o del test.</li>
+            <li>Enviarte por email la guía gratuita que nos pidas.</li>
+            <li>
+              Solo si lo has aceptado marcando la casilla correspondiente, enviarte consejos y
+              novedades por email. Cada email incluye un enlace para darte de baja.
+            </li>
             <li>Gestionar la relación comercial que, en su caso, se derive de tu consulta.</li>
             <li>Prevenir usos fraudulentos o abusivos del formulario de contacto.</li>
           </ul>
@@ -76,7 +87,10 @@ export default function PrivacidadPage() {
           <p>
             La base legal para el tratamiento de tus datos es tu consentimiento, otorgado al
             rellenar y enviar voluntariamente el formulario de contacto, así como nuestro interés
-            legítimo en responder a las consultas recibidas.
+            legítimo en responder a las consultas recibidas. El envío de consejos y novedades se
+            basa únicamente en tu consentimiento expreso (la casilla, que nunca está marcada por
+            defecto), que puedes retirar en cualquier momento con el enlace de baja de cada email o
+            escribiéndonos.
           </p>
         </section>
 
@@ -88,13 +102,15 @@ export default function PrivacidadPage() {
           <ul className="mt-3 list-disc space-y-1 pl-5">
             <li>
               <span className="font-medium text-brand-ink">Resend</span> (Resend Inc., EE. UU.) —
-              para el envío del email cuando escribes a través del formulario de contacto. Al
+              para el envío de los emails de la web (avisos del formulario y del test, y la guía
+              gratuita). Al
               tratarse de una transferencia internacional de datos, se realiza con las garantías
               adecuadas previstas en el RGPD.
             </li>
             <li>
-              <span className="font-medium text-brand-ink">Vercel Inc.</span> — como proveedor de
-              alojamiento (hosting) de este sitio web.
+              <span className="font-medium text-brand-ink">Cloudflare, Inc.</span> — como proveedor de
+              alojamiento (hosting) de este sitio web y de la base de datos donde se guardan las
+              solicitudes, con las garantías adecuadas previstas en el RGPD.
             </li>
           </ul>
           <p className="mt-3">No cedemos tus datos a terceros con fines comerciales o publicitarios.</p>

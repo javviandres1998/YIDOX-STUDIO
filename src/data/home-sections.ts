@@ -7,6 +7,7 @@ export const HOME_SECTIONS = [
   { id: "precios", label: "Precios" },
   { id: "proceso", label: "Cómo trabajamos" },
   { id: "blog", label: "Blog (últimos artículos)" },
+  { id: "guia", label: "Guía gratuita (descarga)" },
   { id: "contacto", label: "Contacto" },
   { id: "equipo", label: "Quién está detrás" },
 ] as const;

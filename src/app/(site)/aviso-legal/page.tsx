@@ -72,8 +72,8 @@ export default function AvisoLegalPage() {
             5. Alojamiento del sitio web
           </h2>
           <p>
-            Este sitio web está alojado por Vercel Inc., proveedor de infraestructura en la nube
-            para aplicaciones web.
+            Este sitio web está alojado por Cloudflare, Inc., proveedor de infraestructura en la
+            nube para aplicaciones web.
           </p>
         </section>
 

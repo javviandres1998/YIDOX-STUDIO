@@ -12,6 +12,7 @@ import { Testimonials } from "@/components/Testimonials";
 import { getPublishedTestimonials } from "@/lib/reviews";
 import { getPublishedPosts } from "@/lib/blog";
 import { BlogTeaser } from "@/components/blog/BlogTeaser";
+import { GuideBand } from "@/components/guide/GuideBand";
 import { connection } from "next/server";
 import { siteConfig } from "@/lib/site-config";
 import { getPublicSiteState } from "@/lib/site-state";
@@ -68,6 +69,7 @@ export default async function Home() {
     precios: <Pricing discounts={discounts} />,
     proceso: <Process />,
     blog: <BlogTeaser posts={posts} />,
+    guia: <GuideBand />,
     contacto: <Contact />,
     equipo: <Team />,
   };

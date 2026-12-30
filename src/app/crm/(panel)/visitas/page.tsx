@@ -17,6 +17,7 @@ const PAGE_NAMES: Record<string, string> = {
   "/privacidad": "Privacidad",
   "/cookies": "Cookies",
   "/que-necesito": "Test «¿Qué necesito?»",
+  "/guia-automatizacion": "Guía gratuita",
   "/blog": "Blog",
   ...Object.fromEntries(sectors.map((sector) => [`/sectores/${sector.slug}`, `Sector: ${sector.name}`])),
   ...Object.fromEntries(clientCases.map((item) => [`/casos/${item.slug}`, `Caso: ${item.client}`])),

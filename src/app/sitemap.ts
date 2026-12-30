@@ -47,6 +47,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.8,
     },
     {
+      url: `${siteConfig.domain}/guia-automatizacion`,
+      lastModified: now,
+      changeFrequency: "monthly",
+      priority: 0.8,
+    },
+    {
       url: `${siteConfig.domain}/blog`,
       lastModified: posts[0] ? toDate(posts[0].published_at) : now,
       changeFrequency: "weekly",

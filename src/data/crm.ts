@@ -22,6 +22,7 @@ export const QUOTE_STATUSES = [
 export const LEAD_SOURCES = [
   { id: "web", label: "Formulario web" },
   { id: "test", label: "Test de la web" },
+  { id: "guia", label: "Guía gratuita" },
   { id: "llamada", label: "Llamada" },
   { id: "whatsapp", label: "WhatsApp" },
   { id: "visita", label: "Visita" },

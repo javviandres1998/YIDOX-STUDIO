@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>10 tareas que tu pyme puede automatizar este año · Yidox Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Inter, sans-serif; color: #1c1c26; font-size: 10.5pt; line-height: 1.55; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  h1, h2, h3 { font-family: Outfit, sans-serif; font-weight: 500; letter-spacing: -0.01em; margin: 0; }
+  .page { width: 210mm; height: 297mm; padding: 20mm 20mm 18mm; position: relative; page-break-after: always; overflow: hidden; background: #fff; }
+  .page:last-child { page-break-after: auto; }
+  .foot { position: absolute; left: 20mm; right: 20mm; bottom: 10mm; display: flex; justify-content: space-between; font-size: 8pt; color: #8a857e; }
+  .eyebrow { font-family: Outfit, sans-serif; font-size: 8.5pt; letter-spacing: 0.25em; text-transform: uppercase; color: #ff6b4a; font-weight: 600; }
+  .muted { color: #57534e; }
+
+  /* Portada */
+  .cover { background: #1c1c26; color: #f5f3ef; display: flex; flex-direction: column; justify-content: space-between; }
+  .cover::before { content: ""; position: absolute; inset: 0;
+    background: radial-gradient(circle 90mm at 15% 10%, rgba(255,107,74,.22), transparent 70%),
+                radial-gradient(circle 100mm at 95% 55%, rgba(45,212,191,.16), transparent 70%),
+                radial-gradient(ellipse 140mm 80mm at 40% 105%, rgba(99,102,241,.28), transparent 70%); }
+  .cover > * { position: relative; }
+  .cover h1 { font-size: 40pt; line-height: 1.05; margin-top: 10mm; }
+  .cover h1 span { color: #ff6b4a; }
+  .cover .sub { font-size: 13pt; color: rgba(245,243,239,.8); max-width: 140mm; margin-top: 8mm; }
+  .cover .brand { display: flex; align-items: center; gap: 4mm; font-family: Outfit, sans-serif; font-size: 13pt; letter-spacing: 0.3em; }
+  .cover .who { font-size: 9.5pt; color: rgba(245,243,239,.7); }
+  .cover .who b { color: #f5f3ef; font-weight: 600; }
+
+  /* Intro */
+  h2 { font-size: 22pt; line-height: 1.15; margin-top: 4mm; }
+  p { margin: 0 0 3.2mm; }
+  .lead { font-size: 12pt; color: #1c1c26; }
+  .index { margin-top: 8mm; display: grid; grid-template-columns: 1fr 1fr; gap: 2.5mm 8mm; }
+  .index div { display: flex; gap: 3mm; padding: 2.5mm 0; border-bottom: 1px solid #e7e4de; font-size: 10pt; }
+  .index b { font-family: Outfit, sans-serif; color: #ff6b4a; min-width: 6mm; }
+  .note { margin-top: 8mm; background: #eef0fb; border-radius: 4mm; padding: 5mm 6mm; font-size: 9.5pt; }
+
+  /* Tareas */
+  .task { padding: 6mm 0 5mm; border-top: 1px solid #e7e4de; }
+  .task:first-of-type { border-top: 0; padding-top: 2mm; }
+  .task .num { font-family: Outfit, sans-serif; font-size: 9pt; letter-spacing: 0.2em; color: #ff6b4a; font-weight: 600; }
+  .task h3 { font-size: 15pt; margin: 1.5mm 0 2.5mm; }
+  .task .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm 7mm; }
+  .task .label { font-family: Outfit, sans-serif; font-size: 8pt; letter-spacing: 0.14em; text-transform: uppercase; color: #8a857e; margin-bottom: 1mm; }
+  .task .meta { display: flex; gap: 3mm; margin-top: 3.5mm; flex-wrap: wrap; }
+  .chip { font-size: 8.5pt; border-radius: 99px; padding: 1mm 3.2mm; background: #f5f3ef; }
+  .chip.time { background: rgba(45,212,191,.18); color: #0f766e; }
+  .chip.price { background: rgba(255,107,74,.13); color: #b8361a; }
+
+  .tight .task { padding: 4.5mm 0 3.5mm; }
+  .tight .task h3 { margin-bottom: 2mm; }
+  .tight .task .meta { margin-top: 2.5mm; }
+  /* Tabla final */
+  table { width: 100%; border-collapse: collapse; margin-top: 5mm; font-size: 9.5pt; }
+  th, td { text-align: left; padding: 2.2mm 2mm; border-bottom: 1px solid #e7e4de; vertical-align: top; }
+  th { font-family: Outfit, sans-serif; font-weight: 500; font-size: 8.5pt; letter-spacing: .08em; text-transform: uppercase; color: #8a857e; }
+  td.box { width: 12mm; }
+  td.box span { display: inline-block; width: 4.5mm; height: 4.5mm; border: 1.3px solid #1c1c26; border-radius: 1mm; }
+  ol.steps { padding-left: 5mm; margin: 3mm 0 0; }
+  ol.steps li { margin-bottom: 2.5mm; }
+  .cta { margin-top: 6mm; background: #1c1c26; color: #f5f3ef; border-radius: 5mm; padding: 8mm; }
+  .cta h3 { font-size: 17pt; }
+  .cta p { color: rgba(245,243,239,.85); }
+  .cta .contact { display: grid; grid-template-columns: auto 1fr; gap: 1.5mm 6mm; margin-top: 4mm; font-size: 10pt; }
+  .cta .contact b { color: #ff6b4a; font-weight: 600; }
+</style>
+</head>
+<body>
+
+<!-- 1. Portada -->
+<section class="page cover">
+  <div class="brand">
+    <svg width="34" height="34" viewBox="25 25 160 160" aria-hidden="true"><g fill="none" stroke-width="18" stroke-linecap="round"><path d="M 50 42 L 93 87" stroke="#FF6B4A"/><path d="M 160 42 L 117 87" stroke="#2DD4BF"/><path d="M 105 168 L 105 110" stroke="#6366F1"/></g></svg>
+    YIDOX STUDIO
+  </div>
+  <div>
+    <p class="eyebrow">Guía gratuita · 2027</p>
+    <h1>10 tareas que tu pyme puede <span>automatizar</span> este año</h1>
+    <p class="sub">Qué se puede automatizar en una pequeña o mediana empresa, cuánto tiempo te devuelve cada tarea y cuánto cuesta ponerlo en marcha. Sin tecnicismos.</p>
+  </div>
+  <p class="who"><b>Javier Andrés</b> · Fundador de Yidox Studio, agencia de inteligencia artificial para empresas en Martorell (Barcelona)<br>yidox-studio.cloud</p>
+</section>
+
+<!-- 2. Intro -->
+<section class="page">
+  <p class="eyebrow">Antes de empezar</p>
+  <h2>Automatizar no es cosa de grandes empresas</h2>
+  <p class="lead" style="margin-top:5mm">En casi todos los negocios hay tareas que se repiten cada día: contestar los mismos mensajes, recordar citas, pasar pedidos de un sitio a otro, perseguir presupuestos o cobros. Nadie las disfruta y casi siempre se hacen tarde o a medias.</p>
+  <p>La buena noticia es que hoy se pueden automatizar con herramientas que ya usas (WhatsApp, Gmail, Google Calendar, Excel, tu programa de gestión) y con inteligencia artificial que entiende textos y mensajes como lo haría una persona. No hace falta cambiar tu forma de trabajar: la automatización se adapta a ella.</p>
+  <p>En esta guía tienes las 10 tareas que más vemos en pymes de sectores como peluquerías, clínicas, inmobiliarias o distribuidoras. Para cada una te explicamos qué pasa hoy, qué cambia al automatizarla, un ejemplo real y una idea del tiempo y del precio.</p>
+
+  <div class="index">
+    <div><b>01</b>Responder mensajes fuera de horario</div>
+    <div><b>06</b>Facturas de proveedores</div>
+    <div><b>02</b>Citas y recordatorios</div>
+    <div><b>07</b>Recordatorio de cobros</div>
+    <div><b>03</b>Solicitudes de la web al CRM</div>
+    <div><b>08</b>Pedir reseñas en Google</div>
+    <div><b>04</b>Seguimiento de presupuestos</div>
+    <div><b>09</b>Informe semanal automático</div>
+    <div><b>05</b>Pedidos por email al programa de gestión</div>
+    <div><b>10</b>Bienvenida a clientes nuevos</div>
+  </div>
+
+  <div class="note"><b>Cómo leer los tiempos y precios.</b> Los tiempos son ejemplos calculados con supuestos sencillos (por ejemplo, 15 minutos al día durante 22 días laborables son unas 5,5 horas al mes). Haz la cuenta con tus números. Los precios son orientativos y sin IVA: una automatización suelta parte de 600 € y el precio final depende de las herramientas que ya uses.</div>
+  <div class="foot"><span>Yidox Studio · 10 tareas que tu pyme puede automatizar</span><span>2</span></div>
+</section>
+
+<!-- 3. Tareas 1-3 -->
+<section class="page">
+  <article class="task">
+    <p class="num">TAREA 01</p>
+    <h3>Responder mensajes fuera de horario</h3>
+    <div class="grid">
+      <div><p class="label">Hoy</p><p>Llegan mensajes por WhatsApp o por la web por la noche o el fin de semana. Se contestan horas después y parte de esos clientes ya ha escrito a otro.</p></div>
+      <div><p class="label">Automatizado</p><p>Un agente de IA contesta al momento con la información de tu negocio (horarios, precios, servicios), resuelve dudas y, si hace falta, toma los datos o reserva la cita. Lo que no sabe, te lo pasa.</p></div>
+    </div>
+    <p><b>Ejemplo:</b> una clínica recibe a las 22:00 «¿Tenéis hora para fisio esta semana?». El agente responde con los huecos libres y deja la cita apuntada.</p>
+    <div class="meta"><span class="chip time">Recuperas: respuestas en segundos, a cualquier hora</span><span class="chip price">Incluido en el Pack completo con IA</span></div>
+  </article>
+
+  <article class="task">
+    <p class="num">TAREA 02</p>
+    <h3>Citas y recordatorios</h3>
+    <div class="grid">
+      <div><p class="label">Hoy</p><p>Las citas se apuntan en una libreta o agenda, se confirman por teléfono y los recordatorios se mandan a mano (o no se mandan). Cada cliente que no viene es un hueco perdido.</p></div>
+      <div><p class="label">Automatizado</p><p>El cliente reserva online, la cita entra sola en tu agenda y recibe un recordatorio automático antes de venir, con opción de confirmar o cambiar la hora.</p></div>
+    </div>
+    <p><b>Ejemplo:</b> si confirmas 10 citas al día y cada llamada o mensaje te lleva 2 minutos, son 20 minutos al día: más de 7 horas al mes.</p>
+    <div class="meta"><span class="chip time">Ejemplo: más de 7 h al mes</span><span class="chip price">Incluido en el pack Web + CRM a medida</span></div>
+  </article>
+
+  <article class="task">
+    <p class="num">TAREA 03</p>
+    <h3>Solicitudes de la web directas al CRM</h3>
+    <div class="grid">
+      <div><p class="label">Hoy</p><p>Las solicitudes llegan a un correo que se revisa de vez en cuando. Algunas se pierden entre el resto de emails y nadie sabe en qué quedó cada una.</p></div>
+      <div><p class="label">Automatizado</p><p>Cada solicitud entra sola en tu CRM con sus datos, te llega un aviso al móvil al momento y queda registrado qué se ha hecho con ella.</p></div>
+    </div>
+    <p><b>Ejemplo:</b> un cliente pide presupuesto un viernes por la tarde. Te llega el aviso al móvil y le contestas antes de que pida precio a otra empresa.</p>
+    <div class="meta"><span class="chip time">Recuperas: ninguna solicitud perdida</span><span class="chip price">Incluido en el pack Web + CRM a medida</span></div>
+  </article>
+  <div class="foot"><span>Yidox Studio · 10 tareas que tu pyme puede automatizar</span><span>3</span></div>
+</section>
+
+<!-- 4. Tareas 4-6 -->
+<section class="page">
+  <article class="task">
+    <p class="num">TAREA 04</p>
+    <h3>Seguimiento de presupuestos</h3>
+    <div class="grid">
+      <div><p class="label">Hoy</p><p>Envías un presupuesto y, si el cliente no contesta, se queda ahí. Recordar a quién hay que llamar depende de tu memoria.</p></div>
+      <div><p class="label">Automatizado</p><p>Si el cliente no responde en unos días, el sistema te recuerda que le llames o le envía un mensaje de seguimiento que tú has aprobado antes.</p></div>
+    </div>
+    <p><b>Ejemplo:</b> a los 3 días sin respuesta te aparece «Llamar a Construcciones García por el presupuesto de la web». A los 7, un segundo aviso.</p>
+    <div class="meta"><span class="chip time">Recuperas: presupuestos que hoy se olvidan</span><span class="chip price">Automatización desde 600 € o en el pack Web + CRM</span></div>
+  </article>
+
+  <article class="task">
+    <p class="num">TAREA 05</p>
+    <h3>Pedidos por email al programa de gestión</h3>
+    <div class="grid">
+      <div><p class="label">Hoy</p><p>Los clientes mandan pedidos por correo, en el texto o en un PDF, y alguien los copia línea a línea en el programa de gestión o en un Excel. Es lento y se cuelan errores.</p></div>
+      <div><p class="label">Automatizado</p><p>La IA lee cada pedido (cliente, referencias, cantidades, fecha), lo prepara en tu sistema y solo te pide revisión cuando algo no cuadra.</p></div>
+    </div>
+    <p><b>Ejemplo:</b> si una distribuidora recibe 20 pedidos al día y cada uno lleva 5 minutos de teclear, son más de 35 horas al mes de trabajo manual.</p>
+    <div class="meta"><span class="chip time">Ejemplo: más de 35 h al mes</span><span class="chip price">Automatización desde 600 €, según tu programa</span></div>
+  </article>
+
+  <article class="task">
+    <p class="num">TAREA 06</p>
+    <h3>Facturas de proveedores</h3>
+    <div class="grid">
+      <div><p class="label">Hoy</p><p>Las facturas llegan por email, se descargan, se renombran, se guardan en carpetas y se pasan a la gestoría a final de mes, con prisas.</p></div>
+      <div><p class="label">Automatizado</p><p>Cada factura que llega se guarda sola en la carpeta del mes con un nombre claro, sus datos principales se apuntan en una hoja y la gestoría tiene acceso.</p></div>
+    </div>
+    <p><b>Ejemplo:</b> 40 facturas al mes a 3 minutos cada una son 2 horas mensuales, y sin el agobio del cierre.</p>
+    <div class="meta"><span class="chip time">Ejemplo: 2 h al mes</span><span class="chip price">Automatización desde 600 €</span></div>
+  </article>
+  <div class="foot"><span>Yidox Studio · 10 tareas que tu pyme puede automatizar</span><span>4</span></div>
+</section>
+
+<!-- 5. Tareas 7-10 -->
+<section class="page tight">
+  <article class="task">
+    <p class="num">TAREA 07</p>
+    <h3>Recordatorio de cobros pendientes</h3>
+    <div class="grid">
+      <div><p class="label">Hoy</p><p>Revisar quién debe qué y escribir para reclamar un pago es incómodo, así que se retrasa.</p></div>
+      <div><p class="label">Automatizado</p><p>Cuando un cobro vence, te avisa y te deja preparado un recordatorio amable para enviar. Tú decides si sale o no.</p></div>
+    </div>
+    <div class="meta"><span class="chip time">Recuperas: cobras antes y sin perseguir</span><span class="chip price">Automatización desde 600 € o en el pack Web + CRM</span></div>
+  </article>
+
+  <article class="task">
+    <p class="num">TAREA 08</p>
+    <h3>Pedir reseñas en Google</h3>
+    <div class="grid">
+      <div><p class="label">Hoy</p><p>Los clientes contentos casi nunca dejan reseña porque nadie se lo pide en el momento adecuado.</p></div>
+      <div><p class="label">Automatizado</p><p>Al terminar el servicio, el cliente recibe un mensaje de agradecimiento con el enlace directo para dejar su opinión en Google.</p></div>
+    </div>
+    <div class="meta"><span class="chip time">Recuperas: más reseñas, mejor posición en Google</span><span class="chip price">Automatización desde 600 €</span></div>
+  </article>
+
+  <article class="task">
+    <p class="num">TAREA 09</p>
+    <h3>Informe semanal automático</h3>
+    <div class="grid">
+      <div><p class="label">Hoy</p><p>Para saber cómo va el negocio hay que abrir varios programas y hacer cuentas en un Excel, así que se hace pocas veces.</p></div>
+      <div><p class="label">Automatizado</p><p>Cada lunes te llega un resumen con lo importante: ventas, citas, solicitudes, cobros pendientes y visitas a la web.</p></div>
+    </div>
+    <div class="meta"><span class="chip time">Ejemplo: 1 h a la semana, unas 4 h al mes</span><span class="chip price">Automatización desde 600 €</span></div>
+  </article>
+
+  <article class="task">
+    <p class="num">TAREA 10</p>
+    <h3>Bienvenida a clientes nuevos</h3>
+    <div class="grid">
+      <div><p class="label">Hoy</p><p>Cada cliente nuevo implica crear su carpeta, darlo de alta, enviar documentación y explicar los siguientes pasos, siempre a mano.</p></div>
+      <div><p class="label">Automatizado</p><p>Al cerrar la venta se crea su ficha y su carpeta, recibe un email de bienvenida con los siguientes pasos y se agenda la primera reunión.</p></div>
+    </div>
+    <div class="meta"><span class="chip time">Recuperas: 20-30 min por cliente nuevo</span><span class="chip price">Automatización desde 600 €</span></div>
+  </article>
+  <div class="foot"><span>Yidox Studio · 10 tareas que tu pyme puede automatizar</span><span>5</span></div>
+</section>
+
+<!-- 6. Por dónde empezar -->
+<section class="page">
+  <p class="eyebrow">Tu turno</p>
+  <h2>¿Por dónde empiezo?</h2>
+  <p class="lead" style="margin-top:5mm">Marca las tareas que hoy te quitan tiempo y anota cuántos minutos les dedicas al día.</p>
+  <table>
+    <thead><tr><th></th><th>Tarea</th><th>Minutos al día</th></tr></thead>
+    <tbody>
+      <tr><td class="box"><span></span></td><td>01 · Responder mensajes fuera de horario</td><td>______</td></tr>
+      <tr><td class="box"><span></span></td><td>02 · Citas y recordatorios</td><td>______</td></tr>
+      <tr><td class="box"><span></span></td><td>03 · Solicitudes de la web al CRM</td><td>______</td></tr>
+      <tr><td class="box"><span></span></td><td>04 · Seguimiento de presupuestos</td><td>______</td></tr>
+      <tr><td class="box"><span></span></td><td>05 · Pedidos por email al programa de gestión</td><td>______</td></tr>
+      <tr><td class="box"><span></span></td><td>06 · Facturas de proveedores</td><td>______</td></tr>
+      <tr><td class="box"><span></span></td><td>07 · Recordatorio de cobros</td><td>______</td></tr>
+      <tr><td class="box"><span></span></td><td>08 · Pedir reseñas en Google</td><td>______</td></tr>
+      <tr><td class="box"><span></span></td><td>09 · Informe semanal</td><td>______</td></tr>
+      <tr><td class="box"><span></span></td><td>10 · Bienvenida a clientes nuevos</td><td>______</td></tr>
+    </tbody>
+  </table>
+  <ol class="steps">
+    <li><b>Empieza por una sola tarea:</b> la que más minutos suma o la que más clientes te hace perder.</li>
+    <li><b>Multiplica por 22:</b> los minutos al día × 22 días laborables ÷ 60 son las horas al mes que recuperas.</li>
+    <li><b>Compara:</b> si esas horas valen más que la automatización en pocos meses, merece la pena.</li>
+  </ol>
+  <div class="cta">
+    <h3>¿Lo vemos juntos?</h3>
+    <p>Cuéntanos qué tareas has marcado y te decimos cuál automatizar primero y cuánto costaría, sin compromiso.</p>
+    <div class="contact">
+      <b>Web</b><span>yidox-studio.cloud</span>
+      <b>Email</b><span>yidox.studio@gmail.com</span>
+      <b>WhatsApp</b><span>+34 717 12 82 99</span>
+    </div>
+  </div>
+  <div class="foot"><span>Yidox Studio · 10 tareas que tu pyme puede automatizar</span><span>6</span></div>
+</section>
+
+</body>
+</html>
