@@ -2,6 +2,7 @@ import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { getDb } from "@/lib/db";
 import { classifyDevice, classifySource, isBot } from "@/lib/analytics";
 import { todayInSpain } from "@/lib/seasons";
+import { checkTrackLimit } from "@/lib/rate-limit";
 import { siteConfig } from "@/lib/site-config";
 import { dailyVisitorId, requestIp } from "@/lib/visit-origin";
 
@@ -22,6 +23,7 @@ export async function POST(request: Request) {
 
     const day = todayInSpain();
     const ip = requestIp(request);
+    if (!(await checkTrackLimit(`track:${ip}`))) return new Response(null, { status: 204 });
     const landing = body.landing !== false;
     const campaign = landing && typeof body.campaign === "string" ? body.campaign.replace(/[^\w.-]/g, "").slice(0, 60) || null : null;
     const { cf } = await getCloudflareContext({ async: true });

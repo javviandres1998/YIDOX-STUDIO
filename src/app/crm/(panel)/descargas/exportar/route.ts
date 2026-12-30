@@ -2,7 +2,9 @@ import { getCurrentUser } from "@/lib/auth";
 import { listDownloads } from "@/lib/downloads";
 
 function csvCell(value: string | null) {
-  const text = value ?? "";
+  // Un valor que empieza por = + - @ lo ejecutaría Excel como fórmula: se neutraliza con un apóstrofo.
+  const raw = value ?? "";
+  const text = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
   return /[",;\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
 }
 

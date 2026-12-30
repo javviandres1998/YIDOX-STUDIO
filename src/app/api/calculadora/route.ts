@@ -28,7 +28,7 @@ export async function POST(request: Request) {
   const lang = toLocale(body?.lang);
   const content = await getContent(lang);
   const t = content.ui.api;
-  if (!checkRateLimit(`calculadora:${ip}`).allowed) {
+  if (!(await checkRateLimit(`calculadora:${ip}`)).allowed) {
     return NextResponse.json({ error: t.tooMany }, { status: 429 });
   }
 

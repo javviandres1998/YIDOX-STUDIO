@@ -37,7 +37,7 @@ export async function POST(request: Request) {
   const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
   const lang = toLocale(body?.lang);
   const t = (await getContent(lang)).ui.api;
-  const rateLimit = checkRateLimit(`quiz:${ip}`);
+  const rateLimit = await checkRateLimit(`quiz:${ip}`);
   if (!rateLimit.allowed) {
     return NextResponse.json({ error: t.tooMany }, { status: 429 });
   }

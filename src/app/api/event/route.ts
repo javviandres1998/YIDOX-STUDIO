@@ -1,7 +1,8 @@
 import { getDb } from "@/lib/db";
 import { isBot } from "@/lib/analytics";
 import { todayInSpain } from "@/lib/seasons";
-import { visitOrigin } from "@/lib/visit-origin";
+import { checkTrackLimit } from "@/lib/rate-limit";
+import { requestIp, visitOrigin } from "@/lib/visit-origin";
 
 const KINDS = new Set(["whatsapp"]);
 
@@ -15,6 +16,7 @@ export async function POST(request: Request) {
     const body = (await request.json().catch(() => ({}))) as { kind?: string; path?: string };
     if (!body.kind || !KINDS.has(body.kind)) return new Response(null, { status: 204 });
     const path = typeof body.path === "string" && body.path.startsWith("/") ? body.path.slice(0, 200) : null;
+    if (!(await checkTrackLimit(`event:${requestIp(request)}`))) return new Response(null, { status: 204 });
     const db = await getDb();
     const origin = await visitOrigin(request);
     await db

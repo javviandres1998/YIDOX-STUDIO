@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { contactFormSchema } from "@/lib/validation";
 import { sendContactEmail } from "@/lib/email";
 import { checkRateLimit } from "@/lib/rate-limit";
+import { requestIp } from "@/lib/visit-origin";
 import { siteConfig } from "@/lib/site-config";
 import { getDb } from "@/lib/db";
 import { createOpportunity, findOrCreateClient } from "@/lib/sales-db";
@@ -14,14 +15,13 @@ import { fmt, toLocale } from "@/i18n/config";
 import { getContent } from "@/i18n/content";
 
 export async function POST(request: Request) {
-  const forwardedFor = request.headers.get("x-forwarded-for");
-  const ip = forwardedFor?.split(",")[0]?.trim() || "unknown";
+  const ip = requestIp(request) || "unknown";
 
   // Idioma de la página: sale de la dirección desde la que se envía (para los mensajes de error).
   const refererLang = toLocale(new URL(request.headers.get("referer") ?? "http://x/").pathname.split("/")[1]);
   let t = (await getContent(refererLang)).ui.api;
 
-  const rateLimit = checkRateLimit(ip);
+  const rateLimit = await checkRateLimit(ip);
   if (!rateLimit.allowed) {
     return NextResponse.json(
       { error: t.tooMany },

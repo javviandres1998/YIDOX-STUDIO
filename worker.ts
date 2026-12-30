@@ -7,8 +7,18 @@
 // @ts-ignore: lo genera `opennextjs-cloudflare build`
 import { default as handler } from "./.open-next/worker.js";
 
+const PUBLIC_HOSTS = new Set(["yidox-studio.cloud", "www.yidox-studio.cloud"]);
+
 export default {
-  fetch: handler.fetch,
+  fetch(request: Request, env: CloudflareEnv, ctx: ExecutionContext) {
+    // Quien entra por http:// pasa siempre a https:// (la conexión segura).
+    const url = new URL(request.url);
+    if (url.protocol === "http:" && PUBLIC_HOSTS.has(url.hostname)) {
+      url.protocol = "https:";
+      return Response.redirect(url.toString(), 301);
+    }
+    return handler.fetch(request, env, ctx);
+  },
   async scheduled(_event: ScheduledController, env: CloudflareEnv, ctx: ExecutionContext) {
     if (!env.WORKER_SELF_REFERENCE) throw new Error("Falta el binding WORKER_SELF_REFERENCE.");
     ctx.waitUntil(

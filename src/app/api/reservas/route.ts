@@ -44,7 +44,7 @@ export async function POST(request: Request) {
   }
   if (parsed.data.website) return NextResponse.json({ ok: true, when: "" });
 
-  const rateLimit = checkRateLimit(`reserva:${requestIp(request) || "unknown"}`);
+  const rateLimit = await checkRateLimit(`reserva:${requestIp(request) || "unknown"}`);
   if (!rateLimit.allowed) return NextResponse.json({ error: t.api.tooMany }, { status: 429 });
 
   try {

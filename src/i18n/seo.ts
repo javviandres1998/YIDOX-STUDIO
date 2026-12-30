@@ -29,8 +29,11 @@ export function pageMetadata(input: {
   extra?: Partial<Metadata>;
 }): Metadata {
   const url = absoluteUrl(input.lang, input.path);
+  // Google corta los títulos a unos 60-65 caracteres: si con " | Yidox Studio" no cabe, se quita la marca.
+  const withBrand = `${input.title} | ${siteConfig.name}`;
+  const absolute = input.absoluteTitle || withBrand.length > 65;
   return {
-    title: input.absoluteTitle ? { absolute: input.title } : input.title,
+    title: absolute ? { absolute: input.title } : input.title,
     description: input.description,
     keywords: input.keywords,
     alternates: { canonical: url, languages: languageAlternates(input.path, input.langs) },

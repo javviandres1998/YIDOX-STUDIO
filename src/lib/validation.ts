@@ -1,4 +1,7 @@
 import { z } from "zod";
+
+// Sin "JIT": zod no intenta usar Function(), que la política de seguridad (CSP) de la web prohíbe.
+z.config({ jitless: true });
 import { INTEREST_VALUES } from "@/data/pricing";
 
 /**

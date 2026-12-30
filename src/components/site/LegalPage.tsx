@@ -1,4 +1,5 @@
 import { Markdown } from "@/components/Markdown";
+import { NoCopy } from "@/components/site/NoCopy";
 import { siteConfig } from "@/lib/site-config";
 import { fmt, localePath, type Locale } from "@/i18n/config";
 
@@ -17,11 +18,13 @@ export function LegalPage({ lang, title, updated, body }: { lang: Locale; title:
     .replace(/\]\((\/[^)\s]*)\)/g, (_whole, path: string) => `](${localePath(lang, path)})`);
   return (
     <div className="mx-auto max-w-3xl px-6 pb-24 pt-40">
-      <h1 className="font-heading text-3xl font-medium">{title}</h1>
-      <p className="mt-2 text-sm text-brand-muted">{updated}</p>
-      <div className="mt-10">
-        <Markdown source={filled} />
-      </div>
+      <NoCopy>
+        <h1 className="font-heading text-3xl font-medium">{title}</h1>
+        <p className="mt-2 text-sm text-brand-muted">{updated}</p>
+        <div className="mt-10">
+          <Markdown source={filled} />
+        </div>
+      </NoCopy>
     </div>
   );
 }

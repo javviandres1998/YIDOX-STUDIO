@@ -10,7 +10,7 @@ export const ui = {
   meta: {
     homeTitle: "Yidox Studio | Agencia de Inteligencia Artificial para Empresas",
     homeDescription:
-      "Yidox Studio es una agencia de inteligencia artificial que ayuda a pequeñas y medianas empresas a automatizar procesos con n8n, además de diseñar páginas web con SEO, y desarrollar SaaS y CRM a medida para ahorrar horas de trabajo cada semana.",
+      "Agencia de IA en Martorell (Barcelona): webs con SEO, CRM a medida y automatizaciones con n8n para pymes. Recupera horas de trabajo cada semana.",
     homeKeywords: [
       "Yidox Studio",
       "inteligencia artificial",
