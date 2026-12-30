@@ -88,6 +88,7 @@ export function Footer() {
             <p className="font-heading font-medium text-brand-ink">Yidox Studio</p>
             <ul className="mt-3 flex flex-col gap-2">
               <li><Link href="/automatizaciones" className="transition-colors hover:text-brand-ink">Automatizaciones reales</Link></li>
+              <li><Link href="/blog" className="transition-colors hover:text-brand-ink">Blog</Link></li>
               <li><Link href="/#precios" className="transition-colors hover:text-brand-ink">Precios</Link></li>
               <li><Link href="/#contacto" className="transition-colors hover:text-brand-ink">Contacto</Link></li>
             </ul>

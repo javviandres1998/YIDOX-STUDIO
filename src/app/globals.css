@@ -299,3 +299,60 @@ body:has(.crm-root[data-theme="dark"]) {
   @page { size: A4; margin: 16mm 14mm; }
   body { background: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+
+/* Artículos del blog (componente Markdown). */
+.blog-prose {
+  color: var(--color-brand-ink);
+  font-size: 1.0625rem;
+  line-height: 1.75;
+}
+.blog-prose > * + * { margin-top: 1.15em; }
+.blog-prose h2 {
+  margin-top: 2.2em;
+  font-family: var(--font-heading), system-ui, sans-serif;
+  font-size: 1.6rem;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  scroll-margin-top: 6rem;
+}
+.blog-prose h3 {
+  margin-top: 1.8em;
+  font-family: var(--font-heading), system-ui, sans-serif;
+  font-size: 1.2rem;
+  font-weight: 500;
+  line-height: 1.35;
+}
+.blog-prose h2 + *, .blog-prose h3 + * { margin-top: 0.6em; }
+.blog-prose a {
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: var(--color-brand-coral);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+.blog-prose a:hover { color: var(--color-brand-indigo-deep); }
+.blog-prose strong { font-weight: 600; }
+.blog-prose ul, .blog-prose ol { padding-left: 1.4em; }
+.blog-prose ul { list-style: disc; }
+.blog-prose ol { list-style: decimal; }
+.blog-prose li + li { margin-top: 0.4em; }
+.blog-prose li::marker { color: var(--color-brand-coral); }
+.blog-prose blockquote {
+  border-left: 3px solid var(--color-brand-teal);
+  background: var(--color-brand-mist);
+  border-radius: 0 0.75rem 0.75rem 0;
+  padding: 0.9em 1.2em;
+}
+.blog-prose code {
+  border-radius: 0.35rem;
+  background: var(--color-brand-mist);
+  padding: 0.1em 0.35em;
+  font-size: 0.9em;
+}
+.blog-prose hr { border: 0; border-top: 1px solid rgb(0 0 0 / 0.1); margin: 2.2em 0; }
+.blog-prose .blog-table { overflow-x: auto; border: 1px solid rgb(0 0 0 / 0.1); border-radius: 0.9rem; }
+.blog-prose table { width: 100%; border-collapse: collapse; font-size: 0.95rem; line-height: 1.5; }
+.blog-prose th { background: var(--color-brand-mist); text-align: left; font-weight: 600; }
+.blog-prose th, .blog-prose td { padding: 0.65em 0.9em; border-bottom: 1px solid rgb(0 0 0 / 0.08); vertical-align: top; }
+.blog-prose tr:last-child td { border-bottom: 0; }

@@ -11,11 +11,15 @@ const NAV_LINKS = [
   { href: "#clientes", label: "Clientes" },
   { href: "#precios", label: "Precios" },
   { href: "#proceso", label: "Cómo trabajamos" },
+  // El blog es una página propia; "#blog" solo sirve para marcarlo al pasar por su sección en la portada.
+  { href: "#blog", label: "Blog", to: "/blog" },
   { href: "#contacto", label: "Contacto" },
-];
+] as { href: string; label: string; to?: string }[];
 
 export function Nav() {
-  const isHome = usePathname() === "/";
+  const pathname = usePathname();
+  const isHome = pathname === "/";
+  const inBlog = pathname.startsWith("/blog");
   const [activeId, setActiveId] = useState<string>("");
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -81,9 +85,11 @@ export function Nav() {
   }, [menuOpen]);
 
   return (
+    // Sin backdrop-filter (desenfoque): Safari en iPhone deja pintado un recuadro al volver
+    // arriba cuando la cabecera pasa de desenfocada a transparente. Fondo casi opaco en su lugar.
     <header
-      className={`fixed inset-x-0 top-0 z-50 border-b transition-colors duration-300 ${
-        solid ? "border-black/10 bg-brand-paper/85 backdrop-blur-md" : "border-transparent bg-transparent backdrop-blur-[0px]"
+      className={`fixed inset-x-0 top-0 z-50 border-b transition-[background-color,border-color] duration-300 ${
+        solid ? "border-black/10 bg-brand-paper/95" : "border-transparent bg-transparent"
       }`}
     >
       <nav className="mx-auto flex h-20 max-w-6xl items-center justify-between gap-6 px-6">
@@ -102,13 +108,13 @@ export function Nav() {
           <YidoxLogo variant="light" tagline={false} className="h-9 w-auto" />
         </Link>
 
-        <ul className="hidden items-center gap-7 lg:flex">
+        <ul className="hidden items-center gap-5 lg:flex xl:gap-7">
           {NAV_LINKS.map((link) => {
-            const isActive = isHome && activeId === link.href.slice(1);
+            const isActive = (isHome && activeId === link.href.slice(1)) || (link.to === "/blog" && inBlog);
             return (
               <li key={link.href}>
                 <a
-                  href={anchor(link.href)}
+                  href={link.to ?? anchor(link.href)}
                   className={`relative py-2 text-sm font-medium transition-colors duration-200 ${
                     isActive ? "text-brand-ink" : "text-brand-muted hover:text-brand-ink"
                   }`}
@@ -165,10 +171,10 @@ export function Nav() {
             {NAV_LINKS.map((link) => (
               <li key={link.href}>
                 <a
-                  href={anchor(link.href)}
+                  href={link.to ?? anchor(link.href)}
                   onClick={() => setMenuOpen(false)}
                   className={`block rounded-lg px-3 py-3 text-base font-medium ${
-                    isHome && activeId === link.href.slice(1) ? "text-brand-ink" : "text-brand-muted"
+                    (isHome && activeId === link.href.slice(1)) || (link.to === "/blog" && inBlog) ? "text-brand-ink" : "text-brand-muted"
                   }`}
                 >
                   {link.label}

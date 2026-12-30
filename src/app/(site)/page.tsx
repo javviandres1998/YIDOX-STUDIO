@@ -10,6 +10,8 @@ import { Contact } from "@/components/Contact";
 import { Team } from "@/components/Team";
 import { Testimonials } from "@/components/Testimonials";
 import { getPublishedTestimonials } from "@/lib/reviews";
+import { getPublishedPosts } from "@/lib/blog";
+import { BlogTeaser } from "@/components/blog/BlogTeaser";
 import { connection } from "next/server";
 import { siteConfig } from "@/lib/site-config";
 import { getPublicSiteState } from "@/lib/site-state";
@@ -52,7 +54,11 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function Home() {
   // La portada se genera en cada visita: el orden de secciones y los descuentos se cambian desde el CRM.
   await connection();
-  const [{ sections, discounts }, testimonials] = await Promise.all([getPublicSiteState(), getPublishedTestimonials()]);
+  const [{ sections, discounts }, testimonials, posts] = await Promise.all([
+    getPublicSiteState(),
+    getPublishedTestimonials(),
+    getPublishedPosts(3),
+  ]);
 
   const blocks: Record<HomeSectionId, React.ReactNode> = {
     servicios: <Services />,
@@ -61,6 +67,7 @@ export default async function Home() {
     opiniones: <Testimonials items={testimonials} />,
     precios: <Pricing discounts={discounts} />,
     proceso: <Process />,
+    blog: <BlogTeaser posts={posts} />,
     contacto: <Contact />,
     equipo: <Team />,
   };
