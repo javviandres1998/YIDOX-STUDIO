@@ -3,6 +3,12 @@ import { siteConfig } from "@/lib/site-config";
 import type { ContactFormValues } from "@/lib/validation";
 import { INTEREST_OPTIONS } from "@/data/pricing";
 import { guideEmailHtml, guideEmailSubject, guideEmailText, type GuideEmailTexts } from "@/lib/email-templates/guide-email";
+import {
+  calculatorEmailHtml,
+  calculatorEmailSubject,
+  calculatorEmailText,
+  type CalculatorEmailInput,
+} from "@/lib/email-templates/calculator-email";
 
 const FROM_EMAIL = process.env.RESEND_FROM_EMAIL ?? "Yidox Studio <onboarding@resend.dev>";
 const TO_EMAIL = process.env.CONTACT_TO_EMAIL ?? siteConfig.contact.email;
@@ -182,6 +188,41 @@ export async function sendGuideEmail(input: {
     subject: guideEmailSubject(firstName, input.texts),
     text: guideEmailText(template),
     html: guideEmailHtml(template),
+    ...(input.unsubscribeUrl ? { headers: { "List-Unsubscribe": `<${input.unsubscribeUrl}>` } } : {}),
+  });
+  if (error) throw new Error(`Resend rechazó el envío: ${error.message}`);
+}
+
+/** Informe de la calculadora para quien lo pide. */
+export async function sendCalculatorEmail(
+  to: string,
+  input: Omit<CalculatorEmailInput, "siteUrl" | "whatsappUrl" | "bookingUrl" | "legalHolder" | "legalAddress">
+) {
+  const apiKey = process.env.RESEND_API_KEY;
+  const full: CalculatorEmailInput = {
+    ...input,
+    siteUrl: siteConfig.domain,
+    whatsappUrl: `https://wa.me/${siteConfig.contact.phoneHref.replace(/\D/g, "")}?text=${encodeURIComponent(input.texts.whatsappMessage)}`,
+    bookingUrl: `${siteConfig.domain}${input.lang === "es" ? "" : `/${input.lang}`}/reservar`,
+    legalHolder: `${siteConfig.legal.holder} (${siteConfig.name})`,
+    legalAddress: siteConfig.legal.address,
+  };
+  if (!apiKey) {
+    if (process.env.NODE_ENV !== "production") {
+      console.log(`\n[Calculadora] Informe para ${to}: ${input.hours} h/mes · ${input.recommendTitle}\n`);
+      return;
+    }
+    throw new Error("RESEND_API_KEY no está configurada.");
+  }
+  const address = FROM_EMAIL.match(/<([^>]+)>/)?.[1] ?? FROM_EMAIL;
+  const resend = new Resend(apiKey);
+  const { error } = await resend.emails.send({
+    from: `Javier de Yidox Studio <${address}>`,
+    to,
+    replyTo: siteConfig.contact.email,
+    subject: calculatorEmailSubject({ firstName: input.firstName, hours: input.hours, texts: input.texts }),
+    text: calculatorEmailText(full),
+    html: calculatorEmailHtml(full),
     ...(input.unsubscribeUrl ? { headers: { "List-Unsubscribe": `<${input.unsubscribeUrl}>` } } : {}),
   });
   if (error) throw new Error(`Resend rechazó el envío: ${error.message}`);

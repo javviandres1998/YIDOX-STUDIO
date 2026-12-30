@@ -27,6 +27,12 @@ export function GuideBand({ lang, t }: { lang: Locale; t: Content }) {
           <div className="mt-7 max-w-2xl">
             <GuideForm compact lang={lang} t={g} common={t.ui.common} />
           </div>
+          <p className="mt-6 text-sm text-brand-muted">
+            {g.calculatorLead}{" "}
+            <Link href={localePath(lang, "/calculadora")} className="font-medium text-brand-ink underline decoration-brand-coral decoration-2 underline-offset-4">
+              {g.calculatorLink}
+            </Link>
+          </p>
         </div>
       </div>
     </section>

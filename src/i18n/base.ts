@@ -7,6 +7,7 @@ import { automations } from "@/data/automations";
 import { QUIZ_QUESTIONS, QUIZ_TEXT } from "@/data/quiz";
 import { PROCESS_STEPS } from "@/data/process";
 import { founder } from "@/data/collaborators";
+import { towns } from "@/data/towns";
 
 /**
  * Todos los textos de la web pública, en español. Cada idioma parte de aquí: se le aplican
@@ -18,6 +19,7 @@ export const BASE = {
   pricing: pricingPlans,
   sectors,
   services: servicePages,
+  towns,
   automations,
   quiz: { questions: QUIZ_QUESTIONS, text: QUIZ_TEXT },
   process: PROCESS_STEPS,

@@ -81,6 +81,8 @@ export const ui = {
     pricing: "Precios",
     quiz: "¿Qué necesito? (test)",
     guide: "Guía gratuita",
+    towns: "Zonas",
+    calculator: "Calculadora de horas",
     contact: "Contacto",
     rights: "Todos los derechos reservados.",
     legalNotice: "Aviso legal",
@@ -357,6 +359,7 @@ export const ui = {
     contactFailed: "No hemos podido enviar tu mensaje. Escríbenos directamente a {email}.",
     quizFailed: "No hemos podido enviar tus datos. Escríbenos a {email}.",
     guideSaveFailed: "No hemos podido enviarte la guía. Escríbenos a {email}.",
+    calcSaveFailed: "No hemos podido enviarte el informe. Escríbenos a {email}.",
     guideSendFailed: "No hemos podido enviarte el email. Revisa la dirección o escríbenos a {email}.",
   },
 
@@ -383,6 +386,8 @@ export const ui = {
   },
 
   guide: {
+    calculatorLead: "¿Prefieres ver tus números?",
+    calculatorLink: "Calcula cuántas horas pierdes al mes",
     title: "10 tareas que tu pyme puede automatizar este año",
     description: "Qué se puede automatizar, cuánto tiempo te devuelve cada tarea y cuánto cuesta ponerlo en marcha.",
     eyebrow: "Guía gratuita",
@@ -477,6 +482,7 @@ export const ui = {
     closing: "Cuéntanos qué necesitas y te damos el precio cerrado",
     otherServices: "Otros servicios",
     bySector: "Por sector",
+    byTown: "Por zona",
     offerPlan: "{name}, desde {price} + {monthly} (sin IVA)",
     offerAutomation: "Automatización a medida desde {price} (sin IVA)",
   },
@@ -491,6 +497,84 @@ export const ui = {
     seePacks: "Ver los tres packs",
     closing: "Cuéntanos cómo trabajas y te decimos qué automatizaríamos primero",
     others: "Otros sectores",
+  },
+
+  townPage: {
+    crumb: "Zonas",
+    why: "Qué te ofrecemos en {name}",
+    services: "Qué hacemos",
+    sectors: "Sectores con los que más trabajamos",
+    cases: "Proyectos reales en Martorell",
+    casesNote: "Los tres son negocios de Martorell, a pocos kilómetros de {name}.",
+    casesNoteHome: "Los tres son negocios de Martorell que ya trabajan con lo que hemos construido.",
+    prices: "Precios claros",
+    pricesNote: "Precios sin IVA. Te damos un precio cerrado antes de empezar.",
+    automationName: "Automatización suelta",
+    calcEyebrow: "Calculadora gratuita",
+    calcTitle: "¿Cuántas horas pierdes al mes con tareas repetitivas?",
+    calcText: "Calcúlalo en un minuto: horas, dinero y qué pack lo resolvería.",
+    calcButton: "Abrir la calculadora",
+    webOnly: "¿Solo necesitas la web? Mira diseño web en Martorell",
+    closing: "Cuéntanos qué necesitas y te damos el precio cerrado",
+    others: "Otras zonas",
+  },
+
+  calculator: {
+    seoTitle: "Calculadora: cuántas horas pierde tu negocio en tareas repetitivas",
+    seoDescription:
+      "Calcula gratis cuántas horas y cuánto dinero pierde tu negocio cada mes contestando mensajes, gestionando citas y copiando datos a mano, y qué lo resolvería.",
+    eyebrow: "Calculadora gratuita",
+    title: "¿Cuántas horas pierdes al mes en tareas que se podrían automatizar?",
+    intro: "Pon tus números (aproximados, sin pensarlo mucho) y te decimos cuánto tiempo y dinero se va cada mes y qué lo resolvería. El resultado sale al momento, sin dejar datos.",
+    stepWork: "Tu día a día",
+    stepMoney: "Tu hora y tus días",
+    messagesPerDay: "Mensajes y llamadas que contestas a mano al día",
+    messagesHelp: "WhatsApp, Instagram, correo y teléfono: preguntas de precios, horarios, disponibilidad…",
+    minutesPerMessage: "Minutos de media por cada uno",
+    tasksPerWeek: "Citas, pedidos o presupuestos que gestionas a mano a la semana",
+    tasksHelp: "Apuntar una cita, confirmar un pedido, preparar un presupuesto, mandar un recordatorio…",
+    minutesPerTask: "Minutos de media por cada uno",
+    repetitiveHours: "Otras horas a la semana en tareas repetitivas",
+    repetitiveHelp: "Copiar datos de un sitio a otro, actualizar hojas de cálculo, preparar informes…",
+    hourlyCost: "Lo que vale una hora de tu trabajo (o de tu equipo)",
+    hourlyHelp: "Si no lo sabes, piensa en lo que cobras por hora o en lo que pagas a quien lo hace.",
+    daysPerWeek: "Días que trabajas a la semana",
+    automatable: "¿Qué parte crees que se podría automatizar?",
+    automatableHelp: "Lo eliges tú. Nosotros no prometemos un porcentaje: depende de cada negocio.",
+    perMonth: "al mes",
+    perYear: "al año",
+    hoursUnit: "h",
+    resultEyebrow: "Tu resultado",
+    lostTitle: "Tiempo que se va en tareas repetitivas",
+    lostMonth: "{hours} h al mes",
+    lostMoney: "≈ {money} al mes · {yearMoney} al año",
+    breakdown: "De dónde se va",
+    areaMessages: "Mensajes y llamadas",
+    areaTasks: "Citas, pedidos y presupuestos",
+    areaRepetitive: "Otras tareas repetitivas",
+    recoverTitle: "Si automatizas el {percent}%",
+    recoverText: "Recuperarías unas {hours} h al mes, que son {money} al mes.",
+    recommendTitle: "Lo que te recomendaríamos",
+    recommendMessages: "Lo que más tiempo te quita son los mensajes. El Pack completo con IA incluye un agente que contesta 24 h por WhatsApp o en la web, además de la web y el CRM.",
+    recommendTasks: "Lo que más tiempo te quita son las citas y los pedidos. Con la web + CRM a medida entran solos y los gestionas desde un panel.",
+    recommendAutomation: "Para empezar, una automatización a medida de la tarea que más te repite, conectada a las herramientas que ya usas.",
+    priceFrom: "Desde {price}",
+    priceMonthly: "+ {monthly} de mantenimiento",
+    noVat: "sin IVA",
+    payback: "Con tus números, se pagaría en unos {months} meses.",
+    paybackLong: "Con tus números, tardaría más de 3 años en pagarse. Puede que no te compense todavía: escríbenos y lo vemos.",
+    paybackNone: "Con tus números, el ahorro no cubre el mantenimiento. Mejor empezar por algo más pequeño: escríbenos y lo vemos.",
+    seePlan: "Ver qué incluye",
+    disclaimer: "Es una estimación hecha con tus números y el porcentaje que has elegido. El precio final te lo damos cerrado antes de empezar.",
+    emailTitle: "¿Te lo mandamos por email?",
+    emailText: "Te enviamos el informe con tus números para que lo tengas a mano o se lo pases a tu socio. Es opcional.",
+    submit: "Enviarme el informe",
+    consent: "Quiero recibir consejos y novedades de Yidox Studio por email (máximo uno o dos al mes). Puedes darte de baja cuando quieras.",
+    privacyNote: "Usamos tu email solo para enviarte el informe y, si lo marcas, consejos y novedades.",
+    sent: "Listo. Te lo hemos enviado a {email}.",
+    error: "No se ha podido enviar. Inténtalo de nuevo en un momento.",
+    talk: "¿Lo vemos en una llamada?",
+    talkText: "30 minutos, sin compromiso: miramos tus números y te decimos qué automatizaríamos primero.",
   },
 
   casePage: {
@@ -542,7 +626,7 @@ A través del formulario de contacto de este sitio web recogemos:
 - Empresa (opcional)
 - El contenido del mensaje que nos envías
 
-Si haces el test «¿Qué necesito?» y nos pides una propuesta, guardamos además tus respuestas al test y, si nos lo das, tu teléfono. Si pides nuestra guía gratuita, guardamos tu nombre, tu email, tu empresa (opcional), si has abierto el enlace de descarga y si has aceptado recibir consejos y novedades, con la fecha en que lo aceptaste.
+Si haces el test «¿Qué necesito?» y nos pides una propuesta, guardamos además tus respuestas al test y, si nos lo das, tu teléfono. Si pides nuestra guía gratuita, guardamos tu nombre, tu email, tu empresa (opcional), si has abierto el enlace de descarga y si has aceptado recibir consejos y novedades, con la fecha en que lo aceptaste. Si usas la calculadora, los números se calculan en tu navegador y no nos llega nada; solo si nos pides el informe por email guardamos tu nombre, tu email, tu empresa (opcional), los números que pusiste y el resultado, igual que con la guía.
 
 Si reservas una llamada, guardamos tu nombre, tu email, tu teléfono, tu empresa (opcional), el día y la hora que elijas y lo que nos cuentes sobre el motivo. Si usas el asistente de la web, tus preguntas se envían a Anthropic para generar las respuestas; no guardamos la conversación salvo que le des tu nombre y un email o un teléfono para que te contactemos: en ese caso guardamos esos datos, un resumen de lo que necesitas y la conversación junto a tu solicitud. Para evitar abusos, contamos cuántos mensajes se envían al asistente cada día con el identificador anónimo diario que se explica a continuación.
 
@@ -570,7 +654,7 @@ La base legal para el tratamiento de tus datos es tu consentimiento, otorgado al
 
 Tus datos pueden ser tratados por los siguientes proveedores, como encargados del tratamiento:
 
-- **Resend** (Resend Inc., EE. UU.) — para el envío de los emails de la web (avisos del formulario y del test, y la guía gratuita). Al tratarse de una transferencia internacional de datos, se realiza con las garantías adecuadas previstas en el RGPD.
+- **Resend** (Resend Inc., EE. UU.) — para el envío de los emails de la web (avisos del formulario y del test, la guía gratuita y el informe de la calculadora). Al tratarse de una transferencia internacional de datos, se realiza con las garantías adecuadas previstas en el RGPD.
 - **Anthropic** (Anthropic PBC, EE. UU.) — proveedor de la inteligencia artificial del asistente de la web: recibe las preguntas que escribes en él para generar las respuestas. Al tratarse de una transferencia internacional de datos, se realiza con las garantías adecuadas previstas en el RGPD.
 - **Cloudflare, Inc.** — como proveedor de alojamiento (hosting) de este sitio web y de la base de datos donde se guardan las solicitudes, con las garantías adecuadas previstas en el RGPD.
 
@@ -697,6 +781,30 @@ Para cualquier duda sobre este Aviso Legal, puedes escribirnos a [{email}](mailt
       textBye: "Un saludo,",
       textMarketing: "Recibes este email porque pediste la guía y aceptaste recibir novedades. Para darte de baja: {url}",
       textNoMarketing: "Recibes este email porque pediste la guía en nuestra web.",
+    },
+    calculator: {
+      subject: "{name}, tu resultado de la calculadora: {hours} h al mes",
+      preheader: "Tus números, lo que podrías recuperar y por dónde empezaríamos.",
+      eyebrow: "Tu resultado de la calculadora",
+      heading: "{name}, esto es lo que se te va cada mes",
+      lost: "{hours} h al mes en tareas repetitivas",
+      lostMoney: "≈ {money} al mes · {yearMoney} al año",
+      inputsTitle: "Los números que pusiste",
+      inputMessages: "{count} mensajes y llamadas al día, {minutes} min cada uno",
+      inputTasks: "{count} citas, pedidos o presupuestos a la semana, {minutes} min cada uno",
+      inputRepetitive: "{hours} h a la semana en otras tareas repetitivas",
+      inputCost: "{money} la hora · {days} días a la semana",
+      recoverTitle: "Si automatizas el {percent}%",
+      recoverText: "Recuperarías unas {hours} h al mes ({money} al mes).",
+      recommendTitle: "Por dónde empezaríamos",
+      tipTitle: "Mi consejo",
+      tip: "Contéstame a este email o escríbeme por WhatsApp con la tarea que más te repite. Te digo cómo la automatizaría y cuánto costaría, sin compromiso.",
+      disclaimer: "Es una estimación hecha con tus números. El precio final te lo damos cerrado antes de empezar.",
+      footerNoMarketing: "Recibes este email porque pediste el informe de la calculadora en nuestra web. No te enviaremos nada más si no lo pides.",
+      footerMarketing: "Recibes este email porque pediste el informe de la calculadora y aceptaste recibir consejos y novedades. {link}.",
+      textMarketing: "Recibes este email porque pediste el informe y aceptaste recibir novedades. Para darte de baja: {url}",
+      textNoMarketing: "Recibes este email porque pediste el informe de la calculadora en nuestra web.",
+      whatsappMessage: "Hola Javier, he usado la calculadora de la web y me gustaría comentarte mis números.",
     },
   },
 };

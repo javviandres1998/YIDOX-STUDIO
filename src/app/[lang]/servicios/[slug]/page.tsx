@@ -313,7 +313,7 @@ export default async function ServicePageView({ params }: Props) {
       </section>
 
       <section className="px-6 py-16">
-        <div className="mx-auto grid max-w-6xl grid-cols-1 gap-10 md:grid-cols-2">
+        <div className="mx-auto grid max-w-6xl grid-cols-1 gap-10 md:grid-cols-3">
           <div>
             <h2 className="font-heading text-xl font-medium">{u.otherServices}</h2>
             <ul className="mt-6 flex flex-wrap gap-3">
@@ -340,6 +340,21 @@ export default async function ServicePageView({ params }: Props) {
                     className="inline-flex rounded-full border border-black/15 bg-brand-surface px-4 py-2 text-sm font-medium transition-colors hover:border-brand-indigo-deep hover:text-brand-indigo-deep"
                   >
                     {sector.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <h2 className="font-heading text-xl font-medium">{u.byTown}</h2>
+            <ul className="mt-6 flex flex-wrap gap-3">
+              {t.towns.map((town) => (
+                <li key={town.slug}>
+                  <Link
+                    href={href(`/zonas/${town.slug}`)}
+                    className="inline-flex rounded-full border border-black/15 bg-brand-surface px-4 py-2 text-sm font-medium transition-colors hover:border-brand-indigo-deep hover:text-brand-indigo-deep"
+                  >
+                    {town.name}
                   </Link>
                 </li>
               ))}

@@ -13,6 +13,7 @@ import { notify } from "@/lib/push";
 import { sendNewLeadToN8n } from "@/lib/n8n";
 import { saveOrigin, type VisitOrigin } from "@/lib/visit-origin";
 import { BASE } from "@/i18n/base";
+import { towns } from "@/data/towns";
 import type { Locale } from "@/i18n/config";
 
 /** Modelo del asistente. Opus 5.6 con esfuerzo bajo: respuestas cuidadas, rápidas y baratas. */
@@ -67,7 +68,9 @@ const FACTS = {
     precios: "/#precios",
     reservar_llamada: "/reservar",
     test_que_necesito: "/que-necesito",
-    guia_gratis: "/guia",
+    guia_gratis: "/guia-automatizacion",
+    calculadora_horas_perdidas: "/calculadora",
+    zonas: Object.fromEntries(towns.map((town) => [town.name, `/zonas/${town.slug}`])),
     blog: "/blog",
     contacto: "/#contacto",
   },

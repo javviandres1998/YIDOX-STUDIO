@@ -21,6 +21,7 @@ const NON_TEXT_KEYS = new Set([
   "planId",
   "caseSlugs",
   "automationSlugs",
+  "sectorSlugs",
   "caseSlug",
   "recommendedPlan",
   "imagePath",

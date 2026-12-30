@@ -7,6 +7,7 @@ import { getDb } from "@/lib/db";
 import { createOpportunity, findOrCreateClient } from "@/lib/sales-db";
 import { getGuide } from "@/data/guides";
 import type { Download } from "@/lib/downloads";
+import { CALCULATOR_GUIDE, summarizeCalcDetails } from "@/lib/calculator";
 
 /** Pasa a alguien que pidió la guía al embudo (como cliente potencial con una oportunidad nueva). */
 export async function moveDownloadToPipelineAction(formData: FormData) {
@@ -18,16 +19,21 @@ export async function moveDownloadToPipelineAction(formData: FormData) {
   if (row.lead_id) redirect(`/crm/embudo/${row.lead_id}`);
 
   const guide = getGuide(row.guide);
+  const isCalc = row.guide === CALCULATOR_GUIDE;
+  const consent = row.marketing && !row.unsubscribed_at ? "Acepta recibir consejos y novedades." : "No acepta recibir novedades por email.";
   const clientId = await findOrCreateClient(db, { name: row.name, company: row.company, email: row.email });
   const leadId = await createOpportunity(db, {
     clientId,
-    source: "guia",
+    source: isCalc ? "calculadora" : "guia",
     lang: row.lang,
-    message: [
-      `Pidió la guía «${guide?.title ?? row.guide}» el ${row.created_at.slice(0, 10)}.`,
-      row.downloads > 0 ? "Abrió el enlace de descarga." : "Todavía no ha abierto el enlace de descarga.",
-      row.marketing && !row.unsubscribed_at ? "Acepta recibir consejos y novedades." : "No acepta recibir novedades por email.",
-    ].join("\n"),
+    message: (isCalc
+      ? [`Usó la calculadora de la web el ${row.created_at.slice(0, 10)} y pidió el informe por email.`, ...(summarizeCalcDetails(row.details) ?? []), consent]
+      : [
+          `Pidió la guía «${guide?.title ?? row.guide}» el ${row.created_at.slice(0, 10)}.`,
+          row.downloads > 0 ? "Abrió el enlace de descarga." : "Todavía no ha abierto el enlace de descarga.",
+          consent,
+        ]
+    ).join("\n"),
   });
   await db.prepare("UPDATE downloads SET lead_id = ?, updated_at = datetime('now') WHERE id = ?").bind(leadId, id).run();
   if (row.visit_source) {

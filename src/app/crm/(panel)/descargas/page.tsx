@@ -5,13 +5,15 @@ import { deleteDownloadAction, moveDownloadToPipelineAction } from "@/app/crm/do
 import { EmptyState, PageHeader, Panel, Pill, StatCard, formatDate } from "@/components/crm/ui";
 import { ConfirmButton } from "@/components/crm/ConfirmButton";
 import { MAIN_GUIDE, getGuide } from "@/data/guides";
+import { CALCULATOR_GUIDE, summarizeCalcDetails } from "@/lib/calculator";
 
 export const metadata = { title: "Descargas" };
 
 export default async function DownloadsPage() {
   await requireUser();
   const rows = await listDownloads();
-  const opened = rows.filter((row) => row.downloads > 0).length;
+  const guideRows = rows.filter((row) => row.guide !== CALCULATOR_GUIDE);
+  const opened = guideRows.filter((row) => row.downloads > 0).length;
   const subscribers = rows.filter((row) => row.marketing === 1 && !row.unsubscribed_at).length;
   const monthStart = new Date().toISOString().slice(0, 7);
   const thisMonth = rows.filter((row) => row.created_at.startsWith(monthStart)).length;
@@ -21,7 +23,7 @@ export default async function DownloadsPage() {
       <PageHeader
         eyebrow="Ventas"
         title="Descargas"
-        description="Personas que han pedido la guía gratuita. Todavía no son clientes: cuando veas interés, pásalas al embudo."
+        description="Personas que han pedido la guía gratuita o el informe de la calculadora. Todavía no son clientes: cuando veas interés, pásalas al embudo."
         actions={
           <>
             <Link href={MAIN_GUIDE.landing} target="_blank" className="crm-btn">
@@ -39,16 +41,16 @@ export default async function DownloadsPage() {
       />
 
       <div className="mb-8 grid grid-cols-2 gap-4 lg:grid-cols-4 [&>*]:min-w-0">
-        <StatCard label="Total" value={String(rows.length)} note="personas han pedido la guía" />
+        <StatCard label="Total" value={String(rows.length)} note={`${rows.filter((row) => row.guide === CALCULATOR_GUIDE).length} de la calculadora`} />
         <StatCard label="Este mes" value={String(thisMonth)} note="nuevas descargas" />
-        <StatCard label="La han abierto" value={String(opened)} note={rows.length ? `${Math.round((opened / rows.length) * 100)}% abrió el enlace del email` : "enlace del email"} />
+        <StatCard label="La han abierto" value={String(opened)} note={guideRows.length ? `${Math.round((opened / guideRows.length) * 100)}% de los que pidieron la guía` : "enlace del email"} />
         <StatCard label="Aceptan novedades" value={String(subscribers)} note="puedes escribirles por email" />
       </div>
 
       {rows.length === 0 ? (
         <EmptyState>Aún no ha pedido nadie la guía. Se pide desde la portada y desde {MAIN_GUIDE.landing}.</EmptyState>
       ) : (
-        <Panel title="Quién la ha pedido" flush>
+        <Panel title="Quién lo ha pedido" flush>
           <ul className="divide-y divide-crm-line">
             {rows.map((row) => (
               <li key={row.id} className="flex flex-col gap-3 px-6 py-4 sm:flex-row sm:items-center">
@@ -66,8 +68,17 @@ export default async function DownloadsPage() {
                     {row.requests > 1 && ` · la pidió ${row.requests} veces`}
                     {getGuide(row.guide) && getGuide(row.guide) !== MAIN_GUIDE && ` · ${getGuide(row.guide)!.title}`}
                   </p>
+                  {row.guide === CALCULATOR_GUIDE && summarizeCalcDetails(row.details) && (
+                    <ul className="mt-2 space-y-0.5 text-sm">
+                      {summarizeCalcDetails(row.details)!.map((line) => (
+                        <li key={line}>{line}</li>
+                      ))}
+                    </ul>
+                  )}
                   <div className="mt-2 flex flex-wrap gap-2">
-                    {row.downloads > 0 ? (
+                    {row.guide === CALCULATOR_GUIDE ? (
+                      <Pill label="Calculadora" className="bg-amber-500/10 text-crm-warn ring-amber-500/25" />
+                    ) : row.downloads > 0 ? (
                       <Pill label="Abrió la guía" className="bg-emerald-500/10 text-crm-positive ring-emerald-500/25" />
                     ) : (
                       <Pill label="Aún no la ha abierto" className="bg-crm-sunken text-crm-muted ring-crm-line" />

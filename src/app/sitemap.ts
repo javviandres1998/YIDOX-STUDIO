@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { clientCases } from "@/data/cases";
 import { sectors } from "@/data/sectors";
 import { servicePages } from "@/data/services";
+import { towns } from "@/data/towns";
 import { getPublishedPosts } from "@/lib/blog";
 import { getDb } from "@/lib/db";
 import { LOCALES, type Locale } from "@/i18n/config";
@@ -57,10 +58,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...localized("/automatizaciones", page("monthly", 0.8)),
     ...servicePages.flatMap((service) => localized(`/servicios/${service.slug}`, page("monthly", 0.9))),
     ...sectors.flatMap((sector) => localized(`/sectores/${sector.slug}`, page("monthly", 0.9))),
+    ...towns.flatMap((town) => localized(`/zonas/${town.slug}`, page("monthly", 0.8))),
     ...clientCases.flatMap((item) => localized(`/casos/${item.slug}`, page("monthly", 0.8))),
     ...localized("/que-necesito", page("monthly", 0.8)),
     ...localized("/reservar", page("monthly", 0.8)),
     ...localized("/guia-automatizacion", page("monthly", 0.8)),
+    ...localized("/calculadora", page("monthly", 0.8)),
     ...localized("/blog", {
       lastModified: posts[0] ? toDate(posts[0].published_at) : now,
       changeFrequency: "weekly",

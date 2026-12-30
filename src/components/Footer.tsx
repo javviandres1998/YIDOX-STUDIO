@@ -61,7 +61,7 @@ export function Footer({ lang, t }: { lang: Locale; t: Content }) {
           </div>
         </div>
 
-        <nav aria-label={f.navLabel} className="grid grid-cols-2 gap-8 text-sm lg:grid-cols-4">
+        <nav aria-label={f.navLabel} className="grid grid-cols-2 gap-8 text-sm sm:grid-cols-3 lg:grid-cols-5">
           <div>
             <p className="font-heading font-medium text-brand-ink">{f.services}</p>
             <ul className="mt-3 flex flex-col gap-2">
@@ -87,6 +87,18 @@ export function Footer({ lang, t }: { lang: Locale; t: Content }) {
             </ul>
           </div>
           <div>
+            <p className="font-heading font-medium text-brand-ink">{f.towns}</p>
+            <ul className="mt-3 flex flex-col gap-2">
+              {t.towns.map((town) => (
+                <li key={town.slug}>
+                  <Link href={href(`/zonas/${town.slug}`)} className="transition-colors hover:text-brand-ink">
+                    {town.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div>
             <p className="font-heading font-medium text-brand-ink">{f.cases}</p>
             <ul className="mt-3 flex flex-col gap-2">
               {t.cases.map((item) => (
@@ -106,6 +118,7 @@ export function Footer({ lang, t }: { lang: Locale; t: Content }) {
               <li><Link href={href("/#precios")} className="transition-colors hover:text-brand-ink">{f.pricing}</Link></li>
               <li><Link href={href("/que-necesito")} className="transition-colors hover:text-brand-ink">{f.quiz}</Link></li>
               <li><Link href={href("/guia-automatizacion")} className="transition-colors hover:text-brand-ink">{f.guide}</Link></li>
+              <li><Link href={href("/calculadora")} className="transition-colors hover:text-brand-ink">{f.calculator}</Link></li>
               <li><Link href={href("/#contacto")} className="transition-colors hover:text-brand-ink">{f.contact}</Link></li>
             </ul>
           </div>

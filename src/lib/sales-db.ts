@@ -145,6 +145,8 @@ export async function createOpportunity(
         ? "Contacto dejado en el asistente de la web"
       : input.source === "guia"
         ? "Pasada al embudo desde «Descargas» (pidió la guía gratuita)"
+      : input.source === "calculadora"
+        ? "Pasada al embudo desde «Descargas» (usó la calculadora)"
       : input.source === "email"
         ? "Solicitud recibida por correo (n8n)"
         : input.author === "n8n"
