@@ -179,11 +179,69 @@ export type PublishedEvent = {
   body: string;
 };
 
-/** Avisa a n8n de que se ha publicado un artículo para que prepare el post de LinkedIn. Nunca lanza error. */
+/**
+ * Turno de protagonistas de los posts de LinkedIn: Nodus Maker y SomTravelers se alternan,
+ * entre medias un ejemplo de servicio, y Raquel Estilistas solo 1 de cada 7 para no quemar el caso.
+ */
+export const LINKEDIN_ROTATION = ["nodus-maker", "somtravelers", "servicio", "nodus-maker", "somtravelers", "servicio", "raquel-estilistas"] as const;
+
+export function linkedinProjectLabel(id: string | null | undefined) {
+  if (!id) return null;
+  if (id === "servicio") return "Ejemplo de servicio";
+  return clientCases.find((item) => item.slug === id)?.client ?? id;
+}
+
+/** Siguiente protagonista del turno. Al pedir otro post del mismo artículo, nunca repite el que tenía. */
+async function nextLinkedinProject(postId: number): Promise<string> {
+  const db = await getDb();
+  const done = await db
+    .prepare("SELECT COUNT(*) AS n FROM posts WHERE linkedin_project IS NOT NULL AND id != ?")
+    .bind(postId)
+    .first<{ n: number }>();
+  const current = await db.prepare("SELECT linkedin_project FROM posts WHERE id = ?").bind(postId).first<{ linkedin_project: string | null }>();
+  let index = (done?.n ?? 0) % LINKEDIN_ROTATION.length;
+  if (LINKEDIN_ROTATION[index] === current?.linkedin_project) index = (index + 1) % LINKEDIN_ROTATION.length;
+  return LINKEDIN_ROTATION[index];
+}
+
+function protagonist(project: string) {
+  const item = clientCases.find((entry) => entry.slug === project);
+  if (item) {
+    return {
+      tipo: "caso",
+      proyecto: {
+        cliente: item.client,
+        sector: item.sector,
+        ubicacion: item.location,
+        que_construi: item.summary,
+        servicios: item.services,
+        el_reto: item.challenge,
+        lo_que_cambio: item.outcome,
+        url: `${SITE}/casos/${item.slug}`,
+      },
+    };
+  }
+  return {
+    tipo: "ejemplo_servicio",
+    servicios: servicePages.map((page) => ({
+      nombre: page.name,
+      que_es: page.description,
+      incluye: page.includes.map((include) => include.title),
+      para_quien: page.forWho,
+      url: `${SITE}/servicios/${page.slug}`,
+    })),
+  };
+}
+
+/**
+ * Avisa a n8n de que se ha publicado un artículo para que prepare el post de LinkedIn.
+ * Elige el protagonista del post según el turno y lo guarda. Nunca lanza error.
+ */
 export async function sendPostPublishedToN8n(post: PublishedEvent): Promise<boolean> {
   const env = await getEnv();
   if (!env.N8N_BLOG_WEBHOOK_URL || !env.N8N_SECRET) return false;
   try {
+    const project = await nextLinkedinProject(post.postId);
     const response = await fetch(env.N8N_BLOG_WEBHOOK_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${env.N8N_SECRET}` },
@@ -196,22 +254,18 @@ export async function sendPostPublishedToN8n(post: PublishedEvent): Promise<bool
         url: `${SITE}/blog/${post.slug}`,
         texto: post.body.slice(0, 6000),
         autor: LINKEDIN_AUTHOR,
-        proyectos: clientCases.map((item) => ({
-          cliente: item.client,
-          sector: item.sector,
-          ubicacion: item.location,
-          que_construi: item.summary,
-          servicios: item.services,
-          el_reto: item.challenge,
-          lo_que_cambio: item.outcome,
-          url: `${SITE}/casos/${item.slug}`,
-        })),
+        protagonista: protagonist(project),
         web: SITE,
       }),
       signal: AbortSignal.timeout(8000),
     });
-    if (!response.ok) console.error("[n8n] El webhook del blog respondió", response.status);
-    return response.ok;
+    if (!response.ok) {
+      console.error("[n8n] El webhook del blog respondió", response.status);
+      return false;
+    }
+    const db = await getDb();
+    await db.prepare("UPDATE posts SET linkedin_project = ? WHERE id = ?").bind(project, post.postId).run();
+    return true;
   } catch (error) {
     console.error("[n8n] No se pudo avisar a n8n del artículo:", error);
     return false;

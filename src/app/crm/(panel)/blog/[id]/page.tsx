@@ -5,6 +5,7 @@ import { PageHeader } from "@/components/crm/ui";
 import { PostEditor } from "@/components/crm/PostEditor";
 import { PostTranslations } from "@/components/crm/PostTranslations";
 import { LinkedinPanel } from "@/components/crm/LinkedinPanel";
+import { linkedinProjectLabel } from "@/lib/blog-n8n";
 
 export const metadata = { title: "Editar artículo" };
 
@@ -44,6 +45,7 @@ export default async function EditPostPage({ params }: { params: Promise<{ id: s
         status={post.linkedin_status ?? null}
         postedAt={post.linkedin_at ?? null}
         photoIdea={post.linkedin_photo ?? null}
+        project={linkedinProjectLabel(post.linkedin_project)}
       />
     </>
   );

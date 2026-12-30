@@ -22,6 +22,8 @@ export type Post = {
   linkedin_at?: string | null;
   /** Idea de foto o portada para acompañar el post de LinkedIn. */
   linkedin_photo?: string | null;
+  /** Protagonista del post de LinkedIn (slug del caso o "servicio"). */
+  linkedin_project?: string | null;
   /** Cifras del borrador de n8n que no salen de los datos reales. */
   review_notes?: string | null;
 };

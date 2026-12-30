@@ -17,10 +17,12 @@ type Props = {
   status: string | null;
   postedAt: string | null;
   photoIdea: string | null;
+  /** De qué proyecto habla el post (según el turno). */
+  project: string | null;
 };
 
 /** Post de LinkedIn de un artículo: lo escribe n8n y Javier lo publica él mismo. */
-export function LinkedinPanel({ postId, published, text, status, postedAt, photoIdea }: Props) {
+export function LinkedinPanel({ postId, published, text, status, postedAt, photoIdea, project }: Props) {
   const [draft, setDraft] = useState(text ?? "");
   const [copied, setCopied] = useState(false);
   const [askState, ask, asking] = useActionState<LinkedinState, FormData>(requestLinkedinAction, null);
@@ -29,12 +31,24 @@ export function LinkedinPanel({ postId, published, text, status, postedAt, photo
   const waiting = status === "esperando" && !text;
 
   async function copyAndOpen() {
-    try {
-      await navigator.clipboard.writeText(draft);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 4000);
-    } catch {
-      // Sin portapapeles: LinkedIn recibe el texto igualmente en la dirección.
+    // Copia el texto por si acaso (sin esperar: el menú de compartir tiene que abrirse al momento).
+    navigator.clipboard
+      ?.writeText(draft)
+      .then(() => {
+        setCopied(true);
+        setTimeout(() => setCopied(false), 6000);
+      })
+      .catch(() => {});
+    // En el móvil la app de LinkedIn ignora el texto de la dirección: usamos el menú
+    // de compartir del teléfono, que abre la ventana de publicar con el texto puesto.
+    const touch = window.matchMedia("(pointer: coarse)").matches;
+    if (touch && typeof navigator.share === "function") {
+      try {
+        await navigator.share({ text: draft });
+        return;
+      } catch (error) {
+        if (error instanceof DOMException && error.name === "AbortError") return;
+      }
     }
     window.open(SHARE_URL + encodeURIComponent(draft), "_blank", "noopener");
   }
@@ -67,6 +81,7 @@ export function LinkedinPanel({ postId, published, text, status, postedAt, photo
         <div className="rounded-lg border border-crm-line bg-crm-sunken px-4 py-3">
           <p className="text-xs font-semibold uppercase tracking-wide text-crm-muted">Idea para tu foto o portada</p>
           <p className="mt-1 text-sm text-crm-text">{photoIdea}</p>
+          {project ? <p className="mt-2 text-xs text-crm-muted">Este post habla de: {project}</p> : null}
         </div>
       ) : null}
 
@@ -83,7 +98,7 @@ export function LinkedinPanel({ postId, published, text, status, postedAt, photo
           />
           <div className="flex flex-wrap items-center gap-2">
             <button type="button" onClick={copyAndOpen} disabled={!draft.trim()} className="crm-btn-primary disabled:opacity-40">
-              {copied ? "Copiado. Pégalo en LinkedIn" : "Copiar y abrir LinkedIn"}
+              {copied ? "Copiado. Si no sale escrito, pégalo" : "Publicar en LinkedIn"}
             </button>
             {dirty ? (
               <button className="crm-btn" disabled={saving}>
@@ -92,6 +107,9 @@ export function LinkedinPanel({ postId, published, text, status, postedAt, photo
             ) : null}
             <span className="ml-auto text-xs tabular-nums text-crm-muted">{draft.length} / 3000</span>
           </div>
+          <p className="text-xs text-crm-muted">
+            En el móvil se abre el menú de compartir: elige LinkedIn y el texto aparece ya escrito. En el ordenador se abre LinkedIn con la publicación preparada. El texto también queda copiado, por si acaso.
+          </p>
           {saveState?.error ? <p className="text-sm text-crm-hot">{saveState.error}</p> : null}
           {saveState?.ok && !dirty ? <p className="text-sm text-crm-positive">{saveState.ok}</p> : null}
         </form>
