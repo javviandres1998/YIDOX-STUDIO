@@ -3,7 +3,7 @@ import { RevealOnScroll } from "@/components/RevealOnScroll";
 
 const RINGS = ["border-brand-coral", "border-brand-teal", "border-brand-indigo", "border-brand-sand"];
 
-const STEPS = [
+export const PROCESS_STEPS = [
   {
     title: "Descubrimiento",
     description:
@@ -38,7 +38,7 @@ export function Process() {
         </RevealOnScroll>
 
         <div className="mt-16 grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-4">
-          {STEPS.map((step, index) => (
+          {PROCESS_STEPS.map((step, index) => (
             <RevealOnScroll key={step.title} delay={index * 0.1}>
               <div className="relative flex h-full flex-col gap-4">
                 <div className="flex items-center gap-3">
@@ -47,7 +47,7 @@ export function Process() {
                   >
                     {index + 1}
                   </span>
-                  {index < STEPS.length - 1 && (
+                  {index < PROCESS_STEPS.length - 1 && (
                     <span className="hidden h-px flex-1 bg-black/10 sm:block" aria-hidden="true" />
                   )}
                 </div>

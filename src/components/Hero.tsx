@@ -44,7 +44,8 @@ export function Hero() {
             <YidoxLogo animated variant="light" className="mx-auto w-full max-w-[15rem] sm:max-w-xs lg:mx-0" />
           </div>
 
-          <motion.div {...fadeUp(contentDelay)} className="mt-8 flex flex-col items-center lg:items-start">
+          {/* Sin fundido: el texto se ve desde el primer momento (es lo primero que mide Google al cargar en el móvil). */}
+          <div className="yx-hero-rise mt-8 flex flex-col items-center lg:items-start">
             <p className="font-heading text-[11px] font-medium uppercase tracking-[0.3em] text-brand-muted sm:text-xs">
               Agencia de inteligencia artificial para empresas
             </p>
@@ -86,7 +87,7 @@ export function Hero() {
             >
               ¿No sabes qué necesitas? Haz el test en 1 minuto
             </Link>
-          </motion.div>
+          </div>
         </div>
 
         <motion.div {...fadeUp(contentDelay + 0.2)} className="flex flex-col items-center gap-5">

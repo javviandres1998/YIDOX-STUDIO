@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Eyebrow } from "@/components/Eyebrow";
 import { GuideCover } from "@/components/guide/GuideCover";
 import { GuideForm } from "@/components/guide/GuideForm";
 import { MAIN_GUIDE } from "@/data/guides";
@@ -12,7 +13,7 @@ export function GuideBand() {
           <GuideCover />
         </div>
         <div>
-          <p className="font-heading text-xs font-semibold uppercase tracking-[0.25em] text-brand-accent">Guía gratuita</p>
+          <Eyebrow>Guía gratuita</Eyebrow>
           <h2 className="mt-3 text-balance font-heading text-3xl font-medium leading-tight sm:text-4xl">{MAIN_GUIDE.title}</h2>
           <p className="mt-4 max-w-2xl text-pretty leading-relaxed text-brand-muted">
             {MAIN_GUIDE.description}{" "}

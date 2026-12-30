@@ -1,6 +1,7 @@
 import { YidoxLogo } from "@/components/YidoxLogo";
 import Link from "next/link";
 import { sectors } from "@/data/sectors";
+import { servicePages } from "@/data/services";
 import { clientCases } from "@/data/cases";
 import { siteConfig } from "@/lib/site-config";
 
@@ -59,7 +60,19 @@ export function Footer() {
           </div>
         </div>
 
-        <nav aria-label="Más páginas" className="grid grid-cols-1 gap-8 text-sm sm:grid-cols-3">
+        <nav aria-label="Más páginas" className="grid grid-cols-2 gap-8 text-sm lg:grid-cols-4">
+          <div>
+            <p className="font-heading font-medium text-brand-ink">Servicios</p>
+            <ul className="mt-3 flex flex-col gap-2">
+              {servicePages.map((service) => (
+                <li key={service.slug}>
+                  <Link href={`/servicios/${service.slug}`} className="transition-colors hover:text-brand-ink">
+                    {service.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
           <div>
             <p className="font-heading font-medium text-brand-ink">Por sector</p>
             <ul className="mt-3 flex flex-col gap-2">

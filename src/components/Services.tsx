@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Eyebrow } from "@/components/Eyebrow";
 import { RevealOnScroll } from "@/components/RevealOnScroll";
 
@@ -8,6 +9,10 @@ const PILLARS = [
     bar: "bg-brand-coral",
     dot: "bg-brand-coral",
     tags: ["Automatizaciones n8n", "Agentes de IA", "WhatsApp", "Consultoría IA"],
+    links: [
+      { href: "/servicios/automatizacion-n8n", label: "Automatización con n8n" },
+      { href: "/servicios/agentes-ia-whatsapp", label: "Agentes de IA para WhatsApp" },
+    ],
   },
   {
     title: "Páginas web y SEO",
@@ -15,6 +20,7 @@ const PILLARS = [
     bar: "bg-brand-teal",
     dot: "bg-brand-teal",
     tags: ["Diseño a medida", "SEO local", "Reservas y pedidos online"],
+    links: [{ href: "/servicios/diseno-web-martorell", label: "Diseño web" }],
   },
   {
     title: "Software a medida",
@@ -22,6 +28,7 @@ const PILLARS = [
     bar: "bg-brand-indigo",
     dot: "bg-brand-indigo",
     tags: ["CRM", "Paneles y estadísticas", "Caja, facturas y fichajes"],
+    links: [{ href: "/servicios/crm-a-medida", label: "CRM a medida" }],
   },
 ];
 
@@ -55,6 +62,18 @@ export function Services() {
                       </li>
                     ))}
                   </ul>
+                  <div className="mt-6 flex flex-col gap-2 border-t border-black/10 pt-5">
+                    {pillar.links.map((link) => (
+                      <Link
+                        key={link.href}
+                        href={link.href}
+                        className="group inline-flex items-center justify-between gap-3 text-sm font-semibold text-brand-ink hover:text-brand-indigo-deep"
+                      >
+                        {link.label}
+                        <span className="text-brand-accent transition-transform group-hover:translate-x-0.5" aria-hidden="true">→</span>
+                      </Link>
+                    ))}
+                  </div>
                 </div>
               </article>
             </RevealOnScroll>

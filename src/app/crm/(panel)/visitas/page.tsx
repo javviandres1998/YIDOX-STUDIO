@@ -3,6 +3,7 @@ import { requireUser } from "@/lib/auth";
 import { getVisitStats, type Breakdown } from "@/lib/visits-db";
 import { formatIsoDate } from "@/lib/seasons";
 import { sectors } from "@/data/sectors";
+import { servicePages } from "@/data/services";
 import { clientCases } from "@/data/cases";
 import { EmptyState, PageHeader } from "@/components/crm/ui";
 
@@ -19,6 +20,7 @@ const PAGE_NAMES: Record<string, string> = {
   "/que-necesito": "Test «¿Qué necesito?»",
   "/guia-automatizacion": "Guía gratuita",
   "/blog": "Blog",
+  ...Object.fromEntries(servicePages.map((service) => [`/servicios/${service.slug}`, `Servicio: ${service.name}`])),
   ...Object.fromEntries(sectors.map((sector) => [`/sectores/${sector.slug}`, `Sector: ${sector.name}`])),
   ...Object.fromEntries(clientCases.map((item) => [`/casos/${item.slug}`, `Caso: ${item.client}`])),
 };

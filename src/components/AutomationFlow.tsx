@@ -377,15 +377,17 @@ export function AutomationFlow() {
             </ol>
 
             {/* En móvil solo se ve el paso actual: puntos para saltar entre pasos. */}
-            <div className="mt-4 flex items-center gap-2 lg:hidden">
+            <div className="mt-4 flex items-center lg:hidden">
               {STEPS.map((item, index) => (
                 <button
                   key={item.id}
                   type="button"
                   onClick={() => goTo(index)}
                   aria-label={`Paso ${index + 1}: ${item.node}`}
-                  className={`h-2 rounded-full transition-all ${index === shownActive ? "w-6 bg-brand-ink" : "w-2 bg-black/20"}`}
-                />
+                  className="flex h-6 min-w-6 items-center justify-center"
+                >
+                  <span className={`block h-2 rounded-full transition-all ${index === shownActive ? "w-6 bg-brand-ink" : "w-2 bg-black/20"}`} />
+                </button>
               ))}
             </div>
           </div>

@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { siteConfig } from "@/lib/site-config";
 import { clientCases } from "@/data/cases";
 import { sectors } from "@/data/sectors";
+import { servicePages } from "@/data/services";
 import { getPublishedPosts } from "@/lib/blog";
 
 // Se genera en cada petición para incluir los artículos recién publicados.
@@ -28,6 +29,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "monthly",
       priority: 0.8,
     },
+    ...servicePages.map((service) => ({
+      url: `${siteConfig.domain}/servicios/${service.slug}`,
+      lastModified: now,
+      changeFrequency: "monthly" as const,
+      priority: 0.9,
+    })),
     ...sectors.map((sector) => ({
       url: `${siteConfig.domain}/sectores/${sector.slug}`,
       lastModified: now,
