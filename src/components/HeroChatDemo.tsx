@@ -79,7 +79,7 @@ export function HeroChatDemo({ t }: { t: UiText["heroChat"] }) {
         </div>
 
         {/* Altura fija: los mensajes antiguos se recortan por arriba, con un degradado. */}
-        <div className="relative flex h-72 flex-col justify-end gap-2.5 overflow-hidden bg-brand-paper px-4 py-4 text-left" aria-live="polite">
+        <div className="relative flex h-60 flex-col sm:h-72 justify-end gap-2.5 overflow-hidden bg-brand-paper px-4 py-4 text-left" aria-live="polite">
           <div className="pointer-events-none absolute inset-x-0 top-0 z-10 h-10 bg-gradient-to-b from-brand-paper to-transparent" aria-hidden="true" />
           <AnimatePresence initial={false}>
             {messages.map((message) => (

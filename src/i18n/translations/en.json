@@ -129,14 +129,10 @@
  "ui.chat.back": "Back",
  "ui.chat.bookCall": "Book a call",
  "ui.chat.contactSaved": "Details saved. Javier will get back to you soon.",
- "ui.hero.eyebrow": "Artificial intelligence agency for businesses",
- "ui.hero.title": "Your competitors already reply in seconds.",
- "ui.hero.titleAccent": "Do you?",
- "ui.hero.lead": "We build your website, your CRM and AI automations that answer every customer instantly, book their appointments and follow up. Around the clock, without you having to keep an eye on it.",
- "ui.hero.seePricing": "See pricing",
- "ui.hero.pricesWeb": "Websites from",
- "ui.hero.pricesWebCrm": "Website + CRM from",
- "ui.hero.quizLink": "Not sure what you need? Take the 1-minute quiz",
+ "ui.hero.eyebrow": "AI agency · Martorell, Barcelona",
+ "ui.hero.title": "Websites, CRMs and AI automations that work for you",
+ "ui.hero.titleAccent": "while you run your business.",
+ "ui.hero.lead": "Your customers get an instant reply, their appointments book themselves and follow-ups happen without you keeping an eye on it. We design it, build it and look after it.",
  "ui.hero.seeInside": "See how it works under the hood",
  "ui.heroChat.assistant": "Your business assistant",
  "ui.heroChat.online": "Online · it's 11:47 pm",
@@ -1135,5 +1131,7 @@
 "towns.molins-de-rei.keywords.0": "web design molins de rei",
 "towns.molins-de-rei.keywords.1": "automation molins de rei",
 "towns.molins-de-rei.keywords.2": "crm molins de rei",
-"towns.molins-de-rei.keywords.3": "ai agency molins de rei"
+"towns.molins-de-rei.keywords.3": "ai agency molins de rei",
+ "ui.hero.quizButton": "Take the 1-minute quiz",
+ "ui.hero.trust": "Direct contact with the founder · Websites ready in 1–2 weeks · Made in Martorell"
 }

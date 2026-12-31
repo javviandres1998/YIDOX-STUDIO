@@ -165,15 +165,12 @@ export const ui = {
   },
 
   hero: {
-    eyebrow: "Agencia de inteligencia artificial para empresas",
-    title: "Tu competencia ya contesta en segundos.",
-    titleAccent: "¿Y tú?",
-    lead:
-      "Creamos tu web, tu CRM y automatizaciones con IA que responden a cada cliente al momento, reservan sus citas y hacen el seguimiento. A cualquier hora, sin que tú estés pendiente.",
-    seePricing: "Ver precios",
-    pricesWeb: "Webs desde",
-    pricesWebCrm: "Web + CRM desde",
-    quizLink: "¿No sabes qué necesitas? Haz el test en 1 minuto",
+    eyebrow: "Agencia de IA · Martorell, Barcelona",
+    title: "Webs, CRM y automatizaciones con IA que trabajan por ti",
+    titleAccent: "mientras tú atiendes tu negocio.",
+    lead: "Tus clientes reciben respuesta al momento, sus citas se reservan solas y el seguimiento se hace sin que estés pendiente. Nosotros lo diseñamos, lo montamos y lo cuidamos.",
+    quizButton: "Haz el test de 1 minuto",
+    trust: "Trato directo con el fundador · Webs listas en 1–2 semanas · Hecho en Martorell",
     seeInside: "Mira cómo funciona por dentro",
   },
 

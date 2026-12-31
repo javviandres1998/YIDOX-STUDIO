@@ -2,10 +2,8 @@
 
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
-import { YidoxLogo, yidoxLogoDuration } from "@/components/YidoxLogo";
 import { HeroChatDemo } from "@/components/HeroChatDemo";
-import type { PricingPlan } from "@/data/pricing";
-import { formatPrice, localePath, type Locale } from "@/i18n/config";
+import { localePath, type Locale } from "@/i18n/config";
 import type { UiText } from "@/i18n/ui";
 
 type HeroProps = {
@@ -13,95 +11,86 @@ type HeroProps = {
   t: UiText["hero"];
   talkToUs: string;
   chat: UiText["heroChat"];
-  plans: PricingPlan[];
 };
 
-export function Hero({ lang, t, talkToUs, chat, plans }: HeroProps) {
+/**
+ * Portada oscura: titular, dos botones y la demo del chat. Sin precios ni casos
+ * (los casos se ven dentro de la web). Las luces de color son degradados radiales,
+ * nunca filter: blur (Safari en iPhone pintaba recuadros blancos al volver arriba).
+ */
+export function Hero({ lang, t, talkToUs, chat }: HeroProps) {
   const prefersReducedMotion = useReducedMotion();
-  // El texto entra a mitad de la animación del logo: el mensaje no debe esperar.
-  const contentDelay = yidoxLogoDuration(Boolean(prefersReducedMotion)) * 0.5;
-  const [web, webCrm] = plans;
-
-  const fadeUp = (delay: number) => ({
-    initial: { opacity: 0, y: 20 },
-    animate: { opacity: 1, y: 0 },
-    transition: { duration: 0.7, delay, ease: [0.22, 1, 0.36, 1] as const },
-  });
 
   return (
     <section
       id="inicio"
-      className="relative flex min-h-[100svh] flex-col items-center justify-center overflow-hidden bg-brand-surface px-6 pb-16 pt-24 sm:pb-20 sm:pt-28"
+      className="relative overflow-hidden bg-[#0d0d14] px-6 pb-16 pt-28 text-white sm:pb-20 sm:pt-32 lg:flex lg:min-h-[100svh] lg:items-center lg:pb-24"
     >
-      {/* Halos suaves con los tres colores de la marca. Degradados en vez de manchas con
-          filter: blur, que Safari en iPhone pintaba por trozos (recuadros blancos al volver arriba). */}
+      {/* Luces con los tres colores de la marca. */}
       <div
         className="pointer-events-none absolute inset-0"
         aria-hidden="true"
         style={{
           backgroundImage: [
-            "radial-gradient(circle 26rem at 6rem 6rem, rgb(255 107 74 / 0.16), rgb(255 107 74 / 0) 100%)",
-            "radial-gradient(circle 28rem at calc(100% - 7rem) 19rem, rgb(45 212 191 / 0.16), rgb(45 212 191 / 0) 100%)",
-            "radial-gradient(ellipse 36rem 26rem at 50% calc(100% + 3rem), rgb(99 102 241 / 0.16), rgb(99 102 241 / 0) 100%)",
+            "radial-gradient(circle 34rem at 8% 12%, rgb(255 107 74 / 0.22), rgb(255 107 74 / 0) 100%)",
+            "radial-gradient(circle 32rem at 92% 38%, rgb(45 212 191 / 0.16), rgb(45 212 191 / 0) 100%)",
+            "radial-gradient(ellipse 46rem 28rem at 55% 112%, rgb(99 102 241 / 0.30), rgb(99 102 241 / 0) 100%)",
           ].join(", "),
         }}
       />
+      {/* Rejilla de puntos muy suave que se desvanece hacia los bordes. */}
+      <div
+        className="pointer-events-none absolute inset-0 opacity-60"
+        aria-hidden="true"
+        style={{
+          backgroundImage: "radial-gradient(rgb(255 255 255 / 0.07) 1px, transparent 1px)",
+          backgroundSize: "26px 26px",
+          maskImage: "radial-gradient(ellipse 70% 60% at 50% 40%, black, transparent)",
+          WebkitMaskImage: "radial-gradient(ellipse 70% 60% at 50% 40%, black, transparent)",
+        }}
+      />
 
-      <div className="relative mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-14 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-12">
-        <div className="flex flex-col items-center text-center lg:items-start lg:text-left">
-          <div id="hero-logo" className="w-full">
-            <YidoxLogo animated variant="light" className="mx-auto w-full max-w-[15rem] sm:max-w-xs lg:mx-0" />
-          </div>
+      <div className="relative mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-12 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-14">
+        {/* Sin fundido: el texto se ve desde el primer momento (es lo primero que mide Google en el móvil). */}
+        <div className="yx-hero-rise flex flex-col items-center text-center lg:items-start lg:text-left">
+          <p className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-xs font-medium text-white/80">
+            <span className="h-1.5 w-1.5 rounded-full bg-brand-teal" aria-hidden="true" />
+            {t.eyebrow}
+          </p>
 
-          {/* Sin fundido: el texto se ve desde el primer momento (es lo primero que mide Google al cargar en el móvil). */}
-          <div className="yx-hero-rise mt-8 flex flex-col items-center lg:items-start">
-            <p className="font-heading text-[11px] font-medium uppercase tracking-[0.3em] text-brand-muted sm:text-xs">
-              {t.eyebrow}
-            </p>
+          <h1 className="mt-6 text-balance font-heading text-[2.15rem] font-medium leading-[1.08] tracking-tight sm:text-5xl xl:text-[3.6rem]">
+            {t.title}{" "}
+            <span className="bg-gradient-to-r from-[#FF8A70] via-[#FF6B4A] to-[#A5A7FF] bg-clip-text text-transparent">
+              {t.titleAccent}
+            </span>
+          </h1>
 
-            <h1 className="mt-5 text-balance font-heading text-4xl font-medium leading-[1.08] tracking-tight sm:text-5xl xl:text-6xl">
-              {t.title}{" "}
-              <span className="whitespace-nowrap text-brand-accent">{t.titleAccent}</span>
-            </h1>
+          <p className="mt-6 max-w-xl text-pretty text-base leading-relaxed text-white/70 sm:text-lg">{t.lead}</p>
 
-            <p className="mt-6 max-w-xl text-pretty text-base leading-relaxed text-brand-muted sm:text-lg">
-              {t.lead}
-            </p>
-
-            <div className="mt-9 flex w-full flex-col items-center gap-3 sm:w-auto sm:flex-row sm:gap-4">
-              <a
-                href={localePath(lang, "/reservar")}
-                className="inline-flex w-full items-center justify-center rounded-full bg-brand-accent px-8 py-3.5 text-sm font-semibold text-brand-ink shadow-lg shadow-brand-coral/25 transition-colors duration-200 hover:bg-brand-accent-dark sm:w-auto"
-              >
-                {talkToUs}
-              </a>
-              <Link
-                href={localePath(lang, "/#precios")}
-                className="inline-flex w-full items-center justify-center rounded-full border border-black/20 bg-brand-surface/60 px-8 py-3.5 text-sm font-semibold text-brand-ink transition-colors duration-200 hover:border-brand-indigo-deep hover:text-brand-indigo-deep sm:w-auto"
-              >
-                {t.seePricing}
-              </Link>
-            </div>
-
-            <p className="mt-5 text-sm text-brand-muted">
-              {t.pricesWeb} <span className="font-semibold text-brand-ink">{formatPrice(web.priceFrom, lang)}</span> · {t.pricesWebCrm}{" "}
-              <span className="font-semibold text-brand-ink">{formatPrice(webCrm.priceFrom, lang)}</span>
-            </p>
+          <div className="mt-9 flex w-full flex-col items-center gap-3 sm:w-auto sm:flex-row sm:gap-4">
+            <a
+              href={localePath(lang, "/reservar")}
+              className="inline-flex w-full items-center justify-center rounded-full bg-brand-accent px-8 py-3.5 text-sm font-semibold text-brand-ink shadow-lg shadow-brand-coral/30 transition-colors duration-200 hover:bg-[#ff8466] sm:w-auto"
+            >
+              {talkToUs}
+            </a>
             <Link
               href={localePath(lang, "/que-necesito")}
-              className="mt-2 text-sm font-medium text-brand-ink underline decoration-brand-coral decoration-2 underline-offset-4 hover:text-brand-indigo-deep"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-white/25 px-8 py-3.5 text-sm font-semibold text-white transition-colors duration-200 hover:border-white/60 hover:bg-white/5 sm:w-auto"
             >
-              {t.quizLink}
+              {t.quizButton}
+              <span aria-hidden="true">→</span>
             </Link>
           </div>
+
+          <p className="mt-7 max-w-xl text-pretty text-xs leading-relaxed text-white/50 sm:text-sm">{t.trust}</p>
         </div>
 
-        <motion.div {...fadeUp(contentDelay + 0.2)} className="flex flex-col items-center gap-5">
-          <HeroChatDemo t={chat} />
-          <a
-            href="#como-funciona"
-            className="group inline-flex items-center gap-2 text-sm font-semibold text-brand-ink"
-          >
+        <div className="flex flex-col items-center gap-5">
+          <div className="mx-auto w-full max-w-md rounded-[1.75rem] bg-white/5 p-1.5 ring-1 ring-white/10">
+            <HeroChatDemo t={chat} />
+          </div>
+          <a href="#como-funciona" className="inline-flex items-center gap-2 text-sm font-semibold text-white/75 hover:text-white">
             {t.seeInside}
             <motion.span
               aria-hidden="true"
@@ -112,7 +101,7 @@ export function Hero({ lang, t, talkToUs, chat, plans }: HeroProps) {
               ↓
             </motion.span>
           </a>
-        </motion.div>
+        </div>
       </div>
     </section>
   );

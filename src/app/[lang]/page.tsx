@@ -58,7 +58,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
 
   return (
     <>
-      <Hero lang={lang} t={t.ui.hero} talkToUs={t.ui.common.talkToUs} chat={t.ui.heroChat} plans={t.pricing} />
+      <Hero lang={lang} t={t.ui.hero} talkToUs={t.ui.common.talkToUs} chat={t.ui.heroChat} />
       {sections
         .filter((section) => section.visible)
         .map((section) => (

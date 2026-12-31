@@ -9,15 +9,17 @@ import type { UiText } from "@/i18n/ui";
 
 type NavText = UiText["nav"];
 
-const NAV_ITEMS: { href: string; key: keyof NavText; to?: string }[] = [
+// `wide`: solo en pantallas anchas (xl) y en el menú del móvil; así el menú del ordenador cabe en una línea.
+const NAV_ITEMS: { href: string; key: keyof NavText; to?: string; wide?: boolean; mobileOnly?: boolean }[] = [
   { href: "#servicios", key: "whatWeDo" },
-  { href: "#como-funciona", key: "howItWorks" },
+  { href: "#como-funciona", key: "howItWorks", wide: true },
   { href: "#clientes", key: "clients" },
   { href: "#precios", key: "pricing" },
-  { href: "#proceso", key: "process" },
+  { href: "#proceso", key: "process", wide: true },
   // El blog es una página propia; "#blog" solo sirve para marcarlo al pasar por su sección en la portada.
   { href: "#blog", key: "blog", to: "/blog" },
-  { href: "#contacto", key: "contact" },
+  // En el ordenador ya está el botón «Contacta».
+  { href: "#contacto", key: "contact", mobileOnly: true },
 ];
 
 /** Recuerda el idioma elegido (la portada lo usa para abrirse en él). */
@@ -25,7 +27,7 @@ function rememberLocale(lang: Locale) {
   document.cookie = `${LOCALE_COOKIE}=${lang}; path=/; max-age=31536000; samesite=lax`;
 }
 
-function LanguageSwitcher({ lang, path, label, className = "" }: { lang: Locale; path: string; label: string; className?: string }) {
+function LanguageSwitcher({ lang, path, label, className = "", onDark = false }: { lang: Locale; path: string; label: string; className?: string; onDark?: boolean }) {
   return (
     <nav aria-label={label} className={`flex items-center gap-1 text-xs font-semibold ${className}`}>
       {LOCALES.map((item) => (
@@ -38,7 +40,13 @@ function LanguageSwitcher({ lang, path, label, className = "" }: { lang: Locale;
           aria-current={item === lang ? "true" : undefined}
           title={LOCALE_NAMES[item]}
           className={`flex h-8 min-w-8 items-center justify-center rounded-full px-2 transition-colors ${
-            item === lang ? "bg-brand-ink text-brand-paper" : "text-brand-muted hover:text-brand-ink"
+            item === lang
+              ? onDark
+                ? "bg-white text-brand-ink"
+                : "bg-brand-ink text-brand-paper"
+              : onDark
+                ? "text-white/60 hover:text-white"
+                : "text-brand-muted hover:text-brand-ink"
           }`}
         >
           <span className="sr-only">{LOCALE_NAMES[item]}</span>
@@ -54,16 +62,19 @@ export function Nav({ lang, t }: { lang: Locale; t: NavText }) {
   const path = splitLocale(pathname).path;
   const isHome = path === "/";
   const inBlog = path.startsWith("/blog");
-  const NAV_LINKS = NAV_ITEMS.map((item) => ({ href: item.href, label: t[item.key], to: item.to ? localePath(lang, item.to) : undefined }));
+  const NAV_LINKS = NAV_ITEMS.map((item) => ({
+    href: item.href,
+    label: t[item.key],
+    to: item.to ? localePath(lang, item.to) : undefined,
+    wide: item.wide,
+    mobileOnly: item.mobileOnly,
+  }));
   const [activeId, setActiveId] = useState<string>("");
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [heroLogoVisible, setHeroLogoVisible] = useState(true);
-
-  // En la home, la cabecera es transparente sobre el Hero y el logo pequeño solo
-  // aparece cuando el logo grande del Hero ya ha salido de pantalla.
+  // En la home, la cabecera es transparente (y en claro) sobre la portada oscura.
   const solid = !isHome || scrolled || menuOpen;
-  const showLogo = !isHome || !heroLogoVisible;
+  const onDark = !solid;
   // Fuera de la home, los anclajes tienen que volver a la página principal.
   const anchor = (hash: string) => (isHome ? hash : localePath(lang, `/${hash}`));
 
@@ -100,19 +111,6 @@ export function Nav({ lang, t }: { lang: Locale; t: NavText }) {
   }, []);
 
   useEffect(() => {
-    const heroLogo = document.getElementById("hero-logo");
-    if (!heroLogo) return;
-
-    const observer = new IntersectionObserver(
-      ([entry]) => setHeroLogoVisible(entry.isIntersecting),
-      { rootMargin: "-80px 0px 0px 0px", threshold: 0 }
-    );
-
-    observer.observe(heroLogo);
-    return () => observer.disconnect();
-  }, [isHome]);
-
-  useEffect(() => {
     document.body.style.overflow = menuOpen ? "hidden" : "";
     return () => {
       document.body.style.overflow = "";
@@ -132,26 +130,26 @@ export function Nav({ lang, t }: { lang: Locale; t: NavText }) {
           href={anchor("#inicio")}
           onClick={() => setMenuOpen(false)}
           aria-label={t.homeLabel}
-          aria-hidden={!showLogo}
-          tabIndex={showLogo ? 0 : -1}
-          // Al ocultarse queda también invisible (visibility): Safari en iPhone dejaba
-          // pintado un recuadro blanco al volver arriba si solo se bajaba la opacidad.
-          className={`flex items-center transition-[opacity,visibility] duration-300 ${
-            showLogo ? "visible opacity-100" : "pointer-events-none invisible opacity-0"
-          }`}
+          className="flex flex-none items-center"
         >
-          <YidoxLogo variant="light" tagline={false} className="h-9 w-auto" />
+          <YidoxLogo variant={onDark ? "dark" : "light"} tagline={false} className="h-9 w-auto" />
         </Link>
 
         <ul className="hidden items-center gap-5 lg:flex xl:gap-7">
-          {NAV_LINKS.map((link) => {
+          {NAV_LINKS.filter((link) => !link.mobileOnly).map((link) => {
             const isActive = (isHome && activeId === link.href.slice(1)) || (Boolean(link.to) && inBlog);
             return (
-              <li key={link.href}>
+              <li key={link.href} className={link.wide ? "hidden xl:block" : undefined}>
                 <a
                   href={link.to ?? anchor(link.href)}
-                  className={`relative py-2 text-sm font-medium transition-colors duration-200 ${
-                    isActive ? "text-brand-ink" : "text-brand-muted hover:text-brand-ink"
+                  className={`relative whitespace-nowrap py-2 text-sm font-medium transition-colors duration-200 ${
+                    onDark
+                      ? isActive
+                        ? "text-white"
+                        : "text-white/70 hover:text-white"
+                      : isActive
+                        ? "text-brand-ink"
+                        : "text-brand-muted hover:text-brand-ink"
                   }`}
                 >
                   {link.label}
@@ -168,10 +166,10 @@ export function Nav({ lang, t }: { lang: Locale; t: NavText }) {
         </ul>
 
         <div className="hidden items-center gap-3 lg:flex">
-          <LanguageSwitcher lang={lang} path={path} label={t.language} />
+          <LanguageSwitcher lang={lang} path={path} label={t.language} onDark={onDark} />
           <a
             href={anchor("#contacto")}
-            className="rounded-full bg-brand-accent px-5 py-2 text-sm font-semibold text-brand-ink transition-colors duration-200 hover:bg-brand-accent-dark"
+            className="whitespace-nowrap rounded-full bg-brand-accent px-5 py-2 text-sm font-semibold text-brand-ink transition-colors duration-200 hover:bg-brand-accent-dark"
           >
             {t.contactButton}
           </a>
@@ -186,17 +184,17 @@ export function Nav({ lang, t }: { lang: Locale; t: NavText }) {
           className="flex h-10 w-10 flex-col items-center justify-center gap-1.5 lg:hidden"
         >
           <span
-            className={`h-0.5 w-6 bg-brand-ink transition-transform duration-200 ${
+            className={`h-0.5 w-6 ${onDark ? "bg-white" : "bg-brand-ink"} transition-transform duration-200 ${
               menuOpen ? "translate-y-2 rotate-45" : ""
             }`}
           />
           <span
-            className={`h-0.5 w-6 bg-brand-ink transition-opacity duration-200 ${
+            className={`h-0.5 w-6 ${onDark ? "bg-white" : "bg-brand-ink"} transition-opacity duration-200 ${
               menuOpen ? "opacity-0" : "opacity-100"
             }`}
           />
           <span
-            className={`h-0.5 w-6 bg-brand-ink transition-transform duration-200 ${
+            className={`h-0.5 w-6 ${onDark ? "bg-white" : "bg-brand-ink"} transition-transform duration-200 ${
               menuOpen ? "-translate-y-2 -rotate-45" : ""
             }`}
           />

@@ -129,14 +129,10 @@
  "ui.chat.back": "Tornar",
  "ui.chat.bookCall": "Reservar una trucada",
  "ui.chat.contactSaved": "Dades desades. El Javier et respondrà aviat.",
- "ui.hero.eyebrow": "Agència d'intel·ligència artificial per a empreses",
- "ui.hero.title": "La teva competència ja respon en segons.",
- "ui.hero.titleAccent": "I tu?",
- "ui.hero.lead": "Creem el teu web, el teu CRM i automatitzacions amb IA que responen cada client a l'instant, reserven les seves cites i en fan el seguiment. A qualsevol hora, sense que tu n'estiguis pendent.",
- "ui.hero.seePricing": "Veure preus",
- "ui.hero.pricesWeb": "Webs des de",
- "ui.hero.pricesWebCrm": "Web + CRM des de",
- "ui.hero.quizLink": "No saps què necessites? Fes el test en 1 minut",
+ "ui.hero.eyebrow": "Agència d'IA · Martorell, Barcelona",
+ "ui.hero.title": "Webs, CRM i automatitzacions amb IA que treballen per tu",
+ "ui.hero.titleAccent": "mentre tu atens el teu negoci.",
+ "ui.hero.lead": "Els teus clients reben resposta al moment, les cites es reserven soles i el seguiment es fa sense que hagis d'estar pendent. Nosaltres ho dissenyem, ho muntem i en tenim cura.",
  "ui.hero.seeInside": "Mira com funciona per dins",
  "ui.heroChat.assistant": "Assistent del teu negoci",
  "ui.heroChat.online": "En línia · són les 23:47",
@@ -1135,5 +1131,7 @@
 "towns.molins-de-rei.keywords.0": "disseny web molins de rei",
 "towns.molins-de-rei.keywords.1": "automatitzacions molins de rei",
 "towns.molins-de-rei.keywords.2": "crm molins de rei",
-"towns.molins-de-rei.keywords.3": "agència ia molins de rei"
+"towns.molins-de-rei.keywords.3": "agència ia molins de rei",
+ "ui.hero.quizButton": "Fes el test d'1 minut",
+ "ui.hero.trust": "Tracte directe amb el fundador · Webs a punt en 1–2 setmanes · Fet a Martorell"
 }
