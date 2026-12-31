@@ -44,83 +44,9 @@ body {
 }
 
 /* ---------------------------------------------------------------------------
-   Efectos de fechas especiales (se activan desde el CRM).
-   Las partículas usan variables CSS: --x, --size, --dur, --delay, --drift, --spin.
+   Efectos de fechas especiales (se activan desde el CRM): se dibujan en un lienzo,
+   ver src/components/site/season/.
    --------------------------------------------------------------------------- */
-@keyframes yx-fall {
-  from { transform: translate3d(0, -12vh, 0) rotate(0deg); }
-  to { transform: translate3d(var(--drift, 0px), 112vh, 0) rotate(var(--spin, 0deg)); }
-}
-@keyframes yx-rise {
-  0% { transform: translate3d(0, 108vh, 0) scale(0.8); opacity: 0; }
-  10% { opacity: 1; }
-  85% { opacity: 1; }
-  100% { transform: translate3d(var(--drift, 0px), -12vh, 0) scale(1.1); opacity: 0; }
-}
-@keyframes yx-sway {
-  0%, 100% { transform: translateX(-12px); }
-  50% { transform: translateX(12px); }
-}
-@keyframes yx-fly {
-  from { transform: translateX(-12vw); }
-  to { transform: translateX(112vw); }
-}
-@keyframes yx-flap {
-  0%, 100% { transform: translateY(0) scaleX(1); }
-  25% { transform: translateY(-14px) scaleX(0.85); }
-  75% { transform: translateY(10px) scaleX(1); }
-}
-@keyframes yx-caravan {
-  from { transform: translateX(105vw); }
-  to { transform: translateX(-70vw); }
-}
-@keyframes yx-bob {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-5px); }
-}
-@keyframes yx-twinkle {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.6; transform: scale(0.85); }
-}
-.yx-particle {
-  position: absolute;
-  top: 0;
-  left: var(--x);
-  font-size: var(--size);
-  line-height: 1;
-  will-change: transform;
-  animation: yx-fall var(--dur) linear var(--delay) infinite;
-}
-.yx-particle--rise {
-  animation-name: yx-rise;
-  animation-timing-function: ease-out;
-}
-.yx-particle > span {
-  display: block;
-  animation: yx-sway calc(var(--dur) / 3) ease-in-out var(--delay) infinite;
-}
-.yx-bat {
-  position: absolute;
-  left: 0;
-  top: var(--y);
-  font-size: var(--size);
-  animation: yx-fly var(--dur) linear var(--delay) infinite;
-}
-.yx-bat > span {
-  display: block;
-  animation: yx-flap 0.9s ease-in-out infinite;
-}
-.yx-caravan {
-  position: absolute;
-  bottom: 8px;
-  left: 0;
-  display: flex;
-  align-items: flex-end;
-  gap: 18px;
-  animation: yx-caravan 30s linear 0.5s infinite;
-}
-.yx-caravan .yx-bob { animation: yx-bob 0.8s ease-in-out infinite; }
-.yx-caravan .yx-star { animation: yx-twinkle 1.6s ease-in-out infinite; filter: drop-shadow(0 0 8px #fbbf24); }
 
 @media print {
   .yx-no-print { display: none !important; }

@@ -97,6 +97,8 @@ export const ui = {
     closeOffer: "Cerrar oferta",
     offerCta: "Ver",
     removeEffect: "Quitar efecto",
+    /** Lo escriben los fuegos artificiales de Nochevieja en el cielo. */
+    newYear: "¡Feliz {year}!",
     blackFriday: "Black Friday: hasta −{percent}% en nuestros packs",
     blackFridayCta: "Ver precios",
   },

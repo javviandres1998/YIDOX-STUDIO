@@ -70,7 +70,7 @@ export function SiteExtras({ lang, t, hub }: { lang: Locale; t: ExtrasText; hub:
 
   return (
     <>
-      {showEffect && <SeasonEffect effect={season.effect} />}
+      {showEffect && <SeasonEffect effect={season.effect} newYear={t.newYear} />}
       {whatsappButton(offerVisible)}
 
       <div className="yx-no-print pointer-events-none fixed inset-x-0 bottom-4 z-50 flex flex-col items-center gap-2 px-4">

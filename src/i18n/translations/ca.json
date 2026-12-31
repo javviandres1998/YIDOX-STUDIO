@@ -1133,5 +1133,6 @@
 "towns.molins-de-rei.keywords.2": "crm molins de rei",
 "towns.molins-de-rei.keywords.3": "agència ia molins de rei",
  "ui.hero.quizButton": "Fes el test d'1 minut",
- "ui.hero.trust": "Tracte directe amb el fundador · Webs a punt en 1–2 setmanes · Fet a Martorell"
+ "ui.hero.trust": "Tracte directe amb el fundador · Webs a punt en 1–2 setmanes · Fet a Martorell",
+ "ui.extras.newYear": "Bon any {year}!"
 }
