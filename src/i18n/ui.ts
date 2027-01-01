@@ -36,7 +36,7 @@ export const ui = {
     seeFullCase: "Ver el caso completo",
     realCase: "Caso real",
     whatsappCta: "Escríbenos por WhatsApp",
-    whatsappMessage: "Hola, vengo de vuestra web y me gustaría información.",
+    whatsappMessage: "Hola Javier, he estado viendo vuestra web y creo que me podéis ayudar con mi negocio. Te cuento un poco: ",
     name: "Nombre",
     email: "Email",
     company: "Empresa",
